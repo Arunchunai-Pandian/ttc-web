@@ -62,6 +62,7 @@ const solutionsVideo = document.getElementById("solutionsVideo");
 const solSvgLeftText = document.getElementById("solSvgLeftText");
 const solSvgRightText = document.getElementById("solSvgRightText");
 const solCirclePortal = document.getElementById("solCirclePortal");
+const ctaSectionEl = document.getElementById("contact");
 
 const container = document.getElementById("heroCanvasWrap");
 const sliderWrap = document.getElementById("morphSliderWrap");
@@ -261,11 +262,11 @@ const EXPERTISE_STUDIOS = [
     accent: "#00a66a",
   },
   {
-    name: "Presentation Studio",
+    name: "Bizcom Studio",
     brief:
-      "Crafting high-stakes pitch decks, executive narratives, and visual storytelling built to win boardrooms and enterprise deals.",
-    url: "https://www.tossthe.co.in/marketing-studio/presentation-studio/",
-    accent: "#fab515",
+      "Crafting high-stakes business communication, executive narratives, and visual storytelling built to win boardrooms and enterprise deals.",
+    url: "./bizcom-studio.html",
+    accent: "#0060bd",
   },
   {
     name: "AI SEO Visibility",
@@ -1523,6 +1524,7 @@ async function initHeroScene() {
       idx: i,
       holdMs: i === 2 || i === 3 ? 520 : 380,
     })),
+    { section: "contact", type: "contact", holdMs: 620 },
   ];
 
   const STOP_IDX_HERO_INTRO = 0;
@@ -1659,6 +1661,10 @@ async function initHeroScene() {
       return Math.round(solTop + frac * solSpan);
     }
 
+    if (stop.type === "contact" && ctaSectionEl) {
+      return getDocTop(ctaSectionEl);
+    }
+
     return window.scrollY;
   }
 
@@ -1737,6 +1743,9 @@ async function initHeroScene() {
       siteHeader?.classList.remove("is-on-light");
       solClickLockUntil = performance.now() + scrollDuration + 120;
       renderSolution(stop.idx, true);
+    } else if (stop.type === "contact") {
+      activateSpectrumMode();
+      siteHeader?.classList.remove("is-on-light");
     }
 
     const destY = computeStopScrollY(stop);
@@ -1838,6 +1847,13 @@ async function initHeroScene() {
     }
     if (expExploreLink) {
       expExploreLink.href = studio.url;
+      if (studio.url.startsWith("http")) {
+        expExploreLink.setAttribute("target", "_blank");
+        expExploreLink.setAttribute("rel", "noopener noreferrer");
+      } else {
+        expExploreLink.removeAttribute("target");
+        expExploreLink.removeAttribute("rel");
+      }
     }
     if (expExploreLabel) {
       expExploreLabel.textContent = `Explore ${studio.name}`;
@@ -2764,6 +2780,9 @@ async function initHeroScene() {
     const inSolutionsDarkHeader = solutionsTrackEl
       ? solutionsTrackEl.getBoundingClientRect().top <= 72
       : false;
+    const inContactDarkHeader = ctaSectionEl
+      ? ctaSectionEl.getBoundingClientRect().top <= 72
+      : false;
 
     if (workflowsTrackEl) {
       const wfRect = workflowsTrackEl.getBoundingClientRect();
@@ -2778,7 +2797,7 @@ async function initHeroScene() {
         stopRayAutoAdvance();
       }
 
-      const onLight = wfRect.top < vh * 0.92 && !inSolutionsDarkHeader;
+      const onLight = wfRect.top < vh * 0.92 && !inSolutionsDarkHeader && !inContactDarkHeader;
       siteHeader?.classList.toggle("is-on-light", onLight);
 
       if (
@@ -2860,6 +2879,13 @@ async function initHeroScene() {
             currentStopIdx = STOP_IDX_SOL_START + solIdx;
           }
         }
+      }
+    }
+
+    if (ctaSectionEl && isManualNativeScroll) {
+      const ctaRect = ctaSectionEl.getBoundingClientRect();
+      if (ctaRect.top <= vh * 0.45) {
+        currentStopIdx = PAGE_STOPS.length - 1;
       }
     }
   }
@@ -3024,7 +3050,7 @@ async function initHeroScene() {
   // Start the 5-second auto-advance timer from Beat 1
   scheduleAutoAdvance();
 
-  // Wire Top-Right Brand Logo to return smoothly to top of Home
+  // Wire Top-Right Brand Logo + Home & Solutions Links & Default Footer Jumps
   initNavigation((target) => {
     if (target === "home") {
       if (currentStep === 3 && (window.scrollY > 40 || currentStopIdx > 0)) {
@@ -3035,6 +3061,42 @@ async function initHeroScene() {
       }
     }
   });
+
+  function jumpToPageStop(idx) {
+    if (currentStep < 3) goToStep(3);
+    activateSpectrumMode();
+    if (isDesktopChoreographed()) {
+      goToPageStop(idx, 760);
+    } else {
+      const stop = PAGE_STOPS[idx];
+      const map = {
+        hero: heroTrackEl,
+        services: workflowsTrackEl,
+        expertise: expertiseTrackEl,
+        solutions: solutionsTrackEl,
+        contact: ctaSectionEl,
+      };
+      map[stop?.section]?.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  document.querySelectorAll("[data-jump-stop]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.getAttribute("data-jump-stop") || "0", 10);
+      jumpToPageStop(idx);
+    });
+  });
+
+  document.querySelectorAll("[data-nav-solutions]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      jumpToPageStop(STOP_IDX_SOL_START);
+    });
+  });
+
+  if (window.location.hash === "#solutions") {
+    requestAnimationFrame(() => jumpToPageStop(STOP_IDX_SOL_START));
+  }
 
   /* ------------------------------------------------------------------------
      Pointer / Mode A Localized Hover Trail (Head & Neck Above Collar Only)

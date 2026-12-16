@@ -1,0 +1,884 @@
+/* ==========================================================================
+   AI SEO Visibility — 2-Stage Nocturne Owl Hero + KEYSTONE 36 Split +
+                       What We Deliver Cards + Standard TTC Charcoal Footer
+   100% Poppins Typography · Matches TTC Brand System (--site-gutter, Palette)
+   ========================================================================== */
+
+body.as-page {
+  overflow-x: clip;
+  overflow-y: auto;
+  background-color: #000000;
+  color: var(--brand-charcoal);
+  font-family: var(--font-editorial);
+}
+
+/* ==========================================================================
+   SECTION 1: 2-STAGE NOCTURNE OWL HERO (Stage 1: Intro | Stage 2: Discovery)
+   ========================================================================== */
+.as-hero-track {
+  position: relative;
+  width: 100%;
+  height: 260vh;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.as-hero-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #000000;
+  touch-action: pan-y;
+}
+
+/* Centered Nocturne II WebGL 2 Owl Canvas (Shader-Driven Eye Portal) */
+.as-owl-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.as-owl-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Stage 2 Top-Right TTC Outline Glyphs (Inside Eye Portal) */
+.as-stage2-glyphs {
+  position: absolute;
+  top: clamp(92px, 11.8vh, 118px);
+  right: var(--site-gutter);
+  width: clamp(200px, 23vw, 332px);
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 78% 35%;
+  will-change: transform, opacity;
+}
+
+.as-stage2-glyphs svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.as-s2-glyph-circles circle {
+  stroke: rgba(112, 196, 255, 0.34);
+  stroke-width: 1.35px;
+  vector-effect: non-scaling-stroke;
+}
+
+.as-s2-glyph-arrows path {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.35px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Foreground Hero Overlay */
+.as-hero-inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  padding: clamp(86px, 11.2vh, 118px) var(--site-gutter) clamp(24px, 3.4vh, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+/* Top-Left Breadcrumb Eyebrow */
+.as-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-editorial);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.as-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--brand-gold);
+  box-shadow: 0 0 12px rgba(250, 181, 21, 0.65);
+}
+
+.as-eyebrow-sep {
+  color: var(--brand-gold);
+  font-weight: 600;
+}
+
+/* Stage 1 Centered Bottom Copy (Cleanly Beneath the Owl) */
+.as-stage1-copy {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(68px, 9.6vh, 110px);
+  transform: translate3d(-50%, 0, 0);
+  width: min(88vw, 760px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.5vh, 16px);
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.as-hero-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(2.1rem, 4.35vw, 3.85rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+  color: #ffffff;
+}
+
+.as-hero-sub {
+  max-width: 58ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.92rem, 1.12vw, 1.08rem);
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Stage 2 Editorial Narrative Reveal (Inside Eye Portal) */
+.as-stage2-copy {
+  margin-top: auto;
+  margin-bottom: clamp(18px, 3vh, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3.2vh, 34px);
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.as-hero-sticky.is-beat-1 .as-stage2-copy {
+  pointer-events: none;
+}
+
+.as-hero-sticky.is-beat-2 .as-stage2-copy {
+  pointer-events: auto;
+}
+
+.as-stage2-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.85rem, 3.45vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+  color: #70c4ff;
+  max-width: 24ch;
+}
+
+.as-stage2-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 4.6vw, 72px);
+  padding-top: clamp(20px, 2.8vh, 30px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  align-items: start;
+}
+
+.as-stage2-lead {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.06rem, 1.44vw, 1.32rem);
+  font-weight: 500;
+  line-height: 1.48;
+  color: #ffffff;
+  max-width: 38ch;
+}
+
+.as-stage2-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 56ch;
+}
+
+.as-stage2-para {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.9rem, 1.05vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.as-stage2-note {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.as-stage2-cta-wrap {
+  margin-top: 6px;
+}
+
+/* Shared Pill Buttons */
+.as-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: var(--font-editorial);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    gap 0.25s ease,
+    transform 0.2s ease;
+}
+
+.as-pill-solid {
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  color: var(--brand-charcoal);
+}
+
+.as-pill-solid:hover {
+  background-color: var(--brand-gold);
+  border-color: var(--brand-gold);
+  color: var(--brand-charcoal);
+  gap: 13px;
+}
+
+.as-pill-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.as-pill-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+/* Bottom Progress Dots & Scroll Cue */
+.as-hero-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.as-hero-beat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.as-beat-dot {
+  width: 24px;
+  height: 2px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.28);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+}
+
+.as-beat-dot.is-active {
+  width: 46px;
+  background-color: #ffffff;
+}
+
+.as-scroll-cue {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: var(--font-editorial);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.25s ease;
+}
+
+.as-scroll-cue:hover {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SECTION 2: KEYSTONE 36 — Mirrors Homepage Section 2 ("What it can run")
+   ========================================================================== */
+.as-keystone-track {
+  position: relative;
+  width: 100%;
+  height: 240vh;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.as-keystone-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  padding: clamp(78px, 10vh, 108px) var(--site-gutter) clamp(30px, 4.2vh, 48px);
+  overflow: hidden;
+}
+
+/* Pastel Outline-Only TTC Brand Glyphs (Top-Right Corner, Zero Overlap) */
+.as-bg-glyphs {
+  position: absolute;
+  top: clamp(72px, 9.2vh, 96px);
+  right: clamp(8px, 1.2vw, 20px);
+  width: clamp(210px, 23.5vw, 336px);
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.9;
+  transform-origin: 78% 35%;
+  will-change: transform;
+}
+
+.as-bg-glyphs path,
+.as-bg-glyphs circle {
+  fill: none;
+  stroke-width: 1.45px;
+  stroke-miterlimit: 10;
+  vector-effect: non-scaling-stroke;
+}
+
+.as-glyph-moon-a { stroke: #8eb8e2; }
+.as-glyph-moon-b { stroke: #be98d1; }
+.as-glyph-c1 { stroke: #f6d57a; }
+.as-glyph-c2 { stroke: #f3ae88; }
+.as-glyph-c3 { stroke: #82cfb1; }
+.as-glyph-c4 { stroke: #8eb8e2; }
+
+.as-ks-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.as-ks-header {
+  margin-bottom: clamp(22px, 3.4vh, 38px);
+}
+
+.as-ks-eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.82rem, 1vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.as-ks-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.7rem, 3.45vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+  text-transform: uppercase;
+}
+
+.as-ks-black { color: #000000; }
+.as-ks-purple { color: var(--brand-purple); }
+
+.as-ks-intro {
+  margin-top: clamp(10px, 1.5vh, 14px);
+  max-width: 68ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.88rem, 1.02vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(38, 38, 38, 0.72);
+}
+
+.as-ks-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 4.8vw, 76px);
+  align-items: start;
+}
+
+.as-ks-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.as-ks-titles {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8vh, 18px);
+}
+
+.as-ks-title-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: #bfbfbf;
+  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.as-ks-title-btn:hover {
+  color: #6e6e6e;
+}
+
+.as-ks-title-btn.is-active {
+  color: #000000;
+}
+
+.as-ks-title-btn.is-active .as-ks-num {
+  color: var(--brand-purple);
+}
+
+.as-ks-num {
+  font-family: var(--font-editorial);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a8a8a8;
+  transition: color 0.35s ease;
+}
+
+.as-ks-title-text {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.24rem, 2.35vw, 2.08rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.as-ks-title-btn:focus-visible {
+  outline: 1px solid var(--brand-purple);
+  outline-offset: 4px;
+}
+
+/* Right Column: Respective Stage Copy + Hairline List */
+.as-ks-right {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vh, 24px);
+}
+
+.as-ks-stage-desc {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+  font-weight: 400;
+  line-height: 1.62;
+  color: #111111;
+}
+
+.as-ks-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.as-ks-point-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: clamp(9px, 1.25vh, 13px) 0;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+.as-ks-point-row.is-entering {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  animation: asKsPointIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.as-ks-point-row:first-child { padding-top: 4px; }
+.as-ks-point-row:last-child { border-bottom: none; }
+
+.as-ks-point-num {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #111111;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.as-ks-point-label {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.88rem, 1.04vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.42;
+  color: #111111;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.as-ks-point-row:hover .as-ks-point-num,
+.as-ks-point-row:hover .as-ks-point-label {
+  color: var(--brand-purple);
+}
+
+.as-ks-point-row:hover .as-ks-point-label {
+  transform: translate3d(5px, 0, 0);
+}
+
+@keyframes asKsPointIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 3: WHAT WE DELIVER — Simple TTC Brand Card Grid
+   ========================================================================== */
+.as-deliver-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  background-color: #f8f8fa;
+  color: var(--brand-charcoal);
+  padding: clamp(96px, 11.5vh, 132px) var(--site-gutter) clamp(64px, 8.5vh, 104px);
+}
+
+.as-deliver-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.as-deliver-header {
+  margin-bottom: clamp(26px, 4vh, 42px);
+}
+
+.as-deliver-eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.82rem, 1vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.as-deliver-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.7rem, 3.45vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+  text-transform: uppercase;
+}
+
+.as-deliver-intro {
+  margin-top: clamp(10px, 1.5vh, 14px);
+  max-width: 64ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.88rem, 1.02vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(38, 38, 38, 0.72);
+}
+
+.as-deliver-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+
+.as-deliver-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: clamp(20px, 2.1vw, 28px);
+  border-radius: 16px;
+  background-color: #ffffff;
+  border: none;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+.as-deliver-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 12px 30px rgba(38, 38, 38, 0.05);
+}
+
+.as-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.as-card-idx {
+  font-family: var(--font-editorial);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(38, 38, 38, 0.46);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-card-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.18vw, 1.16rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.014em;
+  color: #000000;
+}
+
+.as-card-copy {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.86rem, 0.98vw, 0.94rem);
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(38, 38, 38, 0.78);
+}
+
+/* ==========================================================================
+   SECTION 4: STANDARD FOOTER — Pure Flat TTC Charcoal Grey (#262626)
+   ========================================================================== */
+.as-cta-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--brand-charcoal);
+  color: #ffffff;
+  padding: clamp(112px, 15vh, 160px) var(--site-gutter) clamp(32px, 4.5vh, 48px);
+  overflow: hidden;
+}
+
+.as-cta-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.as-cta-eyebrow {
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  margin-bottom: 18px;
+}
+
+.as-cta-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.62vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.024em;
+  color: #ffffff;
+  white-space: nowrap;
+  margin-bottom: 16px;
+}
+
+.as-cta-sub {
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: clamp(28px, 4vh, 42px);
+}
+
+.as-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.as-mini-footer {
+  margin-top: clamp(56px, 8vh, 96px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+}
+
+.as-back-home {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: color 0.25s ease;
+}
+
+.as-back-home:hover {
+  color: var(--brand-gold);
+}
+
+.as-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.as-footer-jump {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.64);
+  transition: color 0.25s ease;
+}
+
+.as-footer-jump:hover {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS & REDUCED MOTION
+   ========================================================================== */
+@media (max-width: 960px) {
+  .as-stage2-grid,
+  .as-ks-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .as-keystone-track {
+    height: auto;
+  }
+
+  .as-keystone-sticky {
+    position: relative;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .as-deliver-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .as-cta-heading {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 860px) {
+  .as-stage2-glyphs {
+    top: 82px;
+    width: clamp(140px, 38vw, 200px);
+  }
+}
+
+@media (max-width: 640px) {
+  .as-hero-track {
+    height: 210vh;
+  }
+
+  .as-stage1-copy {
+    bottom: clamp(58px, 8vh, 84px);
+  }
+
+  .as-deliver-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .as-cta-section {
+    height: auto;
+    min-height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-hero-sticky.is-beat-1 .as-owl-wrap,
+  .as-hero-sticky.is-beat-1 .as-stage1-copy {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .as-hero-sticky.is-beat-2 .as-owl-wrap,
+  .as-hero-sticky.is-beat-2 .as-stage1-copy,
+  .as-hero-sticky.is-beat-1 .as-stage2-copy,
+  .as-hero-sticky.is-beat-1 .as-stage2-glyphs {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: none !important;
+  }
+
+  .as-hero-sticky.is-beat-2 .as-stage2-copy,
+  .as-hero-sticky.is-beat-2 .as-stage2-glyphs {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .as-owl-wrap,
+  .as-stage1-copy,
+  .as-stage2-copy,
+  .as-stage2-glyphs,
+  .as-ks-point-row.is-entering {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

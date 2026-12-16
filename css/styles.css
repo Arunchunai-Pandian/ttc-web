@@ -144,7 +144,34 @@ body.is-intro-locked {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: clamp(14px, 2vw, 28px);
+  gap: clamp(12px, 1.85vw, 26px);
+}
+
+.nav-home-link {
+  padding: 4px 2px;
+  line-height: 1;
+}
+
+.nav-home-link svg {
+  display: block;
+}
+
+.header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 22px);
+  flex-shrink: 0;
+}
+
+.header-right-sep {
+  width: 1px;
+  height: 14px;
+  background-color: rgba(255, 255, 255, 0.24);
+  transition: background-color 0.35s ease;
+}
+
+.site-header.is-on-light .header-right-sep {
+  background-color: rgba(38, 38, 38, 0.20);
 }
 
 .nav-item {
@@ -2561,6 +2588,189 @@ body.is-intro-locked .hero-scroll-track {
 
   .sol-travel-glyph-wrap {
     display: none;
+  }
+
+  .ttc-cta-heading {
+    white-space: normal;
+  }
+}
+
+/* ==========================================================================
+   SHARED DEFAULT FOOTER — Pure Flat TTC Charcoal Grey (#262626)
+   Used Across Homepage, Experience Studio, Bizcom Studio & Studio Subpages
+   ========================================================================== */
+.ttc-cta-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--brand-charcoal);
+  color: #ffffff;
+  padding: clamp(112px, 15vh, 160px) var(--site-gutter) clamp(32px, 4.5vh, 48px);
+  overflow: hidden;
+}
+
+.ttc-cta-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ttc-cta-eyebrow {
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  margin-bottom: 18px;
+}
+
+.ttc-cta-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.62vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.024em;
+  color: #ffffff;
+  white-space: nowrap;
+  margin-bottom: 16px;
+}
+
+.ttc-cta-sub {
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: clamp(28px, 4vh, 42px);
+}
+
+.ttc-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ttc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: var(--font-editorial);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    gap 0.25s ease,
+    transform 0.2s ease;
+}
+
+.ttc-pill-solid {
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  color: var(--brand-charcoal);
+}
+
+.ttc-pill-solid:hover {
+  background-color: var(--brand-gold);
+  border-color: var(--brand-gold);
+  color: var(--brand-charcoal);
+  gap: 13px;
+}
+
+.ttc-pill-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.ttc-pill-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+.ttc-mini-footer {
+  margin-top: clamp(56px, 8vh, 96px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+}
+
+.ttc-back-home {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: color 0.25s ease;
+}
+
+.ttc-back-home:hover {
+  color: var(--brand-gold);
+}
+
+.ttc-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.ttc-footer-jump {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.64);
+  transition: color 0.25s ease;
+}
+
+.ttc-footer-jump:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .ttc-cta-heading {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .ttc-cta-section {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+
+  .header-right-sep {
+    height: 11px;
   }
 }
 

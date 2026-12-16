@@ -18,7 +18,7 @@
     />
 
     <!-- Shared TTC Design System Tokens + Global Header/Dropdowns -->
-    <link rel="stylesheet" href="./css/styles.css?v=20261210y" />
+    <link rel="stylesheet" href="./css/styles.css?v=20261216a" />
     <!-- Dedicated Branding Studio Page Styles -->
     <link rel="stylesheet" href="./css/branding-studio.css?v=20261210y" />
   </head>
@@ -29,7 +29,21 @@
     <header class="site-header" id="siteHeader" aria-label="Site Header">
       <nav class="top-text-nav" aria-label="Primary Navigation">
         <ul class="nav-list">
-          <!-- 1. Marketing Studio -->
+          <!-- 0. Home Icon Button -->
+          <li class="nav-item">
+            <a
+              href="./index.html"
+              class="nav-link nav-home-link"
+              aria-label="Home"
+              title="Home"
+            >
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+                <path d="M3 9.5L10 3.5L17 9.5V16.5H12.5V12H7.5V16.5H3V9.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </li>
+
+          <!-- 1. Marketing Studios -->
           <li class="nav-item has-dropdown" data-dropdown="marketing-studio">
             <button
               type="button"
@@ -38,7 +52,7 @@
               aria-haspopup="true"
               aria-controls="ddMarketingStudio"
             >
-              <span>Marketing Studio</span>
+              <span>Marketing Studios</span>
               <svg class="nav-caret" viewBox="0 0 10 6" width="8" height="5" aria-hidden="true">
                 <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -52,65 +66,30 @@
                 <span>Ray-AI Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/cx-branding/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./experience-studio.html" class="nav-dd-link" role="menuitem">
                 <span>Experience Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/creative-content/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./creative-content-studio.html" class="nav-dd-link" role="menuitem">
                 <span>Creative Content Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/ai-seo/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./ai-seo-visibility.html" class="nav-dd-link" role="menuitem">
                 <span>AI SEO Visibility</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/presentation-studio/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>Presentation Studio</span>
+              <a href="./bizcom-studio.html" class="nav-dd-link" role="menuitem">
+                <span>Bizcom Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </li>
 
-          <!-- 2. Solutions -->
-          <li class="nav-item has-dropdown" data-dropdown="solutions">
-            <button
-              type="button"
-              class="nav-link nav-dropdown-trigger"
-              aria-expanded="false"
-              aria-haspopup="true"
-              aria-controls="ddSolutions"
-            >
-              <span>Solutions</span>
-              <svg class="nav-caret" viewBox="0 0 10 6" width="8" height="5" aria-hidden="true">
-                <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <div class="nav-dropdown nav-dd-blue" id="ddSolutions" role="menu">
-              <a href="https://www.tossthe.co.in/solutions/creative-strategy-office/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>Creative Strategy Office</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://www.tossthe.co.in/solutions/cmo/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>CMO</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://www.tossthe.co.in/solutions/gmo-for-pe/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>GMO for PE</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://www.tossthe.co.in/solutions/manufacturing/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>GTM for Manufacturing</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://etch.tossthe.co.in/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>Leadership Branding</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://www.tossthe.co.in/branding-before-the-bell/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
-                <span>Branding Before the Bell</span>
-                <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
+          <!-- 2. Solutions (Direct Link — No Dropdown) -->
+          <li class="nav-item">
+            <a href="./index.html#solutions" class="nav-link" data-nav-solutions>
+              Solutions
+            </a>
           </li>
 
           <!-- 3. Resources -->
@@ -183,8 +162,11 @@
         </ul>
       </nav>
 
-      <!-- Toss The Coin Official SVG Wordmark (Links back to Homepage) -->
-      <a href="./index.html" class="site-logo" aria-label="Toss The Coin — Home">
+      <!-- Right Side: Works + Toss The Coin Official SVG Wordmark -->
+      <div class="header-right">
+        <a href="./experience-studio.html#works" class="nav-link nav-works-link" data-nav-works>Works</a>
+        <span class="header-right-sep" aria-hidden="true"></span>
+        <a href="./index.html" class="site-logo" aria-label="Toss The Coin — Home">
         <svg
           class="ttc-logo-svg"
           xmlns="http://www.w3.org/2000/svg"
@@ -208,6 +190,7 @@
           <path class="ttc-ink" d="M651.57,76.75h6.27v8.73c2.51-3.34,5.28-5.84,8.32-7.5,3.04-1.66,6.36-2.48,9.94-2.48s6.87.92,9.69,2.78c2.82,1.85,4.9,4.34,6.24,7.47,1.34,3.13,2.01,8.01,2.01,14.64v25.06h-6.27v-23.23c0-5.61-.23-9.35-.7-11.23-.73-3.22-2.12-5.65-4.18-7.27-2.06-1.63-4.74-2.44-8.06-2.44-3.79,0-7.18,1.25-10.18,3.76-3,2.5-4.98,5.61-5.93,9.31-.6,2.42-.9,6.83-.9,13.25v17.86h-6.27v-48.69Z" />
         </svg>
       </a>
+      </div>
     </header>
 
     <main>

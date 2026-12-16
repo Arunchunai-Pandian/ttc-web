@@ -1,0 +1,761 @@
+/* ==========================================================================
+   Creative Content Studio — Pure Black & White Physics Hero (hellovibe.co)
+   100% Poppins Typography · Pure #000000 Canvas · Pure #FFFFFF Falling Type
+   ========================================================================== */
+
+body.cc-page {
+  overflow: hidden;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-editorial);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Full-Viewport Locked Pure-Black Physics Arena */
+.cc-hero {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #000000;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* Centered Subtle TTC Outline Glyphs Behind Stage */
+.cc-hero-glyph {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate3d(-50%, -50%, 0);
+  width: clamp(320px, 44vw, 640px);
+  z-index: 1;
+  opacity: 0.085;
+  pointer-events: none;
+  user-select: none;
+  animation: ccGlyphFloat 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cc-hero-glyph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes ccGlyphFloat {
+  0%, 100% { transform: translate3d(-50%, -50%, 0); }
+  50%      { transform: translate3d(-50%, calc(-50% - 8px), 0); }
+}
+
+.cc-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* Giant Independent Display Letters: C R E A T E (Full-Screen Edge-to-Edge Scale) */
+.cc-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-editorial);
+  font-size: clamp(92px, 24.8vw, 440px);
+  font-weight: 700;
+  line-height: 0.76;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  text-transform: uppercase;
+  cursor: default;
+  transform-origin: center center;
+  will-change: transform;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc-letter.is-draggable {
+  cursor: grab;
+}
+
+.cc-letter.is-dragging {
+  cursor: grabbing;
+  z-index: 25;
+}
+
+.cc-letter:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 6px;
+}
+
+/* Dynamic Layer for the 12 Falling Words */
+.cc-words-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Pure White Floating Dropped Capability Words (Matching hellovibe.co .nv-words) */
+.cc-word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.36em;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-editorial);
+  font-size: clamp(20px, 2.35vw, 34px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  pointer-events: auto;
+  cursor: grab;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  touch-action: none;
+  transition: opacity 0.34s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc-word.is-dragging {
+  cursor: grabbing;
+  z-index: 26;
+}
+
+.cc-word.is-removing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cc-word-num {
+  font-family: var(--font-editorial);
+  font-size: 0.44em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.52);
+  transform: translateY(-0.34em);
+}
+
+.cc-word-label {
+  color: #ffffff;
+}
+
+/* Stage 0 Editorial Copy Positioned Under Full-Screen "CREATE" */
+.cc-intro-copy {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  transform: translate3d(-50%, 0, 0);
+  width: min(88vw, 660px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(10px, 1.6vh, 16px);
+  pointer-events: auto;
+  transition:
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.cc-hero:not([data-stage="0"]) .cc-intro-copy {
+  opacity: 0;
+  transform: translate3d(-50%, -18px, 0);
+  pointer-events: none;
+}
+
+.cc-intro-tagline {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(18px, 1.9vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.cc-intro-body {
+  margin: 0;
+  max-width: 54ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(13.5px, 1.12vw, 16.5px);
+  font-weight: 400;
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.cc-intro-explore {
+  margin-top: clamp(6px, 1.2vh, 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.cc-intro-explore:hover {
+  color: #ffffff;
+  transform: translateY(2px);
+}
+
+/* Minimal Bottom Controls (Clean up + Stage Dots + Scroll Cue) */
+.cc-hud {
+  position: fixed;
+  left: var(--site-gutter);
+  right: var(--site-gutter);
+  bottom: clamp(20px, 3vh, 32px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cc-cleanup-btn {
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  font-family: var(--font-editorial);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    color 0.25s ease,
+    visibility 0.35s ease;
+}
+
+.cc-cleanup-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.cc-cleanup-btn:hover {
+  color: #ffffff;
+}
+
+.cc-stage-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-stage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.24);
+  transition:
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}
+
+.cc-stage-dot.is-active {
+  width: 24px;
+  background-color: #ffffff;
+}
+
+.cc-scroll-cue {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+  cursor: pointer;
+  transition: color 0.25s ease, opacity 0.35s ease;
+}
+
+.cc-scroll-cue:hover {
+  color: #ffffff;
+}
+
+.cc-scroll-cue.is-complete {
+  opacity: 0.42;
+}
+
+.cc-scroll-arrow {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Hide hero HUD once the page has scrolled past the physics hero */
+body.cc-page.is-past-hero .cc-hud {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.cc-hud {
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+@media (max-width: 720px) {
+  .cc-letter {
+    font-size: clamp(62px, 21vw, 130px);
+  }
+  .cc-word {
+    font-size: clamp(18px, 4.8vw, 24px);
+  }
+  .cc-stage-indicator {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-letter,
+  .cc-word,
+  .cc-cleanup-btn,
+  .cc-stage-dot {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   SECTION 2: OUR APPROACH — Pure White Swiss Split Stage
+   (Design language mirrors Homepage Section 2 "What it can run")
+   ========================================================================== */
+.cc-approach {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  color: #000000;
+  padding: clamp(84px, 11vh, 112px) var(--site-gutter) clamp(36px, 5vh, 56px);
+  overflow: hidden;
+}
+
+/* Pastel Outline-Only TTC Brand Glyphs in Top-Right Corner (Zero Text Overlap) */
+.cc-ap-glyphs {
+  position: absolute;
+  top: clamp(76px, 10vh, 104px);
+  right: clamp(8px, 1.2vw, 20px);
+  width: clamp(210px, 23.5vw, 336px);
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.9;
+  transform-origin: 78% 35%;
+  will-change: transform;
+}
+
+.cc-ap-glyphs path,
+.cc-ap-glyphs circle {
+  fill: none;
+  stroke-width: 1.45px;
+  stroke-miterlimit: 10;
+  vector-effect: non-scaling-stroke;
+}
+
+.cc-glyph-moon-a { stroke: #8eb8e2; }
+.cc-glyph-moon-b { stroke: #be98d1; }
+.cc-glyph-c1 { stroke: #f6d57a; }
+.cc-glyph-c2 { stroke: #f3ae88; }
+.cc-glyph-c3 { stroke: #82cfb1; }
+.cc-glyph-c4 { stroke: #8eb8e2; }
+
+.cc-ap-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-ap-header {
+  margin-bottom: clamp(22px, 3.6vh, 40px);
+}
+
+.cc-ap-eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.82rem, 1vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #000000;
+}
+
+.cc-ap-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.9rem, 4.1vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.024em;
+  text-transform: uppercase;
+}
+
+.cc-ap-heading-black { color: #000000; }
+.cc-ap-heading-purple { color: var(--brand-purple); }
+
+.cc-ap-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 84px);
+  align-items: start;
+}
+
+.cc-ap-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 24ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.3rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+}
+
+.cc-ap-lead-main { color: #000000; }
+.cc-ap-lead-sub { color: #bfbfbf; }
+
+/* Right: Hairline 01-04 List */
+.cc-ap-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-ap-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: clamp(11px, 1.7vh, 17px) 0;
+  border-bottom: 1px solid #d4d4d4;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0s;
+}
+
+.cc-ap-row:first-child { padding-top: 2px; }
+.cc-ap-row:last-child { border-bottom: none; }
+
+.cc-approach.is-in .cc-ap-row {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.cc-approach.is-in .cc-ap-row:nth-child(1) { transition-delay: 0.10s; }
+.cc-approach.is-in .cc-ap-row:nth-child(2) { transition-delay: 0.20s; }
+.cc-approach.is-in .cc-ap-row:nth-child(3) { transition-delay: 0.30s; }
+.cc-approach.is-in .cc-ap-row:nth-child(4) { transition-delay: 0.40s; }
+
+.cc-ap-num {
+  font-family: var(--font-editorial);
+  font-size: clamp(0.88rem, 1.08vw, 1rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #111111;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.cc-ap-label {
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.38vw, 1.28rem);
+  font-weight: 400;
+  line-height: 1.38;
+  color: #111111;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.cc-ap-row:hover .cc-ap-num,
+.cc-ap-row:hover .cc-ap-label {
+  color: var(--brand-purple);
+}
+
+.cc-ap-row:hover .cc-ap-label {
+  transform: translate3d(5px, 0, 0);
+}
+
+.cc-ap-closing {
+  margin-top: clamp(26px, 4.2vh, 46px);
+  padding-top: clamp(16px, 2.4vh, 24px);
+  border-top: 1px solid #d4d4d4;
+  max-width: 62ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(0.98rem, 1.3vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #444444;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
+}
+
+.cc-ap-closing strong {
+  font-weight: 600;
+  color: #000000;
+}
+
+.cc-approach.is-in .cc-ap-closing {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   SECTION 3: FINAL CTA / FOOTER — Pure Flat TTC Charcoal Grey (#262626)
+   (Standard footer from the Branding Studio page)
+   ========================================================================== */
+.cc-cta-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--brand-charcoal);
+  color: #ffffff;
+  padding: clamp(112px, 15vh, 160px) var(--site-gutter) clamp(32px, 4.5vh, 48px);
+  overflow: hidden;
+}
+
+.cc-cta-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-cta-eyebrow {
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  margin-bottom: 18px;
+}
+
+.cc-cta-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.5rem, 2.62vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.024em;
+  color: #ffffff;
+  white-space: nowrap;
+  margin-bottom: 16px;
+}
+
+.cc-cta-sub {
+  font-family: var(--font-editorial);
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: clamp(28px, 4vh, 42px);
+}
+
+.cc-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: var(--font-editorial);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    gap 0.25s ease,
+    transform 0.2s ease;
+}
+
+.cc-pill-solid {
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  color: var(--brand-charcoal);
+}
+
+.cc-pill-solid:hover {
+  background-color: var(--brand-gold);
+  border-color: var(--brand-gold);
+  gap: 13px;
+}
+
+.cc-pill-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cc-pill-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+.cc-mini-footer {
+  margin-top: clamp(56px, 8vh, 96px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+}
+
+.cc-back-home {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: color 0.25s ease;
+}
+
+.cc-back-home:hover { color: var(--brand-gold); }
+
+.cc-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.cc-footer-jump {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.64);
+  transition: color 0.25s ease;
+}
+
+.cc-footer-jump:hover { color: #ffffff; }
+
+@media (max-width: 960px) {
+  .cc-ap-split { grid-template-columns: 1fr; gap: 20px; }
+  .cc-ap-lead { max-width: none; font-size: clamp(1.15rem, 3.6vw, 1.6rem); }
+  .cc-approach { height: auto; min-height: 100dvh; }
+  .cc-cta-heading { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-ap-row,
+  .cc-ap-closing {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Breadcrumb Eyebrow — "● MARKETING STUDIO · CREATIVE CONTENT STUDIO" (matches other hero pages) */
+.cc-eyebrow {
+  position: absolute;
+  left: var(--site-gutter);
+  top: clamp(84px, 11.5vh, 112px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-hero:not([data-stage="0"]) .cc-eyebrow {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+}
+
+.cc-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--brand-gold);
+  box-shadow: 0 0 12px rgba(250, 181, 21, 0.65);
+}
+
+.cc-eyebrow-sep {
+  color: var(--brand-gold);
+  font-weight: 600;
+}

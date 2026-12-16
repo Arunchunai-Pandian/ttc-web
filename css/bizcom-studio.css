@@ -1,0 +1,1225 @@
+/* ==========================================================================
+   Bizcom Studio — 2-Stage Scroll-Choreographed Hero Styles
+   Stage 1 ("intro"): "Does this sound familiar?" + 8 Glassmorphic Cards
+   Stage 2 ("hero"):  "TURN YOUR COMMUNICATION..." + High-Res Portrait + Live Cards
+   ========================================================================== */
+
+body.bz-page {
+  overflow-x: clip;
+  overflow-y: hidden;
+  background-color: #03225c;
+  color: #ffffff;
+}
+
+.bz-hero {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 640px;
+  overflow: hidden;
+  background-color: #03225c;
+  isolation: isolate;
+}
+
+/* Continuous Layer 0: WebGL Studio Blue Gradient + Particles + TTC Glyphs */
+.bz-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bz-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   STAGE 1: INTRO — 7-Point Editorial Constellation + ModelBack.png
+   ========================================================================== */
+.bz-intro-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: auto;
+  transition: opacity 0.45s ease;
+}
+
+.bz-hero[data-stage="hero"] .bz-intro-stage,
+.bz-hero[data-stage="pull-mid"] .bz-intro-stage,
+.bz-hero[data-stage="pull-in"] .bz-intro-stage,
+.bz-hero[data-stage="designs"] .bz-intro-stage {
+  pointer-events: none;
+}
+
+.bz-intro-constellation {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.bz-const-slot {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+}
+
+/* Exact Constellation Coordinates Matching Reference Composition */
+.bz-c-top-center {
+  top: clamp(118px, 19.8vh, 192px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.bz-c-upper-left {
+  top: clamp(190px, 29.8vh, 278px);
+  left: clamp(56px, 11.4vw, 178px);
+}
+
+.bz-c-upper-right {
+  top: clamp(190px, 29.8vh, 278px);
+  right: clamp(48px, 8.8vw, 146px);
+}
+
+.bz-c-mid-left {
+  top: clamp(325px, 50.8vh, 456px);
+  left: clamp(28px, 5.2vw, 88px);
+}
+
+.bz-c-mid-right {
+  top: clamp(325px, 50.8vh, 456px);
+  right: clamp(34px, 6.4vw, 108px);
+}
+
+.bz-c-lower-left {
+  top: clamp(468px, 72.2vh, 634px);
+  left: clamp(46px, 9.2vw, 152px);
+}
+
+.bz-c-lower-right {
+  top: clamp(468px, 72.2vh, 634px);
+  right: clamp(56px, 9.6vw, 158px);
+}
+
+/* Interactive Text Block with Mild Hover Zoom */
+.bz-const-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  cursor: default;
+  transform-origin: left center;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.bz-c-top-center .bz-const-item {
+  align-items: center;
+  text-align: center;
+  transform-origin: center center;
+}
+
+.bz-const-item.is-shown {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.bz-const-item.is-shown:hover {
+  transform: translate3d(0, 0, 0) scale(1.068);
+}
+
+.bz-const-item.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.95);
+  transition:
+    opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bz-c-reg {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: clamp(12.5px, 1.08vw, 16px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+}
+
+.bz-c-bold {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: clamp(18px, 1.85vw, 27px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.bz-c-inline-line {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: clamp(18px, 1.85vw, 27px);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+}
+
+.bz-c-reg-inline {
+  font-weight: 400;
+}
+
+.bz-c-bold-inline {
+  font-weight: 700;
+}
+
+.bz-c-top-center .bz-c-bold {
+  font-size: clamp(20px, 2.02vw, 30px);
+}
+
+.bz-c-top-center .bz-c-reg {
+  font-size: clamp(13.5px, 1.2vw, 17.5px);
+}
+
+/* Exact Reference Colors */
+.bz-c-white {
+  color: #ffffff;
+}
+
+.bz-c-cyan {
+  color: #16d9ff;
+}
+
+.bz-c-sky {
+  color: #7cc6ff;
+}
+
+.bz-c-ice {
+  color: #93bfff;
+}
+
+/* Foreground Center-Bottom Anchor (z-index 5 > Marquee z-index 3): ModelBack.png */
+.bz-intro-model-layer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bz-intro-model-img {
+  display: block;
+  width: auto;
+  height: clamp(430px, 68.5vh, 715px);
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: translate3d(0, 36px, 0) scale(0.965);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.bz-intro-model-img.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.bz-intro-model-img.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.975);
+  transition:
+    opacity 0.52s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.58s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle Bottom-Right Scroll Cue (Keeps Center Portrait Completely Unobstructed) */
+.bz-scroll-cue {
+  position: absolute;
+  right: var(--site-gutter);
+  bottom: clamp(18px, 3vh, 30px);
+  z-index: 7;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.bz-scroll-cue.is-visible {
+  opacity: 1;
+}
+
+.bz-scroll-cue.is-hidden {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+}
+
+.bz-scroll-cue-label {
+  font-family: var(--font-editorial);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(226, 240, 255, 0.72);
+  transition: color 0.25s ease;
+}
+
+.bz-scroll-cue:hover .bz-scroll-cue-label {
+  color: #ffffff;
+}
+
+.bz-scroll-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.bz-scroll-cue-line::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #a8dcff, #ffffff);
+  animation: bzScrollPulse 2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+@keyframes bzScrollPulse {
+  0%   { transform: translateY(0%);   opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateY(200%); opacity: 0; }
+}
+
+/* ==========================================================================
+   STAGE 2 & STAGE 3 SHARED PORTRAIT STAGE
+   Stage 2 ("hero"):    Headline + Portrait + 8 Raw Inputs
+   Stage 3 ("designs"): Raw Inputs pull behind woman -> 5 Designs emerge out
+   ========================================================================== */
+.bz-main-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.bz-hero[data-stage="hero"] .bz-main-stage,
+.bz-hero[data-stage="pull-mid"] .bz-main-stage,
+.bz-hero[data-stage="pull-in"] .bz-main-stage,
+.bz-hero[data-stage="designs"] .bz-main-stage {
+  pointer-events: auto;
+}
+
+/* Stage 2 Centered Display Headline (Nudged Slightly Lower Closer to Portrait) */
+.bz-headline-wrap {
+  position: absolute;
+  top: clamp(106px, 16.4vh, 166px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 980px);
+  z-index: 7;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bz-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-editorial);
+  font-size: clamp(26px, 3.65vw, 56px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.014em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.975);
+  transition:
+    opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.bz-hero[data-stage="hero"] .bz-headline {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.bz-hero[data-stage="pull-mid"] .bz-headline {
+  opacity: 0.65;
+  transform: translate3d(0, -6px, 0) scale(0.99);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.0s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-hero[data-stage="pull-in"] .bz-headline,
+.bz-hero[data-stage="designs"] .bz-headline {
+  opacity: 0;
+  transform: translate3d(0, -20px, 0) scale(0.97);
+  transition:
+    opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.bz-headline span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Stage 3 Editorial Statement & Discipline Sub-Bar */
+.bz-designs-header {
+  position: absolute;
+  top: clamp(112px, 15.6vh, 162px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88vw, 790px);
+  z-index: 7;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bz-designs-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(20px, 2.25vw, 32px);
+  font-weight: 500;
+  line-height: 1.20;
+  letter-spacing: -0.016em;
+  color: #ffffff;
+  transform: translate3d(0, 18px, 0);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bz-designs-pillars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-family: var(--font-editorial);
+  font-size: clamp(12px, 1.02vw, 14.5px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #6ee7b7;
+  transform: translate3d(0, 14px, 0);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-pillar-sep {
+  color: rgba(110, 231, 183, 0.48);
+  font-weight: 300;
+}
+
+.bz-hero[data-stage="designs"] .bz-designs-header.is-revealed {
+  opacity: 1;
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-hero[data-stage="designs"] .bz-designs-header.is-revealed .bz-designs-title,
+.bz-hero[data-stage="designs"] .bz-designs-header.is-revealed .bz-designs-pillars {
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Untouched Original High-Quality Portrait (Foreground Anchor: z-index 6 > Raw & Design Layers z-index 4!) */
+.bz-portrait-layer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bz-portrait-img {
+  display: block;
+  width: auto;
+  height: clamp(410px, 66.5vh, 690px);
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.955);
+  transition:
+    opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.bz-hero[data-stage="hero"] .bz-portrait-img,
+.bz-hero[data-stage="pull-mid"] .bz-portrait-img,
+.bz-hero[data-stage="pull-in"] .bz-portrait-img,
+.bz-hero[data-stage="designs"] .bz-portrait-img {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+}
+
+/* Laptop-Focused Generative Digital Effect Overlay (Allows Slight Organic Spill Outside Laptop) */
+.bz-laptop-fx-canvas {
+  position: absolute;
+  left: -26%;
+  top: -4%;
+  width: 142%;
+  height: 108%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.955);
+  transform-origin: bottom center;
+  transition:
+    opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.bz-hero[data-stage="hero"] .bz-laptop-fx-canvas,
+.bz-hero[data-stage="pull-mid"] .bz-laptop-fx-canvas,
+.bz-hero[data-stage="pull-in"] .bz-laptop-fx-canvas,
+.bz-hero[data-stage="designs"] .bz-laptop-fx-canvas {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.38s,
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+}
+
+/* Stage 2 Floating Raw Inputs Layer (z-index 4 -> Physically Passes BEHIND DO_Hero.png!) */
+.bz-stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bz-parallax-slot {
+  position: absolute;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Stage 2 Entrance, Exit to Intro, and Magnetic Convergence Behind Woman (Stage 3) */
+.bz-hero-slot > .bz-float-bob > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.86);
+  pointer-events: none;
+  transition:
+    opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.bz-hero[data-stage="hero"] .bz-hero-slot > .bz-float-bob > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) calc(0.12s + var(--hero-i, 0) * 0.045s),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(0.12s + var(--hero-i, 0) * 0.045s),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Scroll Step 1 (pull-mid): Raw icons & cards glide smoothly halfway inward toward woman */
+.bz-hero[data-stage="pull-mid"] .bz-hero-slot > .bz-float-bob > * {
+  opacity: 0.78;
+  transform: translate3d(calc(var(--pull-x, 0px) * 0.48), calc(var(--pull-y, 0px) * 0.48), 0) scale(0.72);
+  pointer-events: none;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-i, 0) * 0.03s),
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-i, 0) * 0.03s);
+}
+
+/* Scroll Step 2 (pull-in) & Step 3 (designs): Raw inputs join completely behind woman & vanish */
+.bz-hero[data-stage="pull-in"] .bz-hero-slot > .bz-float-bob > *,
+.bz-hero[data-stage="designs"] .bz-hero-slot > .bz-float-bob > * {
+  opacity: 0;
+  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0) scale(0.26);
+  pointer-events: none;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--hero-i, 0) * 0.03s),
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) calc(0.12s + var(--hero-i, 0) * 0.03s);
+}
+
+.bz-hero[data-stage="hero"] .bz-hero-slot .bz-glass-card {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   STAGE 3: 5 STRAIGHT, BORDERLESS, VARIED-SIZE DESIGN SLIDES
+   ========================================================================== */
+.bz-designs-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Balanced Editorial Positions with Deliberately Varied Slide Sizes (All Straight 0deg) */
+.bz-d-1 { left: clamp(28px, 4.8vw, 84px);    top: clamp(190px, 24.2vh, 246px); }
+.bz-d-2 { left: clamp(112px, 11.4vw, 198px); top: clamp(336px, 44.5vh, 422px); }
+.bz-d-3 { left: clamp(32px, 5.2vw, 88px);    bottom: clamp(34px, 7.2vh, 76px); }
+
+.bz-d-4 { right: clamp(24px, 4.6vw, 80px);   top: clamp(198px, 25.5vh, 256px); }
+.bz-d-5 { right: clamp(72px, 11.0vw, 178px); bottom: clamp(50px, 10.8vh, 110px); }
+
+.bz-design-card {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  pointer-events: none;
+  opacity: 0;
+  /* Starts tucked directly behind DO_Hero.png's center silhouette */
+  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0) scale(0.30);
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--design-i, 0) * 0.05s),
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--design-i, 0) * 0.04s);
+  will-change: transform, opacity;
+}
+
+/* Distinct Curated Sizes Across All 5 Slides */
+.bz-d-1 .bz-design-card { width: clamp(168px, 16.4vw, 224px); }
+.bz-d-2 .bz-design-card { width: clamp(210px, 21.2vw, 292px); }
+.bz-d-3 .bz-design-card { width: clamp(152px, 14.8vw, 202px); }
+.bz-d-4 .bz-design-card { width: clamp(220px, 22.0vw, 304px); }
+.bz-d-5 .bz-design-card { width: clamp(184px, 18.4vw, 252px); }
+
+.bz-design-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Emerging Smoothly & Straight Outward From Behind Woman on Scroll Step 3 */
+.bz-hero[data-stage="designs"] .bz-designs-layer.is-fanned .bz-design-card {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--design-i, 0) * 0.085s),
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--design-i, 0) * 0.085s),
+    box-shadow 0.3s ease;
+}
+
+.bz-hero[data-stage="designs"] .bz-designs-layer.is-fanned .bz-design-card:hover {
+  transform: translate3d(0, -4px, 0) scale(1.04);
+  box-shadow: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Exact Spatial Positions Matching Reference Composition */
+.bz-slot-img {
+  left: clamp(28px, 6.4vw, 108px);
+  top: clamp(148px, 26.5vh, 245px);
+}
+
+.bz-slot-balance {
+  left: clamp(112px, 16.8vw, 278px);
+  top: clamp(232px, 40.5vh, 368px);
+}
+
+.bz-slot-photo {
+  left: clamp(28px, 6.4vw, 108px);
+  bottom: clamp(24px, 6.2vh, 62px);
+}
+
+.bz-slot-chart {
+  left: clamp(185px, 23.4vw, 376px);
+  bottom: clamp(46px, 10.2vh, 96px);
+}
+
+.bz-slot-xls {
+  right: clamp(28px, 6.2vw, 104px);
+  top: clamp(164px, 29vh, 266px);
+}
+
+.bz-slot-table {
+  right: clamp(92px, 14.2vw, 248px);
+  top: clamp(244px, 43vh, 386px);
+}
+
+.bz-slot-txt {
+  right: clamp(190px, 26.4vw, 412px);
+  bottom: clamp(54px, 12.2vh, 114px);
+}
+
+.bz-slot-bubble {
+  right: clamp(28px, 5.6vw, 96px);
+  bottom: clamp(38px, 9.2vh, 88px);
+}
+
+/* --------------------------------------------------------------------------
+   Very Mild Independent Floating Motion (Staggered Phases & Gentle Amplitudes)
+   -------------------------------------------------------------------------- */
+.bz-float-bob {
+  will-change: transform;
+}
+
+.bz-bob-1 { animation: bzFloatA 6.4s ease-in-out -0.6s infinite; }
+.bz-bob-2 { animation: bzFloatB 7.4s ease-in-out -2.1s infinite; }
+.bz-bob-3 { animation: bzFloatC 7.8s ease-in-out -3.4s infinite; }
+.bz-bob-4 { animation: bzFloatA 6.1s ease-in-out -1.5s infinite; }
+.bz-bob-5 { animation: bzFloatC 6.8s ease-in-out -2.8s infinite; }
+.bz-bob-6 { animation: bzFloatB 7.6s ease-in-out -0.9s infinite; }
+.bz-bob-7 { animation: bzFloatA 6.3s ease-in-out -3.9s infinite; }
+.bz-bob-8 { animation: bzFloatC 7.2s ease-in-out -1.8s infinite; }
+
+/* Pure Vertical Zero-Tilt Float for Straight Stage 3 Design Slides */
+.bz-bob-straight-1 { animation: bzFloatB 7.2s ease-in-out -0.4s infinite; }
+.bz-bob-straight-2 { animation: bzFloatB 8.0s ease-in-out -2.2s infinite; }
+.bz-bob-straight-3 { animation: bzFloatB 7.5s ease-in-out -3.6s infinite; }
+.bz-bob-straight-4 { animation: bzFloatB 7.8s ease-in-out -1.3s infinite; }
+.bz-bob-straight-5 { animation: bzFloatB 8.4s ease-in-out -2.9s infinite; }
+
+@keyframes bzFloatA {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(-0.5deg); }
+  50%      { transform: translate3d(0, -6px, 0) rotate(0.55deg); }
+}
+
+@keyframes bzFloatB {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50%      { transform: translate3d(0, -5.5px, 0); }
+}
+
+@keyframes bzFloatC {
+  0%, 100% { transform: translate3d(0, 1px, 0) rotate(0.3deg); }
+  50%      { transform: translate3d(0, -5.5px, 0) rotate(-0.35deg); }
+}
+
+/* --------------------------------------------------------------------------
+   Floating 3D File Icons (IMG, CHART, XLS, TXT — Cropped & Optimized WebP)
+   -------------------------------------------------------------------------- */
+.bz-file-icon {
+  display: block;
+  width: clamp(56px, 5.8vw, 82px);
+  height: auto;
+  filter: drop-shadow(0 14px 22px rgba(2, 12, 36, 0.36));
+  user-select: none;
+  pointer-events: none;
+}
+
+.bz-slot-chart .bz-file-icon,
+.bz-slot-txt .bz-file-icon {
+  width: clamp(54px, 5.4vw, 76px);
+}
+
+/* --------------------------------------------------------------------------
+   Bottom-Left Architectural Photo Card
+   -------------------------------------------------------------------------- */
+.bz-photo-card {
+  width: clamp(114px, 11.4vw, 158px);
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(168, 212, 255, 0.22);
+  background: rgba(6, 16, 40, 0.65);
+  box-shadow:
+    0 20px 38px rgba(1, 10, 32, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.bz-photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Translucent Frosted Glassmorphic Card System
+   (Used Across Both Stage 1 Question Cards & Stage 2 Live Data Cards)
+   -------------------------------------------------------------------------- */
+.bz-glass-card {
+  position: relative;
+  border-radius: 14px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(8, 26, 68, 0.32) 45%,
+    rgba(5, 18, 52, 0.42) 100%
+  );
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(176, 218, 255, 0.30);
+  box-shadow:
+    0 11px 22px rgba(1, 10, 34, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(88, 170, 255, 0.26);
+  color: #ffffff;
+}
+
+.bz-glass-card:hover {
+  border-color: rgba(196, 230, 255, 0.46);
+  box-shadow:
+    0 12px 24px rgba(1, 12, 40, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(108, 186, 255, 0.38);
+}
+
+/* Subtle dot-matrix grid texture inside glass cards */
+.bz-glass-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(rgba(128, 184, 255, 0.14) 0.75px, transparent 0.75px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, 0.9) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, 0.9) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Signature electric-blue radiant bottom inner glow (gently breathing) */
+.bz-glass-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bz-glass-glow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -24%;
+  width: 118%;
+  height: 72%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse 58% 58% at 50% 85%,
+    rgba(22, 114, 255, 0.88) 0%,
+    rgba(10, 74, 232, 0.42) 44%,
+    transparent 76%
+  );
+  filter: blur(8px);
+  animation: bzGlowPulse 5.4s ease-in-out infinite;
+}
+
+/* Rich Radiant Electric-Blue Bottom Gradient Glow for Square Stage 1 Cards */
+.bz-q-card .bz-glass-grid {
+  background-image: radial-gradient(rgba(154, 206, 255, 0.22) 0.85px, transparent 0.85px);
+  background-size: 7.5px 7.5px;
+  mask-image: linear-gradient(180deg, transparent 22%, rgba(0, 0, 0, 0.95) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+.bz-q-card .bz-glass-glow::after {
+  bottom: -14%;
+  width: 124%;
+  height: 80%;
+  background: radial-gradient(
+    ellipse 58% 60% at 50% 92%,
+    rgba(36, 128, 255, 0.76) 0%,
+    rgba(16, 88, 255, 0.48) 36%,
+    rgba(10, 58, 210, 0.18) 64%,
+    transparent 82%
+  );
+  filter: blur(8px);
+}
+
+@keyframes bzGlowPulse {
+  0%, 100% { opacity: 0.78; transform: translateX(-50%) scale(0.98); }
+  50%      { opacity: 1;    transform: translateX(-50%) scale(1.04); }
+}
+
+.bz-card-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   Card 1: Mid-Left Balance Metric & Animated Bar-Waveform Card
+   -------------------------------------------------------------------------- */
+.bz-card-balance {
+  width: clamp(198px, 17.6vw, 248px);
+  padding: 15px 16px 13px;
+  overflow: hidden;
+}
+
+.bz-bal-label {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(196, 214, 240, 0.68);
+  margin-bottom: 4px;
+}
+
+.bz-bal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bz-bal-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: clamp(17px, 1.52vw, 22px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-bal-curr {
+  font-size: 0.86em;
+  color: rgba(214, 228, 255, 0.85);
+}
+
+.bz-bal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 500;
+  color: rgba(226, 238, 255, 0.86);
+  white-space: nowrap;
+}
+
+.bz-us-flag {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Animated 34-Bar Waveform Histogram */
+.bz-bars-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: clamp(46px, 5.2vh, 58px);
+  gap: 2.5px;
+  padding: 2px 1px 0;
+  margin-bottom: 10px;
+}
+
+.bz-bar {
+  flex: 1 1 0;
+  max-width: 3px;
+  min-width: 1.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(176, 212, 255, 0.72) 55%,
+    rgba(88, 154, 255, 0.34) 100%
+  );
+  transform-origin: bottom center;
+  transform: scaleY(var(--bar-h, 0.4));
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease;
+}
+
+.bz-bar.is-lit {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #a8dcff 52%,
+    rgba(74, 152, 255, 0.56) 100%
+  );
+  box-shadow: 0 0 8px rgba(124, 198, 255, 0.55);
+}
+
+.bz-bal-dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8.5px;
+  font-weight: 400;
+  color: rgba(196, 214, 240, 0.7);
+  padding-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Card 2: Mid-Right Glassmorphic Analytics Overview Table Card
+   -------------------------------------------------------------------------- */
+.bz-card-table {
+  width: clamp(214px, 19.6vw, 272px);
+  padding: 14px 15px 13px;
+  overflow: hidden;
+}
+
+.bz-tbl-title {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(235, 243, 255, 0.92);
+  margin-bottom: 10px;
+}
+
+.bz-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-data-table thead th {
+  font-size: 8px;
+  font-weight: 500;
+  color: rgba(178, 200, 232, 0.66);
+  text-align: right;
+  padding: 0 3px 7px;
+  border-bottom: 1px solid rgba(145, 194, 255, 0.14);
+}
+
+.bz-data-table thead th:first-child {
+  text-align: left;
+  padding-left: 4px;
+}
+
+.bz-data-table tbody tr {
+  transition: background-color 0.45s ease;
+}
+
+.bz-data-table tbody tr.is-highlighted {
+  background-color: rgba(58, 146, 255, 0.18);
+}
+
+.bz-data-table tbody td {
+  font-size: 8.4px;
+  font-weight: 400;
+  color: rgba(232, 242, 255, 0.88);
+  text-align: right;
+  padding: 6px 3px;
+  border-bottom: 1px solid rgba(145, 194, 255, 0.08);
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+.bz-data-table tbody tr:last-child td {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.bz-data-table tbody td:first-child {
+  text-align: left;
+  padding-left: 4px;
+  color: rgba(206, 222, 245, 0.78);
+}
+
+.bz-data-table tbody tr.is-highlighted td {
+  color: #ffffff;
+}
+
+.bz-data-table tbody tr.is-highlighted td:last-child {
+  color: #93d6ff;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Card 3: Bottom-Right Glassmorphic Speech-Bubble Activity Card
+   -------------------------------------------------------------------------- */
+.bz-card-bubble {
+  width: clamp(196px, 17.8vw, 246px);
+  padding: 12px 14px 12px;
+  border-radius: 13px;
+  overflow: visible;
+}
+
+.bz-card-bubble .bz-glass-grid,
+.bz-card-bubble .bz-glass-glow {
+  border-radius: 13px;
+}
+
+.bz-bubble-tail {
+  position: absolute;
+  left: 16px;
+  bottom: -16px;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(1, 10, 34, 0.38));
+}
+
+.bz-feed-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+
+.bz-feed-list li {
+  position: relative;
+  font-size: 7.7px;
+  line-height: 1.42;
+  font-weight: 400;
+  color: rgba(204, 222, 248, 0.72);
+  padding: 1.5px 5px;
+  margin: 0 -5px;
+  border-radius: 5px;
+  transition: color 0.4s ease, background-color 0.4s ease;
+}
+
+.bz-feed-list li strong {
+  font-weight: 500;
+  color: rgba(242, 248, 255, 0.92);
+}
+
+.bz-feed-list li.is-active {
+  color: #ffffff;
+  background-color: rgba(66, 152, 255, 0.16);
+}
+
+.bz-feed-list li.is-active strong {
+  color: #a8dcff;
+}
+
+.bz-feed-list li.bz-feed-note {
+  margin-top: 1px;
+  font-size: 7.2px;
+  color: rgba(186, 208, 238, 0.58);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Graceful Tablet / Compact Laptop Scaling)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .bz-slot-balance { left: 10vw; }
+  .bz-slot-table   { right: 8vw; }
+  .bz-slot-chart   { left: 21vw; }
+  .bz-slot-txt     { right: 23vw; }
+  .bz-d-2          { left: 9vw; }
+  .bz-design-card  { width: clamp(166px, 17.6vw, 220px); }
+}
+
+@media (max-width: 960px) {
+  .bz-intro-model-img {
+    height: clamp(390px, 62vh, 580px);
+  }
+  .bz-c-mid-left,
+  .bz-c-mid-right {
+    display: none;
+  }
+  .bz-c-upper-left { left: 5vw; }
+  .bz-c-upper-right { right: 5vw; }
+  .bz-c-lower-left { left: 5vw; }
+  .bz-c-lower-right { right: 5vw; }
+  .bz-d-2 { display: none; }
+  .bz-d-1 { left: 3.5vw; top: 28vh; }
+  .bz-d-3 { left: 3.5vw; bottom: 8vh; }
+  .bz-d-4 { right: 3.5vw; top: 28vh; }
+  .bz-d-5 { right: 3.5vw; bottom: 8vh; }
+  .bz-headline {
+    font-size: clamp(22px, 4.4vw, 38px);
+  }
+  .bz-headline span {
+    white-space: normal;
+  }
+  .bz-portrait-img {
+    height: clamp(350px, 56vh, 520px);
+  }
+  .bz-slot-img,
+  .bz-slot-xls,
+  .bz-slot-photo,
+  .bz-slot-bubble {
+    display: none;
+  }
+  .bz-slot-balance {
+    left: 4vw;
+    top: auto;
+    bottom: 24vh;
+  }
+  .bz-slot-table {
+    right: 4vw;
+    top: auto;
+    bottom: 24vh;
+  }
+  .bz-slot-chart {
+    left: 6vw;
+    bottom: 6vh;
+  }
+  .bz-slot-txt {
+    right: 6vw;
+    bottom: 6vh;
+  }
+}
+
+@media (max-width: 680px) {
+  .bz-slot-balance,
+  .bz-slot-table,
+  .bz-slot-chart,
+  .bz-slot-txt {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accessibility: Respect Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bz-float-bob,
+  .bz-glass-glow::after,
+  .bz-scroll-cue-line::after {
+    animation: none !important;
+  }
+  .bz-const-item,
+  .bz-intro-model-img,
+  .bz-headline,
+  .bz-designs-header,
+  .bz-designs-title,
+  .bz-designs-pillars,
+  .bz-design-card,
+  .bz-portrait-img,
+  .bz-hero-slot > .bz-float-bob > * {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
