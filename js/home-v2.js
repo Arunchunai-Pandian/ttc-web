@@ -1,5 +1,5 @@
 import { createJellyGuide } from "./ocean-details.js?v=20261220h";
-import { createOceanStage } from "./home-v2-ocean.js?v=20261221af";
+import { createOceanStage } from "./home-v2-ocean.js?v=20261222a";
 
 if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";

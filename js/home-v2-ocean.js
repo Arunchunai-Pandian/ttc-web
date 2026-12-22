@@ -1522,19 +1522,12 @@ export function createOceanStage({
 
   // Floating underwater motes (sweep naturally with 90° camera yaw!)
   const motes = Array.from({ length: 420 }, () => [rand(), rand(), rand(), rand()]);
-  // Velocity-driven micro-bubbles & subtle current ribbons (only visible during Stage 1<->2 and 2<->3 camera pans)
+  // Velocity-driven micro-bubbles (only visible during Stage 1<->2 and 2<->3 camera pans)
   const panBubbles = Array.from({ length: 116 }, () => {
     const depth = rand();
     const r = 1.15 + Math.pow(rand(), 1.85) * 3.6;
     return [rand(), rand(), depth, r, rand() * PI * 2, 0.7 + rand() * 0.6];
   });
-  const panWaves = Array.from({ length: 6 }, (_, i) => [
-    0.14 + (i + 0.35 + (rand() - 0.5) * 0.45) * (0.74 / 6), // yFrac
-    0.35 + rand() * 0.65, // depth
-    0.26 + rand() * 0.24, // lengthFrac
-    rand(), // xSeed
-    rand() * PI * 2, // phase
-  ]);
 
   const L = { w: 1280, h: 800, k: 80, W: 16, H: 10, phone: false, ax: 0.74, ay: 0.48, reef: null };
 
@@ -1665,7 +1658,6 @@ export function createOceanStage({
     const count = phone ? 220 : 380;
     const absVel = Math.abs(smoothYawVel);
     const panSpeed = reducedMotion ? 0 : T.MathUtils.smoothstep(absVel, 0.06, 1.15);
-    const panSign = smoothYawVel >= 0 ? -1 : 1;
     // Lateral parallax shift synced directly to 3D camera yaw rotation!
     const yawShift = (curYawRad / (PI * 0.5)) * 0.85;
     for (let i = 0; i < count; i++) {
@@ -1676,42 +1668,11 @@ export function createOceanStage({
       const intensity = (0.042 + activeSun * (0.16 + 0.54 * energy)) * (0.65 + 0.35 * sin(t * 0.85 + a * 91)) * (0.35 + z * 0.65);
       fxCtx.fillStyle = `rgba(142,222,255,${intensity.toFixed(3)})`;
       const sz = 0.85 + 1.15 * r * r;
-      const stretch = panSpeed > 0.01 ? sz + panSpeed * (3.2 + z * 10.5) : sz;
-      fxCtx.fillRect(u * w, v * h, stretch, sz);
+      fxCtx.fillRect(u * w, v * h, sz, sz);
     }
 
-    // Velocity-driven underwater current waves & micro-bubbles during Stage 1<->2 and 2<->3 pans
+    // Velocity-driven micro-bubbles during Stage 1<->2 and 2<->3 pans
     if (panSpeed > 0.008) {
-      const waveCount = phone ? 4 : panWaves.length;
-      fxCtx.lineCap = "round";
-      for (let i = 0; i < waveCount; i++) {
-        const [yFrac, depth, lenFrac, xSeed, phase] = panWaves[i];
-        const segW = w * lenFrac;
-        const speedMul = 0.55 + depth * 0.85;
-        const rawX = (((xSeed + bubbleDriftX * speedMul) % 1) + 1) % 1;
-        const cx = rawX * (w + segW) - segW * 0.5;
-        const cy = yFrac * h + sin(t * 1.6 + phase) * (8 + depth * 10);
-        const x0 = cx - segW * 0.5;
-        const x1 = cx + segW * 0.5;
-        const alpha = panSpeed * (0.045 + depth * 0.065);
-        const grad = fxCtx.createLinearGradient(x0, cy, x1, cy);
-        grad.addColorStop(0, "rgba(128,218,255,0)");
-        grad.addColorStop(0.5, `rgba(155,228,255,${alpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(128,218,255,0)");
-        fxCtx.strokeStyle = grad;
-        fxCtx.lineWidth = 1.0 + depth * 1.4;
-        fxCtx.beginPath();
-        const steps = 10;
-        for (let s = 0; s <= steps; s++) {
-          const frac = s / steps;
-          const px = x0 + frac * segW;
-          const py = cy + sin(frac * PI * 2.2 + t * 3.1 + phase) * (4.5 + depth * 5.5) * sin(frac * PI);
-          if (s === 0) fxCtx.moveTo(px, py);
-          else fxCtx.lineTo(px, py);
-        }
-        fxCtx.stroke();
-      }
-
       const bCount = phone ? 60 : panBubbles.length;
       for (let i = 0; i < bCount; i++) {
         const [x0, y0, depth, r, wob, riseMul] = panBubbles[i];
@@ -1721,20 +1682,6 @@ export function createOceanStage({
         const edgeFade = Math.min(1, Math.min(bx / 65, (w - bx) / 65));
         const bAlpha = panSpeed * edgeFade * (0.16 + depth * 0.34);
         if (bAlpha <= 0.01) continue;
-
-        // Faint motion wake behind larger moving bubbles
-        if (r >= 2.0) {
-          const tailLen = (6 + depth * 14) * panSpeed;
-          const wakeGrad = fxCtx.createLinearGradient(bx, by, bx - panSign * tailLen, by + 1.5);
-          wakeGrad.addColorStop(0, `rgba(165,232,255,${(bAlpha * 0.36).toFixed(3)})`);
-          wakeGrad.addColorStop(1, "rgba(165,232,255,0)");
-          fxCtx.strokeStyle = wakeGrad;
-          fxCtx.lineWidth = Math.max(0.8, r * 0.65);
-          fxCtx.beginPath();
-          fxCtx.moveTo(bx, by);
-          fxCtx.lineTo(bx - panSign * tailLen, by + 1.5);
-          fxCtx.stroke();
-        }
 
         // Translucent glassy bubble body
         fxCtx.beginPath();
