@@ -1,0 +1,1125 @@
+@font-face {
+  font-family: Poppins;
+  src: url(../vendor/poppins-latin-200-normal.woff2) format("woff2");
+  font-weight: 200;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url(../vendor/poppins-latin-300-normal.woff2) format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url(../vendor/poppins-latin-400-normal.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url(../vendor/poppins-latin-500-normal.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url(../vendor/poppins-latin-600-normal.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   TTC OCEAN HOMEPAGE — ALIGNED TO TTC BRAND SYSTEM
+   - Original TTC Navigation Bar preserved (zero header overrides)
+   - Poppins SemiBold (600) headings, Regular (400) body
+   - Unified TTC margins, palette (#2bb8f6 blue, #00a66a green, #f06924 coral)
+   ========================================================================== */
+:root {
+  --font-editorial: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ttc-blue-bright: #2bb8f6;
+  --ttc-cyan-soft: #67d4ff;
+  --ttc-green-bright: #34d399;
+  --ttc-coral: #ff6b57;
+  --copy: clamp(14px, 1.08vw, 16.5px);
+  --inset: var(--site-gutter, clamp(24px, 4.2vw, 56px));
+  --display: clamp(38px, 4.2vw, 62px);
+  --rhythm: clamp(20px, 2.6vh, 38px);
+}
+
+body.hv2-page,
+body.hv2-page button {
+  font-family: var(--font-editorial);
+}
+
+body.hv2-page h1,
+body.hv2-page h2,
+body.hv2-page h3,
+body.hv2-page h4 {
+  font-weight: 600;
+}
+
+body.hv2-page .hv2-hero-title,
+body.hv2-page .hv2-hero-line-top,
+body.hv2-page .hv2-hero-line-blue,
+body.hv2-page .hv2-cinema-title,
+body.hv2-page .hv2-cinema-line-top,
+body.hv2-page .hv2-cinema-line-blue,
+body.hv2-page .hv2-aud-heading,
+body.hv2-page .hv2-aud-top,
+body.hv2-page .hv2-aud-blue {
+  font-weight: 300;
+}
+
+.site-header.beyond-ocean:not(.is-on-light) {
+  background: rgba(24, 25, 28, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ==========================================================================
+   3D OCEAN HERO TRACK (Beats 0..5)
+   ========================================================================== */
+.hv2-ocean-track {
+  height: 400vh;
+}
+
+.hv2-ocean-sticky {
+  height: 100dvh;
+  background: radial-gradient(ellipse at 72% 0, #0d2b57, #030b1a 65%, #01040b);
+}
+
+.hv2-stage-container {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  padding: 0 var(--inset);
+  margin: 0;
+}
+
+.hv2-left-col {
+  max-width: 600px;
+  width: 56%;
+}
+
+.hv2-stage-layer {
+  transform: translateY(14px);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
+}
+
+.hv2-stage-layer[aria-hidden="false"] {
+  transition-duration: 0.38s, 0.44s, 0.38s;
+}
+
+.software.is-beat-1 .hv2-layer-hero {
+  transition-delay: 0.85s;
+}
+
+.software.is-beat-2 .hv2-layer-idea,
+.software:is(.is-beat-3, .is-beat-4, .is-beat-5) .hv2-layer-audiences {
+  transition-delay: 0.88s;
+}
+
+/* Stage 1: Hero Typography — Large Thin/Light Poppins Editorial Scale */
+.hv2-layer-hero .hv2-left-col {
+  width: auto;
+  max-width: min(68vw, 940px);
+}
+
+.hv2-hero-line-top {
+  display: block;
+  margin: 0 0 2px;
+  font-size: clamp(28px, 3.05vw, 46px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.hv2-hero-line-blue {
+  display: block;
+  margin: 0;
+  font-size: clamp(54px, 7.2vw, 108px);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ttc-blue-bright);
+}
+
+.hv2-hero-tagline {
+  margin: 18px 0 34px;
+  font-size: clamp(18px, 1.62vw, 24px);
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.hv2-hero-sub {
+  font-size: clamp(13.5px, 1.02vw, 15px);
+  line-height: 1.62;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(235, 244, 255, 0.86);
+  max-width: 24.5em;
+  margin: 0;
+}
+
+/* Stage 2: Stingray Cavern ("The Idea") — Right-Side Headline + 3 Side-by-Side Pillars */
+.hv2-idea-cinema {
+  width: 56%;
+  max-width: 750px;
+  margin-left: auto;
+}
+
+.hv2-layer-idea .hv2-cinema-title {
+  margin: 0;
+  font-size: clamp(29px, 3.05vw, 46px);
+  font-weight: 300;
+  line-height: 1.09;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.hv2-layer-idea .hv2-cinema-title .hv2-cinema-line-top {
+  display: block;
+  margin-top: 0;
+  font-weight: 300;
+  color: #ffffff;
+}
+
+.hv2-layer-idea .hv2-cinema-title .hv2-cinema-line-blue {
+  display: block;
+  margin-top: 4px;
+  font-weight: 300;
+  color: #64a8f5;
+}
+
+.hv2-cinema-lines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.5vw, 38px);
+  margin: clamp(28px, 4.4dvh, 46px) 0 0;
+  max-width: 700px;
+  border: 0;
+}
+
+.hv2-cinema-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  gap: 0;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.hv2-cinema-num {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.hv2-cinema-label {
+  display: block;
+  margin: 0;
+  font-size: clamp(17px, 1.48vw, 22px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #ffffff;
+}
+
+.hv2-cinema-text {
+  display: block;
+  margin: 12px 0 0;
+  font-size: clamp(12.5px, 0.92vw, 13.8px);
+  line-height: 1.56;
+  font-weight: 400;
+  color: rgba(224, 238, 250, 0.78);
+  max-width: 22ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-beat-2.is-stage2-ready .hv2-cinema-line-blue,
+  .is-beat-2.is-stage2-ready .hv2-cinema-line {
+    animation: surfaceText 0.36s cubic-bezier(0.17, 0.64, 0.26, 1) 0.02s both;
+  }
+  .is-beat-2.is-stage2-ready .hv2-cinema-line:nth-child(1) {
+    animation-delay: 0.04s;
+  }
+  .is-beat-2.is-stage2-ready .hv2-cinema-line:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .is-beat-2.is-stage2-ready .hv2-cinema-line:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  @keyframes surfaceText {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Stage 3: Dark Abyssal Sea + Self-Lit Bioluminescent Jellyfish (3 Columns Side-by-Side) */
+.hv2-layer-audiences .hv2-stage-container {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hv2-aud-col {
+  max-width: none;
+  width: 100%;
+}
+
+.hv2-aud-heading {
+  margin: 0;
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.hv2-aud-top {
+  display: block;
+  margin: 0 0 2px;
+  font-size: clamp(26px, 2.95vw, 44px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: 0.012em;
+  color: #ffffff;
+}
+
+.hv2-aud-blue {
+  display: block;
+  margin: 0;
+  font-size: clamp(40px, 6.0vw, 90px);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+  color: var(--ttc-blue-bright);
+}
+
+.hv2-aud-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.14fr) minmax(0, 0.93fr);
+  gap: clamp(20px, 2.2vw, 34px);
+  max-width: 780px;
+  margin-top: clamp(22px, 3.2dvh, 34px);
+}
+
+.hv2-aud-grid .hv2-aud-slide {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.45s ease;
+}
+
+.hv2-aud-col .hv2-aud-num {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(214, 232, 250, 0.72);
+  transition: color 0.35s ease;
+}
+
+.hv2-aud-slide.is-focused .hv2-aud-num {
+  color: #7dd3fc;
+}
+
+.hv2-aud-title {
+  margin: 0;
+  font-size: clamp(17px, 1.48vw, 22px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #ffffff;
+}
+
+.hv2-aud-desc {
+  margin: 12px 0 0;
+  max-width: 25.5ch;
+  font-size: clamp(11.8px, 0.87vw, 12.8px);
+  font-weight: 400;
+  line-height: 1.54;
+  color: rgba(224, 238, 250, 0.8);
+}
+
+.hv2-aud-slide[data-aud-index="1"] .hv2-aud-desc {
+  max-width: 30ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hv2-ocean-sticky:is(.is-beat-3, .is-beat-4, .is-beat-5).is-stage3-ready .hv2-aud-grid .hv2-aud-slide {
+    animation: surfaceText 0.36s cubic-bezier(0.17, 0.64, 0.26, 1) 0.03s both;
+  }
+  .hv2-ocean-sticky:is(.is-beat-3, .is-beat-4, .is-beat-5).is-stage3-ready .hv2-aud-grid .hv2-aud-slide:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .hv2-ocean-sticky:is(.is-beat-3, .is-beat-4, .is-beat-5).is-stage3-ready .hv2-aud-grid .hv2-aud-slide:nth-child(3) {
+    animation-delay: 0.11s;
+  }
+}
+
+/* Jellyfish interactive water layer */
+.jelly-water {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+  user-select: none;
+}
+
+.jelly-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jelly-handle:focus-visible {
+  outline: 1px solid #ace5ff;
+  outline-offset: 6px;
+}
+
+.jelly-water.is-guiding,
+.jelly-water.is-guiding + .jelly-handle {
+  cursor: grabbing;
+}
+
+/* Bottom Progress Rail */
+.hv2-ocean-rail {
+  bottom: 28px;
+  left: var(--inset);
+  gap: 16px;
+}
+
+.hv2-rail-dots {
+  gap: 0;
+}
+
+.hv2-rail-dot,
+.hv2-rail-dot.is-active {
+  width: clamp(26px, 1.8vw, 38px);
+  height: 36px;
+  padding: 0 4px;
+  background: transparent;
+}
+
+.hv2-rail-dot::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 3px;
+  transition: background 0.3s ease;
+}
+
+.hv2-rail-dot:is(.is-active, :hover)::before {
+  background: #ffffff;
+}
+
+.hv2-rail-label {
+  display: block;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 8px 0;
+  color: rgba(196, 218, 244, 0.78);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.is-beat-0 .hv2-rail-label {
+  color: #ffffff;
+}
+
+/* Cinema directional vignette (keeps left/right copy super readable without muddying scenes) */
+.hv2-ocean-vignette {
+  background: linear-gradient(180deg, rgba(1, 5, 16, 0.28), transparent 22%, transparent 76%, rgba(1, 5, 16, 0.44));
+  transition: background-color 1.4s ease;
+}
+
+.is-beat-0 .hv2-ocean-vignette {
+  background-color: rgba(2, 8, 18, 0.16);
+}
+
+.hv2-ocean-vignette::before,
+.hv2-ocean-vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.hv2-ocean-vignette::before {
+  background: linear-gradient(90deg, rgba(1, 5, 14, 0.76) 0%, rgba(1, 5, 14, 0.24) 44%, transparent 66%);
+}
+
+.hv2-ocean-vignette::after {
+  background: linear-gradient(270deg, rgba(1, 5, 14, 0.72) 0%, rgba(1, 5, 14, 0.22) 44%, transparent 64%);
+}
+
+.hv2-ocean-sticky:is(.is-beat-1, .is-beat-3, .is-beat-4, .is-beat-5) .hv2-ocean-vignette::before {
+  opacity: 0.92;
+}
+
+.is-beat-2 .hv2-ocean-vignette::after {
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   SECTION 4: "80% CREATIVE. 20% WEIRD." (Waterline Manifest — TTC Brand System)
+   ========================================================================== */
+.manifest,
+.human,
+#work {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-editorial);
+}
+
+.manifest {
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  background: #ffffff;
+  color: #0d111a;
+}
+
+#hv2WaterSurfaceWrap,
+#hv2WaterSurfaceWrap::after,
+#hv2WaterSurfaceWrap img,
+#hv2WaterSurfaceWrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#hv2WaterSurfaceWrap {
+  top: -9%;
+  height: 103%;
+  filter: saturate(1.28) brightness(1.08);
+}
+
+#hv2WaterSurfaceWrap .water-refraction {
+  mask-image: linear-gradient(#000 0%, #000 31%, #000a 45%, transparent 60%);
+  pointer-events: none;
+}
+
+#hv2WaterSurfaceWrap::after {
+  content: "";
+  background: linear-gradient(transparent 40%, rgba(255, 255, 255, 0.35) 55%, #ffffff 78%);
+  pointer-events: none;
+}
+
+.manifest .manifest-glyphs {
+  top: clamp(84px, 11vh, 130px);
+  right: var(--inset);
+  width: clamp(230px, 24vw, 340px);
+  opacity: 0.92;
+}
+
+.manifest-left {
+  position: absolute;
+  left: var(--inset);
+  top: clamp(120px, 16vh, 170px);
+  max-width: min(48vw, 620px);
+  pointer-events: none;
+}
+
+.manifest-hero-title {
+  margin: 0;
+  font-size: clamp(46px, 5.2vw, 78px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #11131a;
+}
+
+.manifest-sub-title {
+  margin: 18px 0 0;
+  font-size: clamp(18px, 1.8vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #11131a;
+}
+
+.manifest-blue-lead {
+  margin: 26px 0 0;
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 400;
+  line-height: 1.42;
+  color: #0060bd;
+}
+
+.manifest-right {
+  position: absolute;
+  left: 55%;
+  bottom: clamp(44px, 7.2vh, 92px);
+  width: min(42%, 580px);
+  pointer-events: none;
+}
+
+.manifest-right h2 {
+  margin: 0;
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+.manifest-right h2 .creative-line,
+.manifest-right h2 .weird-line,
+.manifest-right h2 .b2b-line {
+  display: block;
+  font-weight: 300;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.manifest-right h2 .creative-line {
+  font-size: clamp(40px, 4.6vw, 70px);
+  color: #11131a;
+}
+
+.manifest-right h2 .weird-line {
+  font-size: clamp(51px, 5.88vw, 90px);
+  color: #7c3e96;
+}
+
+.manifest-right h2 .b2b-line {
+  font-size: clamp(57px, 6.52vw, 100px);
+  color: #f06924;
+}
+
+.manifest-b2b {
+  margin: 0;
+  font-size: clamp(42px, 4.8vw, 74px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: #f06924;
+}
+
+.manifest-body {
+  margin: 18px 0 0;
+  font-size: clamp(14.5px, 1.05vw, 16.5px);
+  line-height: 1.62;
+  color: rgba(17, 19, 26, 0.78);
+}
+
+.statement,
+.method,
+.speak {
+  position: absolute;
+  pointer-events: none;
+}
+
+.statement {
+  left: var(--inset);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.statement h2,
+.speak h2 {
+  margin: 0;
+  font-size: clamp(34px, 4.1vw, 58px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.statement h2 {
+  font-size: clamp(46px, 5.4vw, 82px);
+  line-height: 1.04;
+}
+
+.statement h2 .creative-line,
+.statement h2 .weird-line {
+  display: block;
+}
+
+.statement h2 .creative-line {
+  color: #11131a;
+}
+
+.statement h2 .weird-line {
+  color: #7c3e96;
+}
+
+.statement p {
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ttc-coral);
+}
+
+.method,
+.speak {
+  left: 55%;
+  width: min(38%, 520px);
+}
+
+.method {
+  top: 54%;
+}
+
+.method p,
+.speak p {
+  margin: 0;
+  font-size: clamp(14.5px, 1.1vw, 17px);
+  line-height: 1.65;
+  color: rgba(17, 19, 26, 0.78);
+}
+
+.method p:first-child {
+  color: #0060bd;
+  font-size: clamp(18px, 1.65vw, 24px);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   SECTION 5: "WE SPEAK TECH. AND HUMAN." (TTC Charcoal #262626)
+   ========================================================================== */
+.human {
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  background: #262626;
+  color: #ffffff;
+}
+
+.human svg {
+  position: absolute;
+  width: 44%;
+  left: 8.5%;
+  top: 34%;
+  opacity: 0.085;
+}
+
+.portrait {
+  position: absolute;
+  left: 4.6%;
+  top: 16.5%;
+  width: 44%;
+}
+
+.portrait img,
+.portrait canvas {
+  width: 100%;
+  display: block;
+}
+
+.portrait canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.human.is-visor-synced .portrait canvas,
+.human.is-visor-synced .speak-accent {
+  animation: spectrum 4.8s linear infinite;
+  animation-play-state: paused;
+}
+
+.human.is-visor-synced.is-in-view .portrait canvas,
+.human.is-visor-synced.is-in-view .speak-accent {
+  animation-play-state: running;
+}
+
+@keyframes spectrum {
+  0% { filter: hue-rotate(0deg) brightness(1.06); }
+  17% { filter: hue-rotate(108deg) brightness(1.38); }
+  34% { filter: hue-rotate(222deg) brightness(1.08); }
+  50% { filter: hue-rotate(269deg) brightness(1.12); }
+  67% { filter: hue-rotate(405deg) brightness(1.52); }
+  84% { filter: hue-rotate(315deg) brightness(1.22); }
+  100% { filter: hue-rotate(360deg) brightness(1.06); }
+}
+
+.speak {
+  top: 32%;
+}
+
+.speak h2 {
+  color: #ffffff;
+}
+
+.speak .speak-accent {
+  display: block;
+  font-weight: 600;
+  color: #ffae1a;
+  will-change: filter;
+}
+
+.speak span {
+  display: block;
+  color: #ffffff;
+  font-size: clamp(24px, 2.6vw, 38px);
+  line-height: 1.14;
+  margin-bottom: 6px;
+}
+
+.speak p {
+  margin-top: 20px;
+  color: rgba(235, 242, 248, 0.84);
+}
+
+.speak p.speak-sub-strong {
+  margin-top: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SECTION 6: SELECTED WORK GALLERY
+   ========================================================================== */
+#work {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #f4f5f7;
+  padding: clamp(88px, 10vh, 130px) var(--inset);
+  color: #1a1a1a;
+}
+
+#work > div {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+#work .hv2-portfolio-header {
+  margin-bottom: clamp(28px, 4.5vh, 48px);
+  border-bottom-color: rgba(26, 26, 26, 0.12);
+}
+
+#work .hv2-portfolio-label {
+  font-size: clamp(24px, 2.35vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #1a1a1a;
+}
+
+#work .hv2-portfolio-all {
+  color: #0060bd;
+}
+
+#work .hv2-portfolio-grid {
+  gap: clamp(20px, 2.2vw, 32px);
+}
+
+#work .hv2-work-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease-out;
+}
+
+#work .hv2-work-card:hover {
+  transform: translateY(-2px);
+}
+
+#work .hv2-work-media {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #e9ecf0;
+}
+
+#work .hv2-work-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.09);
+  pointer-events: none;
+}
+
+#work .hv2-work-media img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#work .hv2-work-card:hover .hv2-work-media img {
+  transform: scale(1.022);
+}
+
+#work .hv2-work-body {
+  padding: 14px 0 6px;
+}
+
+#work .hv2-work-cat {
+  color: rgba(26, 26, 26, 0.56);
+}
+
+#work .hv2-work-title {
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 500;
+  color: #1a1a1a;
+  letter-spacing: -0.015em;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1050px) {
+  .manifest,
+  .human {
+    min-height: 66vw;
+  }
+  .portrait {
+    width: 50%;
+    left: 2%;
+  }
+  .method,
+  .speak {
+    left: 52%;
+    width: 42%;
+  }
+}
+
+@media (max-width: 860px) {
+  .hv2-left-col,
+  .hv2-idea-cinema,
+  .hv2-aud-col {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  .hv2-cinema-lines,
+  .hv2-aud-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .manifest,
+  .human {
+    min-height: auto;
+    padding: 84px clamp(24px, 6vw, 48px);
+  }
+  .statement,
+  .method,
+  .speak {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+  .statement {
+    padding-top: 38vw;
+  }
+  .method {
+    margin-top: 36px;
+  }
+  .human {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 32px;
+  }
+  .portrait {
+    position: relative;
+    inset: auto;
+    width: 86%;
+    margin: 0 auto;
+  }
+}
+
+/* ==========================================================================
+   CLIENT LOGOS & TESTIMONIALS (#hv2-proof — Full-Bleed, Extracted from V2)
+   ========================================================================== */
+.hv2-proof {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(96px, 12vh, 140px) var(--inset);
+  background: #f8f9fc;
+  color: #11131a;
+  font-family: var(--font-editorial);
+}
+
+.hv2-proof-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.hv2-logos-block {
+  margin-bottom: clamp(56px, 8vh, 96px);
+}
+
+.hv2-proof-kicker {
+  margin: 0 0 24px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(17, 19, 26, 0.52);
+}
+
+.hv2-proof-kicker-voice {
+  margin-bottom: 12px;
+  color: #0060bd;
+}
+
+.hv2-logos-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: center;
+  padding: 28px 0;
+  border-top: 1px solid rgba(17, 19, 26, 0.1);
+  border-bottom: 1px solid rgba(17, 19, 26, 0.1);
+}
+
+.hv2-logo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+  color: #11131a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.hv2-logo-item:hover {
+  opacity: 1;
+}
+
+.hv2-testimonials-head {
+  margin: 0 0 38px;
+  font-size: clamp(24px, 2.35vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #0e1017;
+}
+
+.hv2-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 36px);
+}
+
+.hv2-quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 30px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 19, 26, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.hv2-quote-text {
+  margin: 0 0 26px;
+  font-size: 15px;
+  line-height: 1.68;
+  color: rgba(17, 19, 26, 0.82);
+}
+
+.hv2-quote-author {
+  padding-top: 16px;
+  border-top: 1px solid rgba(17, 19, 26, 0.08);
+}
+
+.hv2-quote-name {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0e1017;
+}
+
+.hv2-quote-role {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: rgba(17, 19, 26, 0.56);
+}
+
+@media (max-width: 1080px) {
+  .hv2-logos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+  .hv2-testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .manifest,
+  .human {
+    height: auto;
+    min-height: 0;
+  }
+  .hv2-logos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

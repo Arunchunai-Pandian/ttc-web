@@ -1512,18 +1512,22 @@ async function initHeroScene() {
       idx: i,
       holdMs: i === WORKFLOW_CATEGORIES.length - 1 ? 560 : 380,
     })),
-    ...EXPERTISE_STUDIOS.map((_, i) => ({
-      section: "expertise",
-      type: "expertise",
-      idx: i,
-      holdMs: i === EXPERTISE_STUDIOS.length - 1 ? 560 : 440,
-    })),
-    ...SOLUTIONS_ITEMS.map((_, i) => ({
-      section: "solutions",
-      type: "solution",
-      idx: i,
-      holdMs: i === 2 || i === 3 ? 520 : 380,
-    })),
+    ...(expertiseTrackEl
+      ? EXPERTISE_STUDIOS.map((_, i) => ({
+          section: "expertise",
+          type: "expertise",
+          idx: i,
+          holdMs: i === EXPERTISE_STUDIOS.length - 1 ? 560 : 440,
+        }))
+      : []),
+    ...(solutionsTrackEl
+      ? SOLUTIONS_ITEMS.map((_, i) => ({
+          section: "solutions",
+          type: "solution",
+          idx: i,
+          holdMs: i === 2 || i === 3 ? 520 : 380,
+        }))
+      : []),
     { section: "contact", type: "contact", holdMs: 620 },
   ];
 
@@ -3089,12 +3093,13 @@ async function initHeroScene() {
 
   document.querySelectorAll("[data-nav-solutions]").forEach((link) => {
     link.addEventListener("click", (e) => {
+      if (!solutionsTrackEl) return;
       e.preventDefault();
       jumpToPageStop(STOP_IDX_SOL_START);
     });
   });
 
-  if (window.location.hash === "#solutions") {
+  if (window.location.hash === "#solutions" && solutionsTrackEl) {
     requestAnimationFrame(() => jumpToPageStop(STOP_IDX_SOL_START));
   }
 

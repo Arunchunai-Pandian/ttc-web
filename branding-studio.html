@@ -20,7 +20,7 @@
     <!-- Shared TTC Design System Tokens + Global Header/Dropdowns -->
     <link rel="stylesheet" href="./css/styles.css?v=20261216a" />
     <!-- Dedicated Branding Studio Page Styles -->
-    <link rel="stylesheet" href="./css/branding-studio.css?v=20261210y" />
+    <link rel="stylesheet" href="./css/branding-studio.css?v=20261221ad" />
   </head>
   <body class="bs-page">
     <!-- ======================================================================
@@ -62,7 +62,7 @@
                 <span>Branding Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/ray-ai-studio/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./ray-ai-studio.html" class="nav-dd-link" role="menuitem">
                 <span>Ray-AI Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
@@ -87,7 +87,7 @@
 
           <!-- 2. Solutions (Direct Link — No Dropdown) -->
           <li class="nav-item">
-            <a href="./index.html#solutions" class="nav-link" data-nav-solutions>
+            <a href="./solutions.html" class="nav-link" data-nav-solutions>
               Solutions
             </a>
           </li>
@@ -137,11 +137,11 @@
               </svg>
             </button>
             <div class="nav-dropdown nav-dd-orange" id="ddOurStory" role="menu">
-              <a href="https://www.tossthe.co.in/company/about-us/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./about-us.html" class="nav-dd-link" role="menuitem">
                 <span>About Us</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/company/leadership/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./about-us.html#about-team" class="nav-dd-link" role="menuitem">
                 <span>Leadership Team</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
@@ -211,12 +211,20 @@
             <div class="bs-hero-scrim"></div>
           </div>
 
-          <!-- Real-Time Generative Digital Scanner & Particle-Dissolve Canvas for DesignStudio.png -->
-          <canvas
-            class="bs-hero-gen-canvas"
-            id="bsHeroGenCanvas"
-            aria-hidden="true"
-          ></canvas>
+          <!-- Interactive Iridescent Chameleon (TTC-Chameleon) -->
+          <div
+            class="bs-chameleon-wrap"
+            id="bsChameleonWrap"
+            role="img"
+            aria-label="Interactive chameleon with vivid iridescent color shifts perched on a branch"
+          >
+            <iframe
+              src="./assets/ttc-chameleon-embed.html?v=20261221ad"
+              title="Interactive chameleon perched on a branch"
+              style="width:100%;height:100%;border:0;display:block;background:transparent;"
+              allowtransparency="true"
+            ></iframe>
+          </div>
 
           <div class="bs-hero-inner">
             <div class="bs-hero-head-block">
@@ -676,6 +684,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/branding-studio.js?v=20261210w"></script>
+    <script type="module" src="./js/branding-studio.js?v=20261221ad"></script>
   </body>
 </html>

@@ -128,21 +128,21 @@ body.es-page {
   pointer-events: none;
 }
 
-/* Option 2: Interactive Multi-Spot Chromatic Chameleon VFX */
-.es-chameleon-wrap {
+/* Full-Viewport Real-Time Generative DesignStudio.png Digital Scanner Canvas (Swapped from Branding Studio) */
+.es-hero-gen-canvas {
   position: absolute;
-  right: calc(-2.8vw);
-  bottom: clamp(18px, 4.5vh, 60px);
-  width: clamp(700px, 71vw, 1200px);
-  aspect-ratio: 2048 / 878;
-  z-index: 4;
-  transform-origin: right center;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.65s ease;
-  will-change: opacity, transform;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  transition: opacity 0.65s ease;
+}
+
+.es-hero-sticky.is-beat-2 .es-hero-gen-canvas {
+  opacity: 0.86;
 }
 
 .es-hero-sticky:not(.is-hero-opt-2) .es-chameleon-wrap {

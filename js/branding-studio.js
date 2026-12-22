@@ -6,7 +6,10 @@
  * - Mild 3D Ambient + Cursor Motion on ALL Glyphs, 3D PRISM Cylinder & All 7 Gallery Tiles
  */
 
+// Chameleon now runs cleanly via ./assets/ttc-chameleon-embed.html inside #bsChameleonWrap
+
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bsChameleonCtrl = null;
 
 /* ==========================================================================
    1. Data Models (Verbatim from tossthe.co.in/marketing-studio/branding/)
@@ -268,6 +271,7 @@ function setHeroBeat(beatIdx) {
     heroScrollCue.textContent =
       activeHeroBeat === 0 ? "Scroll to discover ↓" : "Scroll to PRISM+ ↓";
   }
+  bsChameleonCtrl?.setBeatTarget(activeHeroBeat);
 }
 
 function getCylinderRadius() {
@@ -1424,4 +1428,29 @@ renderPrismPhase(0, false);
 applyGalleryStage(0);
 renderEngagementLevel(0, false);
 initMild3DMotionLoop();
-initHeroGenerativeFlower();
+// Chameleon runs via ./assets/ttc-chameleon-embed.html inside #bsChameleonWrap.
+// Forward hero pointer tracking so eye gaze & hover brush respond seamlessly across the full hero.
+const bsChameleonFrame = document.querySelector("#bsChameleonWrap iframe");
+if (bsChameleonFrame && heroStickyEl) {
+  heroStickyEl.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!bsChameleonFrame.contentWindow) return;
+      const rect = bsChameleonFrame.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      bsChameleonFrame.contentWindow.postMessage(
+        {
+          type: "ttc-cham-pointer",
+          nx: (e.clientX - rect.left) / rect.width,
+          ny: (e.clientY - rect.top) / rect.height,
+        },
+        "*"
+      );
+    },
+    { passive: true }
+  );
+  heroStickyEl.addEventListener("pointerleave", () => {
+    bsChameleonFrame.contentWindow?.postMessage({ type: "ttc-cham-leave" }, "*");
+  });
+}
+bsChameleonCtrl = null;

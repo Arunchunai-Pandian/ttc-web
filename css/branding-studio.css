@@ -70,21 +70,52 @@ body.bs-page {
     );
 }
 
-/* Full-Viewport Real-Time Generative DesignStudio.png Digital Scanner Canvas */
-.bs-hero-gen-canvas {
+/* Interactive Iridescent Chameleon VFX (Swapped from Experience Studio) */
+.bs-chameleon-wrap {
+  position: absolute;
+  right: calc(-2.2vw);
+  bottom: clamp(22px, 5vh, 66px);
+  width: clamp(665px, 67.45vw, 1140px);
+  aspect-ratio: 2048 / 878;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: right center;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.65s ease;
+  will-change: opacity, transform;
+}
+
+.bs-chameleon-wrap iframe {
+  pointer-events: none;
+}
+
+.bs-hero-sticky.is-beat-2 .bs-chameleon-wrap {
+  transform: translate3d(1.5vw, -26.5vh, 0) scale(0.82);
+}
+
+.bs-chameleon-wrap.is-cham-hovered {
+  cursor: pointer;
+}
+
+.es-chameleon-webgl,
+.es-chameleon-sparks {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  display: block;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
-  transition: opacity 0.65s ease;
 }
 
-.bs-hero-sticky.is-beat-2 .bs-hero-gen-canvas {
-  opacity: 0.86;
+.es-chameleon-webgl {
+  z-index: 1;
+}
+
+.es-chameleon-sparks {
+  z-index: 2;
 }
 
 .bs-hero-inner {
@@ -96,6 +127,13 @@ body.bs-page {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  pointer-events: none;
+}
+
+.bs-hero-actions button,
+.bs-hero-actions a,
+.bs-hero-bottom-bar {
+  pointer-events: auto;
 }
 
 /* Beat 1 -> Beat 2 Monumental Headline Choreography */

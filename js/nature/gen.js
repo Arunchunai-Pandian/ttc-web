@@ -1,0 +1,120 @@
+// Every surface in the world, made here from arithmetic when the page opens. No photographs, no scans, no downloads.
+// Each surface is a small program that answers one question, "what is at this point?", with a colour, a height and a cut-out.
+import * as THREE from 'three';
+export const NOISE=/* glsl */`
+precision highp float; precision highp int; precision highp sampler2D; uniform int uZ; /* always 0: a loop whose end is not known ahead stays a loop, and is quicker to prepare */
+uint hs(uint x){ x^=x>>16; x*=0x7feb352dU; x^=x>>15; x*=0x846ca68bU; x^=x>>16; return x; }
+uvec4 hv(uvec4 x){ x^=x>>16; x*=0x7feb352dU; x^=x>>15; x*=0x846ca68bU; x^=x>>16; return x; }
+uvec2 hv(uvec2 x){ x^=x>>16; x*=0x7feb352dU; x^=x>>15; x*=0x846ca68bU; x^=x>>16; return x; } // corners that share a row share the work: the same numbers, far less to prepare
+vec4 h4(ivec3 p){ uint a=hs(uint(p.x)+hs(uint(p.y)+hs(uint(p.z)+77U))),b=hs(a+1U),c=hs(a+2U),d=hs(a+3U); return vec4(a,b,c,d)/4294967295.; }
+float h1(ivec3 p){ return float(hs(uint(p.x)+hs(uint(p.y)+hs(uint(p.z)+77U))))/4294967295.; }
+ivec2 wr(ivec2 i,ivec2 n){ return ((i%n)+n)%n; }
+float gn(vec2 p,ivec2 n,int s){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p),w=f*f*f*(f*(f*6.-15.)+10.); uvec2 A=uvec2(wr(i,n)),B=uvec2(wr(i+1,n)),y=hv(uvec2(A.y,B.y)+hs(uint(s)+77U)); vec4 a=vec4(hv(uvec4(A.x,B.x,A.x,B.x)+y.xxyy))/4294967295.*6.28318; vec4 o=cos(a)*(f.x-vec4(0.,1.,0.,1.))+sin(a)*(f.y-vec4(0.,0.,1.,1.)); return mix(mix(o.x,o.y,w.x),mix(o.z,o.w,w.x),w.y)*1.41; }
+float fb(vec2 u,vec2 f,int oct,int s){ float a=.5,r=0.; for(int i=0;i<oct;i++){ r+=a*gn(u*f,ivec2(f),s+i); f*=2.; a*=.5; } return r; }
+float rg(vec2 u,vec2 f,int oct,int s){ float a=.5,r=0.; for(int i=0;i<oct;i++){ r+=a*(1.-2.*abs(gn(u*f,ivec2(f),s+i))); f*=2.; a*=.5; } return r; }
+vec4 vo(vec2 p,ivec2 n,int s,float j){ ivec2 i=ivec2(floor(p)); vec2 f=fract(p); vec4 r=vec4(9.,9.,0.,0.); for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec4 h=h4(ivec3(wr(i+ivec2(x,y),n),s)); float d=length(vec2(x,y)+.5+(h.xy-.5)*j-f); if(d<r.x){ r.y=r.x; r.x=d; r.zw=h.zw; } else if(d<r.y) r.y=d; } return r; }
+float n3(vec3 p,int s){ ivec3 i=ivec3(floor(p)); vec3 f=fract(p),w=f*f*(3.-2.*f); int z=i.z+s*131; uvec2 Z=hv(uvec2(uint(z),uint(z+1))+77U); uvec4 Y=hv(uvec4(uint(i.y),uint(i.y+1),uint(i.y),uint(i.y+1))+Z.xxyy); vec4 a=mix(vec4(hv(uint(i.x)+Y)),vec4(hv(uint(i.x+1)+Y)),w.x)/4294967295.; return mix(mix(a.x,a.y,w.y),mix(a.z,a.w,w.y),w.z)*2.-1.; }
+float f3(vec3 p,int oct,int s){ float a=.5,r=0.; for(int i=0;i<oct;i++){ r+=a*n3(p,s+i); p=p.yzx*2.03+1.7; a*=.5; } return r; }
+/* many layers of noise through one door: q = where and how often it repeats, o = octaves (negative for ridges) and seed; answers land in R */
+vec4 q[12]; ivec2 o[12]; float R[12];
+void lay(int i,vec2 u,vec2 f,int oct,int s){ q[i]=vec4(u*f,f); o[i]=ivec2(oct,s); }
+void tab(int n){ for(int i=0;i<n+uZ;i++){ float a=.5,r=0.,m=1.; int c=abs(o[i].x); for(int j=0;j<c+uZ;j++){ float v=gn(q[i].xy*m,ivec2(q[i].zw*m),o[i].y+j); r+=a*(o[i].x<0?1.-2.*abs(v):v); m*=2.; a*=.5; } R[i]=r; } }
+mat2 ro(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }
+vec3 pal(float t,vec3 a[8]){ return a[int(min(t,.999)*8.)]; }
+`;
+// ---------- the surfaces
+const BED=/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ a=1.;
+  vec3 P[8]=vec3[8](vec3(.30,.27,.23),vec3(.42,.37,.30),vec3(.21,.20,.19),vec3(.33,.24,.16),vec3(.24,.20,.20),vec3(.52,.47,.39),vec3(.15,.15,.15),vec3(.28,.25,.18));
+  float g=fb(u,vec2(90.),4,3); h=-.004+g*.004; c=vec3(.19,.155,.115)*(.75+g*1.2+.5*h1(ivec3(u*1400.,9)));
+  int N[5]=int[5](7,12,22,42,84); float pr[5]=float[5](.34,.55,.72,.88,.96); vec4 R0=vec4(0.),T0=vec4(0.); vec2 V0=vec2(0.); float D0=2.; int L0=0; vec2 wob=vec2(gn(u*60.,ivec2(60),41),gn(u*140.,ivec2(140),42));
+  for(int l=0;l<5+uZ;l++){ int n=N[l]; float fn=float(n); vec2 p=u*fn+wob.x*.03*fn/22.; ivec2 i=ivec2(floor(p)); for(int j=0;j<9+uZ;j++){ ivec2 o=ivec2(j%3-1,j/3-1); vec4 r=h4(ivec3(wr(i+o,ivec2(n)),10+l)); if(r.w>pr[l])continue;
+    vec4 t=h4(ivec3(wr(i+o,ivec2(n)),30+l)); vec2 v=ro(r.z*6.28)*(p-vec2(i+o)-.5-(r.xy-.5)*.62); vec2 k=mix(.30,.50,t.x)*vec2(1.,mix(.58,.95,t.y)); v/=k; float e=mix(2.,3.1,t.z); vec2 av=abs(v)+1e-4; float d=pow(pow(av.x,e)+pow(av.y,e),1./e)+.07*sin(v.x*3.1+r.x*40.)*sin(v.y*2.7+r.y*40.)+.03*sin(v.x*7.+v.y*5.+r.x*90.); if(d>1.)continue;
+    float z=(k.y*pow(1.-d*d,.55)*.85-.10-r.z*.16)/fn; if(z>h){ h=z; R0=r; T0=t; V0=v*k/fn*60.; D0=d; L0=l; } } }
+  if(D0<1.5){ vec4 r=R0,t=T0; vec2 w=V0; float m=fb(w+r.xy*50.,vec2(1.),5,60),sp=h1(ivec3(ivec2((w+50.)*26.),int(r.x*999.))); c=pal(t.w,P)*mix(.72,1.22,r.x); c=mix(c,c*vec3(1.18,.96,.76),smoothstep(.5,.9,r.y)); c*=1.+m*.75; if(r.y<.35)c*=.82+.36*smoothstep(.35,.65,sp); if(r.x>.80)c=mix(c,vec3(.58,.54,.47),smoothstep(.07,.0,abs(gn(w*.22+r.yx*20.,ivec2(999),5)))*.7); if(r.x<.2)c*=1.+.22*sin(dot(w,vec2(2.6,.6))+m*7.); h+=m*.0004*float(5-L0); c*=mix(.42,1.,smoothstep(1.,.62,D0)); } }`;
+const LITTER=/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ a=1.; float g=fb(u,vec2(40.),5,3); h=g*.006; c=vec3(.10,.066,.034)*(1.+g*1.6);
+  vec3 P[8]=vec3[8](vec3(.34,.25,.14),vec3(.26,.16,.075),vec3(.44,.34,.21),vec3(.18,.10,.045),vec3(.30,.20,.10),vec3(.46,.19,.030),vec3(.22,.14,.07),vec3(.38,.28,.16));
+  vec4 R0=vec4(0.),T0=vec4(0.); vec2 V0=vec2(0.); vec4 M0=vec4(0.); float z0=h; bool hit=false;
+  for(int l=0;l<8+uZ;l++){ int n=8+(l*5)%7; vec2 p=u*float(n)+float(l)*.37; ivec2 i=ivec2(floor(p)); for(int j=0;j<9+uZ;j++){ ivec2 o=ivec2(j%3-1,j/3-1); vec4 r=h4(ivec3(wr(i+o,ivec2(n)),20+l)); if(r.w>.86)continue; vec4 t=h4(ivec3(wr(i+o,ivec2(n)),50+l));
+    vec2 v=ro(r.z*6.28)*(p-vec2(i+o)-.5-(r.xy-.5)*.8); float L=mix(.46,.84,t.x),W=L*mix(.36,.62,t.y); float s=v.y/L+.5; if(s<-.08||s>1.)continue; v.x+=(t.z-.5)*.22*sin(s*3.14)*L; float w=W*.5*pow(max(s,0.),.6)*pow(1.-s,.8)*2.55; w*=1.+.05*sin(v.y*40./L+r.x*30.)*step(.6,t.w)+.06*sin(v.y*13./L+r.y*30.); float m=max(w,step(s,.06)*.012)-abs(v.x); if(m<0.)continue;
+    float ac=v.x/max(w,.01),z=float(l)*.0016+.010*(t.z*ac*ac+(1.-t.z)*(1.-ac*ac)*.6)+.006*s*t.w; if(z>z0-.004){ z0=z; hit=true; R0=r; T0=t; V0=v; M0=vec4(s,L,m,ac); } } }
+  if(hit){ vec4 r=R0,t=T0; vec2 v=V0; float s=M0.x; h=z0; float f=fb(v*3.+r.xy*20.,vec2(1.),4,70),vn=abs(fract((s-abs(v.x)*1.1/M0.y)*8.)-.5),ri=smoothstep(.012,.002,abs(v.x))*step(s,.93); c=pal(t.w,P)*mix(.55,1.1,r.x)*(1.+f*1.1); c*=1.-.22*smoothstep(.12,.0,vn); c=mix(c,c*1.45+.02,ri*.8); c=mix(c,c*.35,smoothstep(.12,.36,f+.1*t.y)*.75); c*=mix(.60,1.,smoothstep(0.,.022,M0.z)); h+=ri*.0015-.0008*smoothstep(.12,0.,vn)+f*.002; } }`;
+const MOSS=/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ a=1.; lay(0,u,vec2(6.),3,1); lay(1,u,vec2(6.),3,5); lay(2,u,vec2(5.),4,9); lay(3,u,vec2(7.),4,30); tab(4); float f=R[2],f7=R[3]; vec2 w=u+vec2(R[0],R[1])*.05; vec4 A=vo(w*9.,ivec2(9),3,.9),B=vo(w*22.,ivec2(22),4,.9); float cu=sqrt(max(0.,1.-A.x*A.x*.9))*.6+sqrt(max(0.,1.-B.x*B.x*1.1))*.4; cu*=smoothstep(0.,.30,A.y-A.x)*.4+.6;
+  float tip=0.,sh=0.; for(int l=0;l<3;l++){ int n=84+l*31; vec2 p=w*float(n)+float(l)*.4; ivec2 i=ivec2(floor(p)); for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec4 r=h4(ivec3(wr(i+ivec2(x,y),ivec2(n)),8+l)); vec2 v=p-vec2(i)-vec2(x,y)-.5-(r.xy-.5)*.9; float d=length(v)/mix(.55,.95,r.z),t=atan(v.y,v.x)+r.w*6.28; float k=floor(5.+r.x*3.); float ar=pow(.5+.5*cos(t*k+d*1.5),1.6); float z=(1.-d)*mix(.45,1.,ar)*(.6+.4*r.w); if(z>tip){ tip=z; sh=r.w*.6+ar*.4; } } }
+  h=cu*.030+tip*.011+f*.02; float b=smoothstep(.05,.85,tip)*(.45+.55*cu); c=mix(vec3(.026,.028,.012),mix(vec3(.21,.205,.10),vec3(.42,.41,.19),sh),b); c*=1.+f*.9; c=mix(c,vec3(.25,.18,.085)*(b+.15),smoothstep(.22,.42,f7)*.6); }`;
+const ROCK=/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ a=1.; lay(0,u,vec2(3.),4,1); lay(1,u,vec2(3.),4,6); lay(2,u,vec2(12.),3,44); lay(3,u,vec2(30.),3,47); lay(4,u,vec2(5.),2,71); lay(5,u,vec2(9.),2,73); lay(6,u,vec2(70.),4,31); lay(7,u,vec2(9.),6,81); lay(8,u,vec2(3.),2,90); tab(9); float a2=R[2],a3=R[3],a4=R[4],a5=R[5],gr=R[6],a7=R[7],a8=R[8]; vec2 w=u+vec2(R[0],R[1])*.10; lay(0,w,vec2(3.,5.),6,11); lay(1,w,vec2(4.,9.),-5,21); lay(2,w,vec2(4.,14.),4,55); tab(3); float big=R[0],rid=R[1],ru=R[2]; vec4 v=vo(w*vec2(4.,9.)+a2*.5,ivec2(4,9),5,.95),k=vo(w*vec2(13.,21.)+a3*.5,ivec2(13,21),6,.95); float cr=smoothstep(.055,.0,v.y-v.x)*smoothstep(-.10,.20,a4),c2=smoothstep(.06,0.,k.y-k.x)*smoothstep(.0,.25,a5);
+  h=big*.07+rid*.022+(v.z-.5)*.026+(k.z-.5)*.009+gr*.010-cr*.040-c2*.012; c=mix(vec3(.030,.021,.015),vec3(.105,.070,.046),smoothstep(-.35,.45,big+rid*.35+gr*.6)); c=mix(c,vec3(.12,.052,.026),smoothstep(.10,.42,ru)*.55); c*=mix(.75,1.2,v.w)*(1.+gr*1.3);
+  float li=a7+.30*a8+gr*.25; vec4 q=vo(u*64.+gr*2.,ivec2(64),91,.9); float L=smoothstep(.20,.25,li+(.5-q.x)*.14); c=mix(c,mix(vec3(.15,.155,.12),vec3(.25,.25,.205),q.z)*(.65+.6*smoothstep(0.,.25,q.y-q.x)),L*.88); h+=L*.0035; c*=1.-.75*cr-.4*c2; }`;
+// bark: long plates parted by furrows that wander, split and join; matched to the camphor bark the photo version used (contrast, darkest furrows, colour)
+const BARK=/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ a=1.; lay(0,u,vec2(5.,3.),3,1); lay(1,u,vec2(16.,9.),3,5); lay(2,u,vec2(6.,3.),2,8); lay(3,u,vec2(3.),4,31); lay(4,u,vec2(120.,60.),3,41); lay(5,u,vec2(4.),5,51); lay(6,u,vec2(11.),5,61); tab(7); float pa=R[3],fi=R[4],b5=R[5],b6=R[6]; vec2 w=u; w.x+=R[0]*.03+R[1]*.012; w.y+=R[2]*.06;
+  lay(0,w,vec2(48.,6.),-3,71); lay(1,w,vec2(48.*.45,6.*.6),-3,77); lay(2,w,vec2(220.,90.),2,83); lay(3,w,vec2(60.,24.),3,87); tab(4); float r1=R[0],r2=R[1],sp=R[2],mi=R[3];
+  vec4 C=vo(w*vec2(34.,16.),ivec2(34,16),13,.95); float hb=smoothstep(.06,0.,C.y-C.x)*smoothstep(.25,.65,abs(C.z-.5)*2.);
+  float f1=smoothstep(.48,.97,r1),f2=smoothstep(.62,.98,r2); float fu=max(f1,f2*.85); fu=fu*fu*(3.-2.*fu);
+  float pl=(C.w-.5);
+  h=-fu*.016-hb*.007+mi*.004+pl*.003+sp*.0015+fi*.002;
+  c=mix(vec3(.38,.24,.145),vec3(.55,.40,.27),smoothstep(-.5,.5,pa+mi*.5+pl*.4)); c*=1.+sp*.45+mi*.30+fi*.25;
+  c=mix(c,c*vec3(.52,.42,.36),clamp(1.1*fu+.6*hb,0.,1.)); c=mix(c,c*vec3(.70,.66,.62),smoothstep(.05,.40,b5)*.45); c=mix(c,vec3(.50,.48,.42),smoothstep(.22,.34,b6)*.28); }`;
+// one leaf, described by its outline and its veins. y runs from stalk to tip, x across, -1 to 1
+const LEAF=/* glsl */`
+struct Lf{ float pb,pt,nv,sw,ed,ef,bite,rib; vec3 c0,c1,vc; };
+void leaf(vec2 p,float asp,Lf L,int s,out vec3 c,out float h,out float a){ float y0=.085,t=(p.y-y0)/(1.-y0),tt=clamp(t,0.,1.); float m=L.pb/(L.pb+L.pt),nm=pow(m,L.pb)*pow(1.-m,L.pt); float sd=sign(p.x),x=p.x-.10*sin(tt*3.14+float(s))*(h1(ivec3(s,2,3))-.5);
+  float w=.93*pow(tt,L.pb)*pow(1.-tt,L.pt)/nm; w*=1.+(h1(ivec3(s,int(sd)+2,5))-.5)*.16; w=mix(w,.10*pow(1.-tt,.6)+.0,smoothstep(.86,.97,tt)*.55); q[0]=vec4(tt*5.,sd+3.,999.,999.); o[0]=ivec2(1,s); for(int i=0;i<3;i++){ q[1+i]=vec4(p*9.,999.,999.); o[1+i]=ivec2(1,s+i); } q[4]=vec4(tt*6.,x*2.,999.,999.); o[4]=ivec2(1,s+3); lay(5,vec2(x*asp,tt)*.5+float(s)*3.3,vec2(7.),5,s+20); lay(6,p,vec2(9.),4,s+40); lay(7,p+float(s),vec2(26.),3,s+50); tab(8); float an=R[0]*2.*.07; w+=an*w-L.ed*(.5+.5*cos(6.28318*L.ef*(tt-abs(x)*.12)))*w; float ax=abs(x)/max(w,.02); float stk=(.015+.012*(1.-p.y))/asp; float e=max(t>0.?w-abs(x):-.2,p.y<y0+.05?stk-abs(x):-1.);
+  for(int i=0;i<3;i++){ vec4 r=h4(ivec3(s,i,9)); if(r.w<L.bite){ float q=.2+.65*r.x; vec2 o=vec2((r.z<.5?-1.:1.)*(.93*pow(q,L.pb)*pow(1.-q,L.pt)/nm),q); float d=length((vec2(x,t)-o)*vec2(asp,1.))-mix(.03,.08,r.y)-R[1+i]*2.*.02; e=min(e,d/asp); } } a=clamp(.5+e*asp*22.,0.,1.);
+  float sv=(tt-abs(x)*asp*L.sw*(1.-.45*ax))*L.nv+(sd>0.?.45:0.)+R[4]*2.*.16; float fv=abs(fract(sv)-.5),id=floor(sv); float wd=mix(.085,.03,ax); float v2=smoothstep(wd+.05,wd*.35,.5-fv)*smoothstep(1.05,.75,ax)*smoothstep(0.,.05,tt); v2=smoothstep(wd+.04,.0,.5-fv)*smoothstep(1.02,.8,ax); float v1=smoothstep(.042*(1.1-tt*.75)/asp*1.0,.0,abs(x)); v1=max(v1,step(t,0.)); vec4 k=vo(vec2(x*asp,tt)*30.,ivec2(999),s+7,.9); float v3=smoothstep(.10,0.,k.y-k.x);
+  float f=R[5],pl=fv*2.; h=pl*.020*L.rib*(1.-ax*ax)-v1*.012*0.+v1*.010+v2*.004-v3*.0020+f*.004; c=mix(L.c0,L.c1,clamp(.5+f*1.2+.25*(h1(ivec3(int(id),s,int(sd)+4))-.5),0.,1.)); c*=1.+.18*(pl-.5)*L.rib; c=mix(c,L.vc,v1*.75+v2*.38*(1.-v1)); c*=1.-.14*v3; c=mix(c,c*vec3(1.6,1.18,.6),smoothstep(.25,.5,R[6])*.5); c=mix(c,vec3(.12,.065,.02),smoothstep(.030,.0,e*asp)*.35*step(0.,t)+smoothstep(.36,.42,R[7])*.6); }`;
+const LEAVES=LEAF+/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ ivec2 q=ivec2(u*vec2(4.,2.)); vec2 f=fract(u*vec2(4.,2.)); int k=q.x+(q.y==1?0:4); float WR[8]=float[8](.504,.336,.359,.382,.435,.33,.377,.48);
+  vec3 A[8]=vec3[8](vec3(.050,.100,.010),vec3(.170,.170,.018),vec3(.048,.118,.014),vec3(.150,.135,.010),vec3(.060,.098,.012),vec3(.110,.175,.018),vec3(.135,.180,.014),vec3(.065,.110,.016)); vec4 r=h4(ivec3(k,1,1)); Lf L=Lf(mix(.62,.95,r.x),mix(.62,.85,r.y),mix(9.,12.,r.z),1.05,.0,1.,(k==3||k==4||k==6||k==7)?.75:.12,1.,A[k]*.80,A[k]*1.28,A[k]*vec3(1.25,1.35,1.2)+vec3(.085,.085,.025)); leaf(vec2((f.x-.5)/.49,(f.y-.035)/.96),WR[k]*.5,L,k+1,c,h,a); }`;
+// the plants' leaves: 0 fern leaflet, 1 arum, 2 ribbed calathea, 3 low herb / 4 money-tree leaflet, 5 stem, 6 moss shoot, 7 young fern leaflet
+const FOL=LEAF+/* glsl */`void S(vec2 u,out vec3 c,out float h,out float a){ ivec2 q=ivec2(u*vec2(4.,2.)); vec2 f=fract(u*vec2(4.,2.)); int k=q.x+q.y*4; vec2 p=vec2((f.x-.5)/.49,(f.y-.02)/.96);
+  if(k==5){ float g=fb(u,vec2(80.,8.),3,3); c=vec3(.085,.105,.030)*(1.+g); h=g*.004; a=1.; return; }
+  if(k==6){ float t=clamp(p.y,0.,1.); float w=0.,best=0.; a=smoothstep(.10,.05,abs(p.x))*step(p.y,.95); c=vec3(.10,.085,.02)*(.7+.5*t); h=0.; for(int i=0;i<30+uZ;i++){ float y=float(i)/30.*.90+.04; for(int s=-1;s<2+uZ;s+=2){ vec2 v=p*vec2(.34,1.)-vec2(0.,y); float an=mix(1.15,.45,y)+.25*(h1(ivec3(i,s+2,4))-.5); v=vec2(v.x*float(s),v.y); v=vec2(v.x*cos(an-1.57)-v.y*sin(an-1.57),v.x*sin(an-1.57)+v.y*cos(an-1.57)); v=vec2(dot(vec2(p.x*.34*float(s),p.y-y),vec2(sin(an),cos(an))),dot(vec2(p.x*.34*float(s),p.y-y),vec2(cos(an),-sin(an)))); float ln=mix(.30,.12,y)*smoothstep(-.1,.25,y); v.y-=v.x*v.x*1.2; float z=v.x/ln; if(z<0.||z>1.)continue; float e=.017*pow(z+.02,.35)*pow(1.-z,.6)-abs(v.y); if(e>-.004){ float al=smoothstep(-.004,.003,e); if(al>=a*.6){ a=max(a,al); c=mix(vec3(.065,.085,.012),vec3(.21,.23,.035),z*.8+.35*y)*(.75+.4*h1(ivec3(i,s+2,8))); h=e*.2; } } } } return; }
+  Lf L; float asp; vec3 g0=vec3(.060,.105,.016); if(k==0||k==7){ asp=.125; L=Lf(.16,.62,17.,1.15,.62,17.,0.,.8,vec3(.044,.076,.013),vec3(.084,.118,.022),vec3(.11,.135,.04)); if(k==7)L.ed=.45; } else if(k==1){ asp=.28; L=Lf(.34,.80,9.,.9,0.,1.,.15,1.5,vec3(.026,.052,.010),vec3(.052,.080,.014),vec3(.14,.18,.065)); } else if(k==2){ asp=.42; L=Lf(.45,.42,11.,.75,0.,1.,0.,2.4,vec3(.030,.062,.018),vec3(.100,.150,.050),vec3(.20,.26,.10)); } else if(k==3){ asp=.28; L=Lf(.55,.75,6.,.9,.10,15.,.35,1.6,vec3(.035,.055,.010),vec3(.070,.095,.016),vec3(.12,.14,.045)); } else { asp=.17; L=Lf(.85,.70,14.,1.1,0.,1.,.2,1.5,vec3(.030,.064,.011),vec3(.064,.108,.017),vec3(.12,.165,.05)); }
+  leaf(p,asp,L,k+31,c,h,a); if(k==2){ float ax=abs(p.x); float st=abs(fract((p.y-ax*.30)*11.+(p.x>0.?.45:0.))-.5); c=mix(c,c*vec3(.34,.42,.45),smoothstep(.30,.18,st)*smoothstep(.97,.75,ax)*.8); } }`;
+
+// ---------- the machinery: height first, then colour with its hollows shaded, then the slope of the height as a normal map
+const V='void main(){gl_Position=vec4(position.xy,0.,1.);}',SC=new THREE.Scene(),CAM=new THREE.Camera(),Q=new THREE.Mesh(new THREE.PlaneGeometry(2,2));Q.frustumCulled=false;SC.add(Q);
+let R,AN=4;export const setup=(r,a)=>{R=r;AN=a};
+export function rt(w,h,o={}){return new THREE.WebGLRenderTarget(w,h,{count:o.count||1,depthBuffer:!!o.depth,samples:o.samples||0,type:o.half?THREE.HalfFloatType:THREE.UnsignedByteType,colorSpace:o.srgb?THREE.SRGBColorSpace:THREE.NoColorSpace,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping,wrapT:o.clamp?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping,anisotropy:o.half?1:AN})}
+// programs are prepared side by side before any is needed, which is most of the wait saved
+const ready=new Map(),prog=frag=>{let m=ready.get(frag);if(!m){const uniforms={};for(const[,n]of(NOISE+frag).matchAll(/uniform\s+\w+\s+([^;]+);/g))for(const k of n.split(','))uniforms[k.trim().replace(/\[.*/,'')]={value:k.trim()=='uZ'?0:null};ready.set(frag,m=new THREE.ShaderMaterial({vertexShader:V,fragmentShader:NOISE+frag,uniforms,glslVersion:frag.includes('layout(')?THREE.GLSL3:null,depthTest:false,depthWrite:false}))}return m};
+// three keeps hold of the uniforms object a program was prepared with, so values are written into it, never swapped
+const put=(m,u)=>{for(const k in u)if(m.uniforms[k])m.uniforms[k].value=u[k];m.uniformsNeedUpdate=true};
+const UR='uniform vec2 uR;\n';
+export const warm=(...F)=>{const s=new THREE.Scene();for(const f of F){const q=new THREE.Mesh(Q.geometry,prog(UR+f));q.frustumCulled=false;s.add(q)}return R.compileAsync(s,CAM)};
+// a picture that will not be painted again: keep it, and let go of the four-times-larger surfaces it was smoothed from. three.js frees those only along with the picture itself
+export function settle(R,t){const gl=R.getContext(),p=R.properties.get(t);gl.deleteFramebuffer(p.__webglMultisampledFramebuffer);for(const b of p.__webglColorRenderbuffer||[])gl.deleteRenderbuffer(b);gl.deleteRenderbuffer(p.__webglDepthRenderbuffer||null);p.__webglMultisampledFramebuffer=p.__webglDepthRenderbuffer=null;p.__webglColorRenderbuffer=[];R.resetState()}
+export const done=()=>{ready.forEach(m=>m.dispose());ready.clear()};
+export function draw(frag,target,u={},strips=1){const m=prog(UR+frag);put(m,{uR:new THREE.Vector2(target.width,target.height),...u});
+  Q.material=m;const mip=target.textures.map(t=>t.generateMipmaps);for(let i=0;i<strips;i++){if(strips>1){const a=Math.round(i/strips*target.height),b=Math.round((i+1)/strips*target.height);target.scissorTest=true;target.scissor.set(0,a,target.width,b-a)}target.textures.forEach((t,j)=>t.generateMipmaps=mip[j]&&i==strips-1);R.setRenderTarget(target);R.render(SC,CAM);if(strips>1)R.getContext().flush()}target.scissorTest=false;R.setRenderTarget(null);return target.texture}
+// each surface is worked out once, colour and height together; shading the hollows and finding the slopes is the same for all of them
+const both=src=>src+'layout(location=0) out vec4 oC; layout(location=1) out vec4 oH; void main(){vec3 c;float h,a;S(gl_FragCoord.xy/uR,c,h,a);oC=vec4(max(c,0.),a);oH=vec4(h,a,0.,1.);}';
+const SHADE='uniform sampler2D tK,tH;uniform float uC;void main(){vec2 u=gl_FragCoord.xy/uR;ivec2 i=ivec2(gl_FragCoord.xy);vec4 c=texelFetch(tK,i,0);float h=texelFetch(tH,i,0).r,b=textureLod(tH,u,2.).r*.35+textureLod(tH,u,3.5).r*.35+textureLod(tH,u,5.).r*.3;gl_FragColor=vec4(c.rgb*clamp(1.+(h-b)*uC,.30,1.45),c.a);}';
+const SLOPE='uniform sampler2D tH;uniform float uB;void main(){vec2 u=gl_FragCoord.xy/uR,e=1./uR;float x=texture2D(tH,u+vec2(e.x,0.)).r-texture2D(tH,u-vec2(e.x,0.)).r,y=texture2D(tH,u+vec2(0.,e.y)).r-texture2D(tH,u-vec2(0.,e.y)).r;vec3 n=normalize(vec3(-x*uR.x*.5,-y*uR.y*.5,uB));gl_FragColor=vec4(n*.5+.5,1.);}';
+export const prepare=k=>warm(...(k=='stones'?[SK]:[both(SURF[k][0]),SHADE,SLOPE]));
+// the empty surfaces, handed out before they are painted
+export const blank=()=>{const o={};for(const k in SURF){const[,w,h]=SURF[k];o[k+'_c']=rt(w,h,{srgb:true});o[k+'_n']=rt(w,h)}const s=rt(6*176,16*176,{srgb:true,count:2});s.textures[1].colorSpace=THREE.NoColorSpace;o.stones=s;return o};
+export function make(k,O){const[src,w,h,bump,cav]=SURF[k],H=rt(w,h,{half:true,count:2});H.textures[0].generateMipmaps=false;H.textures[0].minFilter=THREE.NearestFilter;
+  draw(both(src),H,{},4);const[K,Z]=H.textures;draw(SHADE,O[k+'_c'],{tK:K,tH:Z,uC:cav*10});draw(SLOPE,O[k+'_n'],{tH:Z,uB:1/bump});H.dispose()}
+
+// ---------- river stones: sixteen worn shapes, each with its own skin wrapped round it on six faces
+const AX=[[[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]];
+const SK=/* glsl */`layout(location=0) out vec4 oC; layout(location=1) out vec4 oN; uniform vec4 uK[18],uP[5]; uniform vec3 uA,uT2; uniform float uI; uniform vec3 uX[18];
+   float rad(vec3 d){ float r=1.; for(int i=0;i<18;i++) r+=(i<4?.10:i<10?.035:.010)*sin(dot(d,uK[i].xyz)+uK[i].w); for(int i=0;i<5;i++){ float k=dot(d,uP[i].xyz),q=k<=.05?9.:uP[i].w/k; r=-log(exp(-14.*r)+exp(-14.*q))/14.; } return r; }
+   int s; float hgt(vec3 p){ float a=f3(p*2.2+uI*7.,6,s),b=abs(f3(p*3.1+uI*3.,4,s+9)); float k=mod(uI,4.); float st=k<1.?sin(p.y*26.+a*6.)*.10:0.; return a*.55+min(b,.18)*1.1+st+f3(p*22.,3,s+20)*.28; }
+   vec3 sk(vec3 d){ vec3 p=d*rad(d)*uA; return p*(1.+hgt(p)*.030); }
+   void main(){ vec2 g=gl_FragCoord.xy-.5; float f=floor(g.x/176.); vec2 l=vec2(mod(g.x,176.),175.-mod(g.y,176.)); vec2 q=((l-4.+.5)/168.)*2.-1.; q.y=-q.y; int i=int(f)*3; s=int(uI)*40; vec3 n=uX[i],a=uX[i+1],b=uX[i+2]; float e=.006; vec3 d=normalize(n+a*tan(q.x*.7854)+b*tan(q.y*.7854)); vec3 t=normalize(cross(d,abs(d.y)<.9?vec3(0,1,0):vec3(1,0,0))),v=cross(d,t); vec3 P=sk(d); vec3 M=normalize(cross(sk(normalize(d+t*e))-P,sk(normalize(d+v*e))-P)); if(dot(M,d)<0.)M=-M;
+    oN=vec4(M*.5+.5,1.);
+    vec3 p=d*rad(d)*uA; float h=hgt(p),m=f3(p*1.6+uI*11.,5,s+30),sp=n3(p*70.,s+33),k=mod(uI,4.); vec3 c=uT2*(1.+m*.9+sp*.16); if(k>1.5&&k<2.5)c=mix(c,vec3(.62,.58,.50),smoothstep(.035,.0,abs(f3(p*1.3+uI,3,s+50)))*.65); if(k>2.5)c*=.80+.45*smoothstep(-.1,.5,n3(p*38.,s+60)); if(k<1.)c*=1.+.16*sin(p.y*26.+h*7.); float li=f3(p*3.+uI*5.,6,s+70); c=mix(c,mix(vec3(.50,.50,.42),vec3(.36,.38,.28),n3(p*14.,s+71)*.5+.5),smoothstep(.12,.20,li)*.45); c*=clamp(1.+h*.95,.45,1.4)*.62; oC=vec4(max(c,0.),1.);
+   }`;
+export function makeStones(O){let z=9173;const rnd=()=>(z=(z*48271)%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a),ga=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd()),N=16,F=168,PAD=4,C=F+2*PAD,shapes=[],t=O.stones;
+  const TI=[[.42,.40,.38],[.50,.36,.25],[.33,.34,.35],[.47,.44,.36],[.58,.40,.26],[.36,.38,.33],[.30,.29,.30],[.52,.48,.42]];
+  for(let i=0;i<N;i++){const ax=[1,rr(.42,.72),rr(.68,.95)],K=[],P=[];for(const[f,n]of[[1.3,4],[2.6,6],[6,8]])for(let j=0;j<n;j++)K.push(new THREE.Vector4(ga()*f,ga()*f,ga()*f,rr(0,6.28)));for(let j=0;j<5;j++){const v=new THREE.Vector3(ga(),ga(),ga()).normalize();P.push(new THREE.Vector4(v.x,v.y,v.z,rr(.80,.97)))}
+    const rad=d=>{let r=1;K.forEach((k,j)=>r+=(j<4?.10:j<10?.035:.010)*Math.sin(d[0]*k.x+d[1]*k.y+d[2]*k.z+k.w));for(const p of P){const k=d[0]*p.x+d[1]*p.y+d[2]*p.z,q=k<=.05?9:p.w/k;r=-Math.log(Math.exp(-14*r)+Math.exp(-14*q))/14}return r};
+    const S={};for(const[key,k]of[['hi',9],['lo',3]]){const o=[];for(const[n,a,b]of AX)for(let y=0;y<=k;y++)for(let x=0;x<=k;x++){const s=Math.tan((x/k*2-1)*.7854),t=Math.tan(-(y/k*2-1)*.7854);let d=[0,1,2].map(j=>n[j]+a[j]*s+b[j]*t);const l=Math.hypot(...d);d=d.map(v=>v/l);const r=rad(d);o.push(d[0]*r*ax[0],d[1]*r*ax[1],d[2]*r*ax[2])}S[key]=o}shapes.push(S);
+    const u={uK:K,uP:P,uA:new THREE.Vector3(...ax),uT2:new THREE.Vector3(...TI[i%8]),uI:i,uX:AX.flat().map(v=>new THREE.Vector3(...v))};
+    t.scissorTest=true;t.scissor.set(0,(N-1-i)*C,6*C,C);for(const q of t.textures)q.generateMipmaps=i==N-1;draw1(UR+SK,t,u)}
+  t.scissorTest=false;return{n:N,face:F,pad:PAD,shapes}}
+function draw1(frag,t,u){const m=prog(frag);put(m,u);Q.material=m;R.setRenderTarget(t);R.render(SC,CAM);R.setRenderTarget(null)}
+
+// the list: name, program, size, how strongly it stands out, how dark its hollows are
+export const SURF={bed:[BED,2048,2048,1.5,5],leaf:[LITTER,1024,1024,1.3,10],moss:[MOSS,1024,1024,1.3,5],rock:[ROCK,1024,1024,1.5,3],bark:[BARK,1024,1024,1.6,5],leaves:[LEAVES,1536,1792,.5,2],fol:[FOL,2048,2048,.5,2]};
+

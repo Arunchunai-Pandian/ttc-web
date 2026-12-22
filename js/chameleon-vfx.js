@@ -143,17 +143,16 @@ void main() {
     smoothstep(0.62, 0.82, hsv.z) *
     bellyBox;
 
-  // Organic flowing chromatophore waves along head -> spine -> tail
-  float n1 = valueNoise(vec2(x * 7.5 - uTime * 0.45, y * 7.5 + uTime * 0.25));
-  float n2 = valueNoise(vec2(x * 13.0 + uTime * 0.52, y * 11.0 - uTime * 0.38));
-  float wave1 = sin(x * 9.5 - y * 5.2 - uTime * 1.45 + n1 * 2.4);
-  float wave2 = cos(x * 11.2 + y * 6.8 + uTime * 1.20 + n2 * 2.2);
-  float wave3 = sin((x + y) * 14.0 - uTime * 1.85 + n1 * 1.8);
+  // Smooth, bold, visibly fast iridescent wave sweeping from snout -> spine -> tail
+  float n1 = valueNoise(vec2(x * 5.2 - uTime * 0.48, y * 5.2 + uTime * 0.30));
+  float n2 = valueNoise(vec2(x * 8.5 + uTime * 0.55, y * 7.8 - uTime * 0.36));
+  float bodyFlow = sin(x * 5.4 - y * 2.8 - uTime * 2.15 + n1 * 1.45);
+  float crossFlow = cos(x * 6.4 + y * 4.0 + uTime * 1.75 + n2 * 1.25);
 
-  // Interactive mouse hover spotlight + expanding chromatic shockwave ripples (-20% spread & intensity)
+  // Subtle interactive mouse hover sheen + soft chromatic ripple
   vec2 aspectRatio = vec2(2.3326, 1.0);
   float dCur = length((vUv - uMouseUV) * aspectRatio);
-  float cursorField = uHover * exp(-dCur * dCur / 0.014);
+  float cursorField = uHover * exp(-dCur * dCur / 0.022);
 
   float rippleHueBoost = 0.0;
   float rippleGlowBoost = 0.0;
@@ -161,24 +160,27 @@ void main() {
     vec4 rp = uRipples[k];
     if (rp.w > 0.005) {
       float age = max(0.0, uTime - rp.z);
-      float life = clamp(1.0 - age / 1.15, 0.0, 1.0) * rp.w;
+      float life = clamp(1.0 - age / 1.35, 0.0, 1.0) * rp.w;
       float dR = length((vUv - rp.xy) * aspectRatio);
-      float ringRadius = age * 0.37;
-      float ring = exp(-pow((dR - ringRadius) / 0.044, 2.0)) * life;
-      rippleHueBoost += ring * 0.33;
-      rippleGlowBoost += ring * 0.80;
+      float ringRadius = age * 0.34;
+      float ring = exp(-pow((dR - ringRadius) / 0.062, 2.0)) * life;
+      rippleHueBoost += ring * 0.22;
+      rippleGlowBoost += ring * 0.52;
     }
   }
 
-  // Independent vivid color cycles for each of the 5 spot groups
-  float hueCyan    = fract(hsv.x + uTime * 0.165 + 0.16 * wave1 + cursorField * 0.22 + rippleHueBoost);
-  float hueBlue    = fract(hsv.x - uTime * 0.135 + 0.34 + 0.18 * wave2 - cursorField * 0.18 + rippleHueBoost * 0.85);
-  float hueMagenta = fract(hsv.x + uTime * 0.195 + 0.62 + 0.19 * wave3 + cursorField * 0.27 - rippleHueBoost * 0.90);
-  float hueOrange  = fract(hsv.x + uTime * 0.145 + 0.11 + 0.14 * wave1 + cursorField * 0.20 + rippleHueBoost * 1.10);
-  float hueCream   = fract(0.14 + uTime * 0.22 + 0.24 * wave2 + cursorField * 0.25 + rippleHueBoost);
-
+  // Vivid, clearly visible continuous full-spectrum shift (smoothly blended across neighboring scales)
+  float globalCycle = uTime * 0.28 + 0.14 * bodyFlow;
   float spotTotal = clamp(spotCyan + spotBlue + spotMagenta + spotOrange + spotCream, 0.0, 1.0);
   float wSum = spotCyan + spotBlue + spotMagenta + spotOrange + spotCream + 1e-4;
+
+  // Harmonious phase-offset color sweep so all spots visibly transform together like living skin
+  float hueCyan    = fract(hsv.x + globalCycle + 0.06 * crossFlow + cursorField * 0.12 + rippleHueBoost);
+  float hueBlue    = fract(hsv.x + globalCycle + 0.11 - 0.05 * bodyFlow + cursorField * 0.10 + rippleHueBoost * 0.85);
+  float hueMagenta = fract(hsv.x + globalCycle + 0.18 + 0.06 * crossFlow - cursorField * 0.11 + rippleHueBoost * 0.75);
+  float hueOrange  = fract(hsv.x + globalCycle * 0.92 + 0.08 + 0.05 * bodyFlow + cursorField * 0.10 + rippleHueBoost * 0.90);
+  float hueCream   = fract(hsv.x + globalCycle * 1.08 + 0.09 * bodyFlow + cursorField * 0.11 + rippleHueBoost * 0.65);
+
   float blendedHue =
     (hueCyan * spotCyan +
      hueBlue * spotBlue +
@@ -186,29 +188,30 @@ void main() {
      hueOrange * spotOrange +
      hueCream * spotCream) / wSum;
 
-  // Lift saturation & luminous jewel glow asymmetrically per spot + hover shimmer (-20% intensity)
-  float satBoost = clamp(hsv.y * 1.14 + 0.06 * spotTotal + 0.13 * cursorField + 0.14 * rippleGlowBoost, 0.0, 1.0);
-  float valBoost = clamp(
-    hsv.z * (1.01 + 0.095 * sin(uTime * 2.1 + x * 12.0 + n1 * 3.0) * spotTotal + 0.21 * cursorField + 0.25 * rippleGlowBoost),
+  // Preserve photographic scale depth & crisp micro-contrast while keeping colors rich and unmistakable
+  float srcLuma = dot(src.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float satSoft = clamp(hsv.y * (1.14 + 0.10 * spotTotal) + 0.08 * cursorField + 0.08 * rippleGlowBoost, 0.0, 0.96);
+  float valSoft = clamp(
+    hsv.z * (1.02 + 0.06 * sin(uTime * 2.2 + x * 8.0 + n1 * 2.0) * spotTotal + 0.12 * cursorField + 0.14 * rippleGlowBoost),
     0.0,
-    1.14
+    1.08
   );
 
-  // Subtle cream-band saturation lift so the lateral dashes turn pearlescent neon
-  satBoost = mix(satBoost, clamp(0.62 + 0.22 * cursorField, 0.0, 1.0), clamp(spotCream * 0.65, 0.0, 1.0));
+  vec3 shiftedRgb = hsv2rgb(vec3(blendedHue, satSoft, valSoft));
+  float shiftLuma = max(0.001, dot(shiftedRgb, vec3(0.2126, 0.7152, 0.0722)));
+  shiftedRgb = mix(shiftedRgb, shiftedRgb * (srcLuma / shiftLuma), 0.42);
 
-  vec3 shiftedRgb = hsv2rgb(vec3(blendedHue, satBoost, min(valBoost, 1.0)));
-
-  // Soft blend over chameleon spots only (-20% overall VFX strength; leaves & bark stay 100% untouched)
-  float applyWeight = clamp(chamMask * (spotTotal * 0.96 + smoothstep(0.24, 0.50, hsv.y) * 0.24), 0.0, 1.0) * 0.80;
+  // Softly feathered anatomical blend (smoothly harmonizes edges across the skin & excludes leaves/bark)
+  float featherMask = smoothstep(0.04, 0.56, spotTotal);
+  float applyWeight = clamp(chamMask * (featherMask * 0.92 + smoothstep(0.24, 0.54, hsv.y) * 0.22), 0.0, 1.0) * 0.88;
   vec3 finalRgb = mix(src.rgb, shiftedRgb, applyWeight);
 
-  // Subtle chromatic iridescence & edge prism bloom under hover + ripple waves (-20%)
-  vec3 prismAura = hsv2rgb(vec3(fract(blendedHue + 0.35 + n2 * 0.2), 0.92, 1.0));
-  finalRgb += chamMask * prismAura * (
-    edgeGlow * (0.11 + 0.19 * cursorField) +
-    rippleGlowBoost * 0.20 +
-    cursorField * spotTotal * 0.13
+  // Restrained pearlescent rim iridescence matching the scene's cool studio lighting
+  vec3 rimTint = mix(vec3(0.32, 0.72, 0.96), hsv2rgb(vec3(fract(blendedHue + 0.08), 0.72, 1.0)), 0.62);
+  finalRgb += chamMask * rimTint * (
+    edgeGlow * (0.065 + 0.12 * cursorField) +
+    rippleGlowBoost * 0.10 +
+    cursorField * featherMask * 0.07
   );
 
   fragColor = vec4(clamp(finalRgb, 0.0, 1.0), src.a);

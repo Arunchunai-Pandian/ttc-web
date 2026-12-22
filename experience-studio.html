@@ -20,7 +20,7 @@
     <!-- Shared TTC Design System Tokens + Global Header/Dropdowns -->
     <link rel="stylesheet" href="./css/styles.css?v=20261216a" />
     <!-- Dedicated Experience Studio Page Styles -->
-    <link rel="stylesheet" href="./css/experience-studio.css?v=20261216d" />
+    <link rel="stylesheet" href="./css/experience-studio.css?v=20261220p" />
   </head>
   <body class="es-page">
     <!-- ======================================================================
@@ -62,7 +62,7 @@
                 <span>Branding Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/marketing-studio/ray-ai-studio/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./ray-ai-studio.html" class="nav-dd-link" role="menuitem">
                 <span>Ray-AI Studio</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
@@ -87,7 +87,7 @@
 
           <!-- 2. Solutions (Direct Link — No Dropdown) -->
           <li class="nav-item">
-            <a href="./index.html#solutions" class="nav-link" data-nav-solutions>
+            <a href="./solutions.html" class="nav-link" data-nav-solutions>
               Solutions
             </a>
           </li>
@@ -137,11 +137,11 @@
               </svg>
             </button>
             <div class="nav-dropdown nav-dd-orange" id="ddOurStory" role="menu">
-              <a href="https://www.tossthe.co.in/company/about-us/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./about-us.html" class="nav-dd-link" role="menuitem">
                 <span>About Us</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
-              <a href="https://www.tossthe.co.in/company/leadership/" target="_blank" rel="noopener noreferrer" class="nav-dd-link" role="menuitem">
+              <a href="./about-us.html#about-team" class="nav-dd-link" role="menuitem">
                 <span>Leadership Team</span>
                 <span class="nav-dd-arrow" aria-hidden="true">&rarr;</span>
               </a>
@@ -200,7 +200,7 @@
            Beat 2: Headline lifts & scales to reveal Experience Studio narrative
            ==================================================================== -->
       <section class="es-hero-track" id="experience-hero" data-header-theme="dark" aria-labelledby="esHeroTitle">
-        <div class="es-hero-sticky is-beat-1" id="esHeroSticky">
+        <div class="es-hero-sticky is-beat-1 is-hero-opt-2" id="esHeroSticky">
           <div class="es-hero-bg" aria-hidden="true">
             <img
               src="./assets/Ray_AI_section4_landscape.jpg"
@@ -227,31 +227,12 @@
             </svg>
           </div>
 
-          <!-- Pure Organic 3D Procedural Bioluminescent Sea Nettle Jellyfish (Option 1) -->
-          <div
-            class="es-jelly-canvas-wrap"
-            id="esJellyCanvasWrap"
-            role="img"
-            aria-label="Interactive translucent 3D jellyfish glowing in Toss The Coin brand colors swimming across the Experience Studio hero"
-          ></div>
-
-          <!-- Interactive Multi-Spot Chromatic Chameleon VFX (Option 2) -->
-          <div
-            class="es-chameleon-wrap"
-            id="esChameleonWrap"
-            role="img"
-            aria-label="Interactive chameleon with independent animated color spots perched on a branch"
-          ></div>
-
-          <!-- Right-Side Option 1 / Option 2 Switcher Pill -->
-          <div class="es-hero-switcher" id="esHeroSwitcher" role="group" aria-label="Hero Visual Mode">
-            <button type="button" class="es-switch-btn is-active" data-hero-opt="1" aria-pressed="true">
-              01 &middot; Jellyfish
-            </button>
-            <button type="button" class="es-switch-btn" data-hero-opt="2" aria-pressed="false">
-              02 &middot; Chameleon
-            </button>
-          </div>
+          <!-- Real-Time Generative DesignStudio.png Flower VFX (Swapped from Branding Studio) -->
+          <canvas
+            class="es-hero-gen-canvas"
+            id="esHeroGenCanvas"
+            aria-hidden="true"
+          ></canvas>
 
           <div class="es-hero-inner">
             <div class="es-hero-head-block">
@@ -389,6 +370,6 @@
       }
     </script>
 
-    <script type="module" src="./js/experience-studio.js?v=20261216c"></script>
+    <script type="module" src="./js/experience-studio.js?v=20261220q"></script>
   </body>
 </html>

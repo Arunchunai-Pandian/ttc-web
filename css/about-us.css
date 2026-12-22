@@ -1,0 +1,587 @@
+/* ==========================================================================
+   About Us — Creative by Nature 3D Hero + Curated Editorial Story
+   100% Poppins Typography · Matches TTC Design System (--site-gutter, Palette)
+   ========================================================================== */
+
+body.ab-page {
+  overflow-x: clip;
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #11131a;
+  font-family: var(--font-editorial);
+}
+
+.ab-container {
+  width: 100%;
+  padding: 0 var(--site-gutter);
+}
+
+.ab-kicker {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #0060bd;
+}
+
+.ab-kicker-gold {
+  color: #f6c453;
+}
+
+.ab-heading {
+  margin: 0;
+  font-size: clamp(30px, 3.3vw, 50px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #11131a;
+}
+
+.ab-heading-light {
+  color: #ffffff;
+}
+
+.ab-section-sub {
+  margin: 18px 0 0;
+  max-width: 48ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.65;
+  color: rgba(17, 19, 26, 0.72);
+}
+
+/* ==========================================================================
+   SECTION 1: STICKY 3D CREATIVE BY NATURE HERO
+   ========================================================================== */
+.ab-hero-track {
+  position: relative;
+  width: 100%;
+  height: 1400vh;
+  background: #5389a0 linear-gradient(#47788f, #6b9cae);
+  color: #ffffff;
+}
+
+.ab-hero-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #5389a0 linear-gradient(#47788f, #6b9cae);
+}
+
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+body.sky #gl {
+  opacity: 1;
+}
+
+.ab-nature-beats {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ab-nature-beat {
+  position: absolute;
+  left: var(--site-gutter);
+  right: var(--site-gutter);
+  bottom: clamp(68px, 12vh, 124px);
+  opacity: 0;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+.ab-nature-beat::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -16em;
+  top: -5em;
+  bottom: -8em;
+  width: min(64em, 165vw);
+  background: radial-gradient(
+    closest-side,
+    rgba(6, 14, 14, 0.52),
+    rgba(6, 14, 14, 0.38) 32%,
+    rgba(6, 14, 14, 0.16) 62%,
+    rgba(6, 14, 14, 0)
+  );
+}
+
+.ab-nature-beat:first-child::before {
+  top: -10em;
+  bottom: -14em;
+  background: radial-gradient(
+    closest-side,
+    rgba(10, 34, 46, 0.48),
+    rgba(10, 34, 46, 0.34) 32%,
+    rgba(10, 34, 46, 0.14) 62%,
+    rgba(10, 34, 46, 0)
+  );
+}
+
+.ab-nature-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ab-nature-beat h1,
+.ab-nature-beat h2 {
+  margin: 0;
+  max-width: 16em;
+  font-size: clamp(28px, 3.8vw, 54px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
+  text-wrap: balance;
+}
+
+.ab-nature-beat p {
+  margin: 14px 0 0;
+  max-width: 36em;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 0, 0, 0.52);
+}
+
+.ab-nature-beat .ab-lead {
+  font-weight: 500;
+  font-size: clamp(18px, 1.55vw, 22px);
+  color: #ffffff;
+}
+
+.ab-nature-beat .ab-who {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7ee3ff;
+}
+
+#hint,
+#load {
+  position: absolute;
+  left: var(--site-gutter);
+  bottom: 28px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  z-index: 4;
+  transition: opacity 0.6s ease;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+#hint {
+  opacity: 0;
+}
+
+.ab-skip-hero {
+  position: absolute;
+  right: var(--site-gutter);
+  bottom: 24px;
+  z-index: 4;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(8, 22, 32, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.ab-skip-hero:hover {
+  background: rgba(8, 22, 32, 0.62);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+/* ==========================================================================
+   SECTION 2: FACT SHEET & CREDENTIALS (Full-Bleed Light)
+   ========================================================================== */
+.ab-facts {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(104px, 13vh, 148px) 0;
+  background: #ffffff;
+}
+
+.ab-facts-head {
+  margin-bottom: clamp(44px, 6.5vh, 72px);
+}
+
+.ab-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(32px, 4.5vh, 52px) 0;
+  border-top: 1px solid rgba(17, 19, 26, 0.12);
+  border-bottom: 1px solid rgba(17, 19, 26, 0.12);
+}
+
+.ab-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ab-stat-num {
+  font-size: clamp(48px, 5.4vw, 82px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ab-accent-blue   { color: #0060bd; }
+.ab-accent-purple { color: #7c3e96; }
+.ab-accent-orange { color: #f06924; }
+
+.ab-stat-label {
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 500;
+  color: rgba(17, 19, 26, 0.78);
+}
+
+.ab-credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3.5vw, 48px);
+  margin-top: clamp(40px, 6vh, 64px);
+}
+
+.ab-cred-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: #f6f7fa;
+  border: 1px solid rgba(17, 19, 26, 0.07);
+}
+
+.ab-cred-item img {
+  width: 68px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ab-cred-item img.ab-cred-bse {
+  width: 84px;
+  height: 52px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #18202c;
+}
+
+.ab-cred-item strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #11131a;
+}
+
+.ab-cred-item span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: rgba(17, 19, 26, 0.64);
+}
+
+/* ==========================================================================
+   SECTION 3: CREATIVE THINKING IS OUR SUPERPOWER (Light-Grey Editorial)
+   ========================================================================== */
+.ab-superpower {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(104px, 13vh, 148px) 0;
+  background: #f4f5f7;
+  overflow: hidden;
+}
+
+.ab-superpower-glyphs {
+  top: auto;
+  right: auto;
+  left: var(--site-gutter);
+  bottom: clamp(48px, 7vh, 84px);
+  width: clamp(220px, 25vw, 350px);
+  opacity: 0.72;
+}
+
+.ab-superpower-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.ab-superpower-left .ab-heading span {
+  color: #7c3e96;
+}
+
+.ab-pillars-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ab-pillar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid rgba(17, 19, 26, 0.12);
+}
+
+.ab-pillar:last-child {
+  border-bottom: 1px solid rgba(17, 19, 26, 0.12);
+}
+
+.ab-pillar-num {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #0060bd;
+  padding-top: 4px;
+}
+
+.ab-pillar h3 {
+  margin: 0;
+  font-size: clamp(18px, 1.45vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #11131a;
+}
+
+.ab-pillar p {
+  margin: 8px 0 0;
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  line-height: 1.62;
+  color: rgba(17, 19, 26, 0.74);
+}
+
+/* ==========================================================================
+   SECTION 4: A WOMAN-FIRST ORGANIZATION (TTC Charcoal #262626)
+   ========================================================================== */
+.ab-woman-first {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(104px, 13vh, 148px) 0;
+  background: #262626;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.ab-wf-outline-glyph {
+  position: absolute;
+  right: var(--site-gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(320px, 42vw, 620px);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.ab-woman-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+
+.ab-woman-tagline {
+  margin: 24px 0 0;
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #34d399;
+}
+
+.ab-woman-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ab-woman-right p {
+  margin: 0;
+  font-size: clamp(15.5px, 1.2vw, 18px);
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ==========================================================================
+   SECTION 5: OUR GROWTH ACCELERATORS — CIRCULAR LEADERSHIP PORTRAITS
+   ========================================================================== */
+.ab-team {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(104px, 13vh, 148px) 0;
+  background: #ffffff;
+}
+
+.ab-team-head {
+  margin-bottom: clamp(44px, 6.5vh, 72px);
+}
+
+.ab-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 52px) clamp(24px, 3vw, 40px);
+}
+
+.ab-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ab-member-circle {
+  position: relative;
+  width: clamp(156px, 15.5vw, 214px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 26, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.ab-member:hover .ab-member-circle {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(17, 19, 26, 0.1);
+}
+
+.ab-member-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ab-member:hover .ab-member-circle img {
+  transform: scale(1.04);
+}
+
+.ab-bg-blue   { background: radial-gradient(circle at 50% 35%, #e8f3fc, #cce3f6); }
+.ab-bg-purple { background: radial-gradient(circle at 50% 35%, #f3ebf8, #e0cde9); }
+.ab-bg-gold   { background: radial-gradient(circle at 50% 35%, #fef6de, #f7e2a8); }
+.ab-bg-green  { background: radial-gradient(circle at 50% 35%, #e4f6ee, #c5ebd9); }
+.ab-bg-orange { background: radial-gradient(circle at 50% 35%, #fdece2, #f8d0ba); }
+
+.ab-member-meta {
+  margin-top: 18px;
+}
+
+.ab-member-meta h3 {
+  margin: 0;
+  font-size: clamp(16px, 1.2vw, 18.5px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #11131a;
+}
+
+.ab-member-meta p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: rgba(17, 19, 26, 0.64);
+}
+
+.ab-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #0060bd;
+  text-decoration: none;
+  opacity: 0.82;
+  transition: opacity 0.2s ease;
+}
+
+.ab-linkedin:hover {
+  opacity: 1;
+}
+
+/* Compact editorial proportion for standard TTC footer */
+body.ab-page .ttc-cta-section {
+  min-height: auto;
+  padding-top: clamp(96px, 12vh, 136px);
+  padding-bottom: 48px;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .ab-team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ab-superpower-grid,
+  .ab-woman-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ab-stats-grid,
+  .ab-credentials {
+    grid-template-columns: 1fr;
+  }
+  .ab-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

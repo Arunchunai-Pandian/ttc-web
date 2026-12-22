@@ -141,9 +141,15 @@ varying vec2 st;
 varying vec3 P;
 varying float indexF;
 varying vec3 smoothN;
-uniform float opacityGain, burst;
+uniform float opacityGain, burst, uHueShift, uGlowScale;
 
 float sq(float x) { return x * x; }
+
+vec3 rotateHue(vec3 col, float angle) {
+  const vec3 k = vec3(0.57735, 0.57735, 0.57735);
+  float c = cos(angle);
+  return col * c + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - c);
+}
 
 void main() {
   #if KIND < 2
@@ -285,7 +291,11 @@ void main() {
     col += burst * vec3(0.24, 0.15, 0.06) * (0.35 + 0.65 * border);
   #endif
 
-  gl_FragColor = vec4(col, clamp(alpha, 0., 1.));
+  if (abs(uHueShift) > 0.001) {
+    col = max(vec3(0.0), rotateHue(col, uHueShift * 6.2831853));
+  }
+  col *= uGlowScale;
+  gl_FragColor = vec4(col, clamp(alpha * mix(0.75, 1.0, uGlowScale), 0., 1.));
 }
 `;
 
@@ -323,6 +333,7 @@ void main() {
            + coreTint  * innerCore * 0.32 * pulseBoost;
 
   float alpha = (outerMist * 0.11 + midAura * 0.08 * pulseBoost + innerCore * 0.09 * pulseBoost) * edgeMask;
+  col *= edgeMask;
 
   gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.24));
 }
@@ -333,6 +344,14 @@ export function createAuroraJellyfish({
   heroTrack = null,
   interactionHost = null,
   reducedMotion = false,
+  animalScale = 1.0,
+  homeXFactor = 0.47,
+  homeYFactor = 0.22,
+  beat1XFactor = 0.54,
+  beat1YFactor = 0.48,
+  baseHeading = 0.22,
+  beat1Heading = 0.44,
+  showHalo = true,
 } = {}) {
   if (!container) {
     return { setBeatTarget: () => {}, destroy: () => {} };
@@ -355,6 +374,7 @@ export function createAuroraJellyfish({
   camera.position.z = 10;
 
   const animal = new THREE.Group();
+  animal.scale.setScalar(animalScale);
   const steering = new THREE.Group();
   scene.add(steering);
   steering.add(animal);
@@ -383,6 +403,7 @@ export function createAuroraJellyfish({
   haloMesh.position.set(0, 0.18, -2.6);
   haloMesh.renderOrder = -2;
   haloMesh.frustumCulled = false;
+  haloMesh.visible = Boolean(showHalo);
   steering.add(haloMesh);
   disposables.push(haloGeo, haloMat);
 
@@ -399,6 +420,8 @@ export function createAuroraJellyfish({
         stroke: { value: cycle },
         pose: { value: pose },
         opacityGain: { value: domeOpacityGain },
+        uHueShift: { value: hueShift },
+        uGlowScale: { value: glowScale },
       },
       side,
       transparent: true,
@@ -433,15 +456,15 @@ export function createAuroraJellyfish({
   const delta = new V();
   const axis = new V();
   const pointer = new V();
-  const angles = new Float64Array(stations.length).fill(0.22);
+  const angles = new Float64Array(stations.length).fill(baseHeading);
 
   let currentBeat = 0;
-  let restBaseHeading = 0.22;
+  let restBaseHeading = baseHeading;
   let activePointerId = null;
   let mode = "rest";
   let last = performance.now();
   let linger = 0;
-  let heading = 0.22;
+  let heading = baseHeading;
   let spin = 0;
   let phase = 0.78;
   let rate = 0.40;
@@ -470,13 +493,13 @@ export function createAuroraJellyfish({
 
     if (beatIdx === 1) {
       // Beat 2: Swim gracefully into the open upper-right quadrant, tilted cleanly clear of the 2-column narrative
-      restBaseHeading = 0.44;
-      return new V(right * 0.54, top * 0.48);
+      restBaseHeading = beat1Heading;
+      return new V(right * beat1XFactor, top * beat1YFactor);
     }
 
     // Beat 1: Centerpiece in the right-hand open space framed over the subtle TTC outline glyph
-    restBaseHeading = 0.22;
-    return new V(right * 0.47, top * 0.22);
+    restBaseHeading = baseHeading;
+    return new V(right * homeXFactor, top * homeYFactor);
   }
 
   function confine(p, insetX = 1.35, insetY = 1.35) {
@@ -829,4 +852,439 @@ export function createAuroraJellyfish({
   }
 
   return { setBeatTarget, setActive, destroy };
+}
+
+/**
+ * Abyssal Bioluminescent Electric-Blue & Royal-Violet Shaders
+ * Matched 1:1 to user reference (self-lit glowing cyan/cobalt bell + velvety electric violet veil in dark sea)
+ */
+// Dedicated smooth glassy dome + soft wispy oral-arm veil geometry for Reference-Matched Abyssal Jellyfish
+const ABYSSAL_VERTEX_SHADER = /* glsl */ `
+uniform float t, burst;
+uniform vec4 spine[21], stroke;
+uniform vec2 pose;
+varying vec2 st;
+varying vec3 P;
+const float tau = 6.2831853;
+
+vec2 dir(float a) { return vec2(cos(a), sin(a)); }
+
+float squeeze(float phase) {
+  float f = fract(phase);
+  return smoothstep(.0, .28, f) * (1. - smoothstep(.28, .90, f));
+}
+
+float pulse(float x) {
+  return stroke.z * squeeze(stroke.x + (x - t) * stroke.y);
+}
+
+// Smooth glassy hemisphere dome with 20 delicate micro-flutes (matches real bioluminescent jellyfish photo!)
+vec3 bell(float a, float v, float inner) {
+  float side = cos(a - pose.y) * stroke.w * v * v;
+  float c = stroke.z * squeeze(stroke.x - .11 * stroke.y * v * v + .045 * side);
+  c *= 1. + .14 * side;
+  float flute = cos(20. * a + .06 * sin(3. * a));
+  float margin = pow(v, 5.5);
+  // Smooth hemispherical dome that gently tucks inward at the rim
+  float theta = v * 1.66;
+  float r = 1.24 * pow(max(0.0001, sin(theta)), 0.84) * (1. - .13 * c * v * v - .062 * inner);
+  r += smoothstep(.30, .96, v) * (.0075 * flute) - margin * (.052 * c + .028);
+  float y = (0.94 + .088 * c) * cos(theta) - inner * (.20 - .17 * v * v)
+    + margin * (.008 * flute + .010 * sin(2. * a + t * .6));
+  return vec3(r * cos(a), y, r * sin(a));
+}
+
+// Soft, organic, wispy translucent central oral arms (velvety cloud veil, zero jagged zig-zags!)
+vec3 arm(float a, float v, float i) {
+  float b = i * tau * .25 + .42;
+  float len = 3.25 + .45 * cos(i * 4.15 + .3);
+  float h = v * len;
+  float lag = h * 1.65 - .58 * t;
+  float phase = lag + i * 3.1;
+  float spread = (.035 + .105 * smoothstep(.18, 1.75, h) + .14 * v * v);
+  vec2 axis = dir(b + .22 * sin(phase));
+  vec2 q = axis * spread + v * vec2(.16 * sin(lag), .11 * cos(lag));
+  q += v * .07 * dir(phase * 1.45 + i);
+  float curl = h * 4.8 - .82 * t + i * 3.2 + .42 * sin(phase);
+  q += dir(curl) * (.010 + .046 * v * v);
+  float y = .34 - h + .28 * exp(-3.8 * h) - .055 * v * pulse(t - h * .24);
+  float roll = b + .52 * h + .48 * sin(phase * 1.1);
+  vec2 across = dir(roll), depth = dir(roll + tau * .25);
+  float w = cos(a), side = sin(a);
+  float softWave = sin(h * 11. + i * 2.1 - .85 * t + .9 * w);
+  float taper = (.92 + .18 * smoothstep(0., .22, v)) * (1. - .58 * v) * sqrt(max(0., 1. - pow(v, 14.)));
+  float width = .245 + .035 * softWave;
+  q += taper * (across * w * width + depth * (.115 * side + .038 * softWave * abs(w)));
+  return vec3(q.x, y, q.y);
+}
+
+varying float indexF;
+varying vec3 smoothN;
+
+void main() {
+  st = uv;
+  float u = uv.x, v = uv.y, a = tau * u;
+  float i = float(gl_InstanceID);
+  indexF = i;
+  vec3 p;
+
+  #if KIND < 2
+    float layer = float(KIND);
+    p = bell(a, v, layer);
+    float s = max(.001, v);
+    vec3 da = bell(a + .001, s, layer) - bell(a - .001, s, layer);
+    vec3 dv = bell(a, s + .001, layer) - bell(a, s - .001, layer);
+    smoothN = normalMatrix * normalize(cross(da, dv));
+  #elif KIND == 2
+    p = arm(a, v, i);
+  #elif KIND == 3
+    // 32 graceful, long, hair-thin trailing marginal filaments curving smoothly from the smooth bell rim
+    float b = (i + 0.5) * tau / 32. + 0.03 * sin(i * 7.7);
+    float h = v * (3.35 + .75 * sin(i * 11.31) + .35 * cos(i * 2.7));
+    p = bell(b, 0.96, 0.0);
+    float wave = h * 1.55 - t * .56 + i * 1.72;
+    vec2 q = dir(b) * (.055 * sin(1.9 * h - .72 * t + i) - .14 + .10 * sin(wave * .52));
+    q += vec2(.18 * sin(h * 1.25 - .75 * t) + .11 * sin(wave), .14 * cos(wave * .74));
+    // Graceful organic tip curls like the reference photograph
+    q += dir(3.6 * h + i * 2.3 - .65 * t) * (.014 + .095 * pow(v, 3.2));
+    p.xz += q * (1. - exp(-h * 1.15)) + .12 * dir(b) * (pulse(t - .16) - pulse(t - .16 - h * .28));
+    p.y += -h + .10 * v * sin(wave * .62);
+    p.xz += dir(a) * (.0048 + .0016 * cos(i * 5.9)) * (1. - .64 * v);
+  #else
+    // Soft luminous glowing bell core under the crown
+    float r = (.32 + .04 * cos(4. * a)) * (.72 + .42 * cos(v * 3.14)) * (.94 + .06 * pulse(t));
+    p = vec3(r * cos(a), .46 - .56 * v, r * sin(a));
+  #endif
+
+  P = (modelViewMatrix * vec4(p, 1.)).xyz;
+
+  #if KIND == 2 || KIND == 3
+    float lengthDown = clamp(-p.y - .46, 0., 4.25);
+    float waveDelay = lengthDown * .19;
+    float stretch = .078 * smoothstep(.0, 2.9, lengthDown) * (pulse(t) - pulse(t - waveDelay));
+    float station = clamp(lengthDown * 4.8, 0., 19.99);
+    int j = int(floor(station));
+    vec4 frame = mix(spine[j], spine[j + 1], fract(station));
+    vec2 tangent = normalize(frame.zw);
+    vec2 head = spine[0].zw;
+    vec2 origin = modelViewMatrix[3].xy;
+    vec2 d = P.xy - origin;
+    vec2 local = vec2(dot(d, vec2(head.y, -head.x)), dot(d, head) + lengthDown * pose.x);
+    P.xy = origin + frame.xy * pose.x + local.x * vec2(tangent.y, -tangent.x) + (local.y - stretch) * tangent;
+  #endif
+
+  gl_Position = projectionMatrix * vec4(P, 1.);
+}
+`;
+
+// Dedicated Reference-Matched Abyssal Bioluminescent Shader (for Home Ocean Stage 3 Dark Sea)
+// Strictly self-lit translucent glass-cyan dome + glowing electric-blue inner cavity + velvety violet oral veil
+const ABYSSAL_FRAGMENT_SHADER = /* glsl */ `
+varying vec2 st;
+varying vec3 P;
+varying float indexF;
+varying vec3 smoothN;
+uniform float opacityGain, burst, uHueShift, uGlowScale;
+
+float sq(float x) { return x * x; }
+
+vec3 rotateHue(vec3 col, float angle) {
+  const vec3 k = vec3(0.57735, 0.57735, 0.57735);
+  float c = cos(angle);
+  return col * c + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - c);
+}
+
+void main() {
+  #if KIND < 2
+    vec3 n = normalize(smoothN) * (gl_FrontFacing ? 1. : -1.);
+  #else
+    vec3 n = normalize(cross(dFdx(P), dFdy(P)));
+  #endif
+
+  float rim = sq(1. - abs(n.z));
+  float keyLight = max(0., dot(n, normalize(vec3(.22, .84, .50))));
+  float innerGlow = max(0., dot(n, normalize(vec3(0., -.58, .82))));
+  float gleam = pow(max(0., dot(n, normalize(vec3(.18, .72, .67)))), 26.) * 0.28;
+
+  float u = st.x, v = st.y, a = u * 6.2831853;
+  float grain = fract(sin(dot(floor(st * vec2(1600., 600.)), vec2(12.9898, 78.233))) * 43758.54);
+
+  // Reference Photo Exact Palette: luminous ice-cyan crown -> glassy periwinkle-blue bell -> electric sky-cyan cavity -> velvety royal-violet veil
+  vec3 crownIce      = vec3(0.760, 0.960, 1.000);
+  vec3 crownCyan     = vec3(0.120, 0.780, 1.000);
+  vec3 bellTranslucent = vec3(0.180, 0.380, 0.960);
+  vec3 bellGlass     = vec3(0.380, 0.620, 1.000);
+  vec3 cavityElectric = vec3(0.060, 0.680, 1.000);
+  vec3 rimCrisp      = vec3(0.160, 0.860, 1.000);
+  vec3 ribDark       = vec3(0.050, 0.140, 0.520);
+
+  float bioPulse = 1.0 + burst * 0.65;
+  vec3 col;
+  float alpha;
+
+  #if KIND < 2
+    // 20 delicate radial canals running vertically down the glassy translucent dome (exact match to photo!)
+    float ribPhase = 20. * a + 0.06 * sin(v * 3.5);
+    float ribCos   = 0.5 + 0.5 * cos(ribPhase);
+    float ribLine  = pow(ribCos, 24.) * smoothstep(0.16, 0.36, v);
+
+    float crownBand = exp(-sq((v - 0.22) / 0.14));
+    float upperGlow = 1.0 - smoothstep(0.06, 0.48, v);
+    float rimBand   = smoothstep(0.76, 0.98, v);
+    float border    = smoothstep(0.92, 1.00, v);
+
+    #if KIND == 1
+      // Luminous electric sky-blue glowing under-bell cavity illuminating the central column
+      col = mix(vec3(0.10, 0.34, 0.96), cavityElectric * 1.18, smoothstep(0.18, 0.88, v));
+      col += crownIce * (0.28 * rimBand + 0.32 * innerGlow) * bioPulse;
+      col *= 1.0 - 0.28 * ribLine;
+      alpha = opacityGain * (0.34 + 0.32 * rim + 0.34 * rimBand + 0.24 * upperGlow) * smoothstep(0.0, 0.55, abs(n.z));
+    #else
+      // Outer glassy bell: radiant ice-cyan crown band -> translucent sapphire-periwinkle panels -> electric cyan margin
+      vec3 body = mix(bellTranslucent, bellGlass, 0.32 + 0.44 * keyLight + 0.38 * rim);
+      body = mix(body, crownCyan, upperGlow * 0.78 + crownBand * 0.72);
+      body = mix(body, crownIce, crownBand * (0.64 + 0.26 * keyLight) * bioPulse);
+      body = mix(body, rimCrisp, rimBand * 0.82);
+      body = mix(body, ribDark, ribLine * 0.36);
+      body += rimCrisp * (0.26 * border + 0.28 * rim) * bioPulse;
+      body += crownIce * (0.24 * crownBand + gleam) * bioPulse + 0.012 * grain;
+      col = body;
+      alpha = opacityGain * (0.32 + 0.46 * rim + 0.48 * crownBand + 0.40 * rimBand + 0.24 * border);
+    #endif
+
+  #elif KIND == 2
+    // Soft, velvety, translucent electric-violet & royal-indigo central oral veil (no harsh jagged magenta stripes!)
+    float veilSoft = 0.55 + 0.45 * abs(cos(a));
+    float coreDensity = pow(clamp(1.0 - abs(sin(a)), 0.0, 1.0), 1.6);
+
+    vec3 rootIceViolet = vec3(0.600, 0.780, 1.000);
+    vec3 coreViolet    = vec3(0.320, 0.140, 1.000);
+    vec3 innerCobalt   = vec3(0.160, 0.240, 0.980);
+    vec3 deepAbyssBlue = vec3(0.090, 0.060, 0.620);
+
+    vec3 armCol = mix(deepAbyssBlue, coreViolet, 0.45 + 0.40 * coreDensity + 0.25 * keyLight);
+    armCol = mix(armCol, innerCobalt, 0.28 * rim + 0.22 * smoothstep(0.55, 0.95, v));
+    armCol = mix(rootIceViolet, armCol, smoothstep(0.02, 0.26, v));
+    armCol += vec3(0.24, 0.12, 0.84) * exp(-v * 2.0) * 0.32 * bioPulse;
+    col = armCol;
+
+    float armRoot = smoothstep(0.0, 0.08, v);
+    float armTailFade = pow(clamp(1.0 - smoothstep(0.68, 1.00, v), 0.0, 1.0), 1.55);
+    alpha = (0.22 + 0.30 * coreDensity + 0.16 * veilSoft + 0.16 * rim) * armRoot * armTailFade;
+
+  #elif KIND == 3
+    // 32 delicate, long, dark-cobalt & electric-blue trailing filaments fading softly into the dark ocean
+    float tint = 0.5 + 0.5 * cos(indexF * 2.1);
+    vec3 threadCyan   = vec3(0.140, 0.620, 1.000);
+    vec3 threadCobalt = mix(vec3(0.100, 0.240, 0.920), vec3(0.240, 0.160, 0.900), tint);
+    vec3 threadIndigo = vec3(0.120, 0.060, 0.560);
+
+    col = mix(threadCyan, threadCobalt, smoothstep(0.01, 0.18, v));
+    col = mix(col, threadIndigo, smoothstep(0.45, 0.92, v));
+    col *= 0.80 + 0.26 * keyLight;
+    col += 0.14 * rim * threadCyan * bioPulse;
+
+    float rootBlend = smoothstep(0.0, 0.025, v);
+    float tailFade = pow(clamp(1.0 - smoothstep(0.56, 1.00, v), 0.0, 1.0), 1.38);
+    alpha = (0.44 + 0.16 * keyLight + 0.10 * rim) * rootBlend * tailFade;
+
+  #else
+    // Luminous pearlescent ice-white/lavender inner bell heart (exact glowing center seen through dome in photo!)
+    col = mix(vec3(0.46, 0.42, 1.00), vec3(0.82, 0.95, 1.00), 0.58 + 0.32 * keyLight) * (1.02 + 0.28 * bioPulse);
+    alpha = (0.28 + 0.38 * smoothstep(0.0, 0.32, v)) * (1. - smoothstep(0.36, 0.95, v)) * smoothstep(0.0, 0.68, abs(n.z));
+  #endif
+
+  #if KIND < 2
+    col += burst * vec3(0.08, 0.24, 0.42) * (0.4 + 0.6 * border);
+  #endif
+
+  if (abs(uHueShift) > 0.001) {
+    col = max(vec3(0.0), rotateHue(col, uHueShift * 6.2831853));
+  }
+  col *= uGlowScale;
+  gl_FragColor = vec4(col, clamp(alpha * mix(0.75, 1.0, uGlowScale), 0., 1.));
+}
+`;
+
+// Whisper-soft inner aura only (NO torch-light outer flare!)
+const ABYSSAL_HALO_FRAG = /* glsl */ `
+varying vec2 vUv;
+uniform float burst, uHueShift, uGlowScale;
+void main() {
+  vec2 p = (vUv - 0.5) * 2.0;
+  float r2 = dot(p, p);
+  if (r2 > 1.0) discard;
+  float edgeMask = smoothstep(1.0, 0.45, sqrt(r2));
+  float core = exp(-r2 * 22.0);
+  vec3 tint = vec3(0.14, 0.58, 0.96);
+  if (abs(uHueShift) > 0.001) {
+    const vec3 k = vec3(0.57735, 0.57735, 0.57735);
+    float a = uHueShift * 6.2831853;
+    tint = max(vec3(0.0), tint * cos(a) + cross(k, tint) * sin(a) + k * dot(k, tint) * (1.0 - cos(a)));
+  }
+  vec3 col = tint * core * (0.09 + 0.04 * burst) * uGlowScale;
+  col *= edgeMask * edgeMask;
+  float alpha = core * 0.055 * edgeMask * edgeMask * uGlowScale;
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.06));
+}
+`;
+
+/**
+ * Embedded 3D Aurora Jellyfish group for mounting directly inside
+ * a shared Three.js PerspectiveCamera scene (Home Ocean Stage 3).
+ * Supports biological propulsion synced with createJellyGuide + Abyssal Bioluminescence.
+ */
+export function createAuroraJellyfishEmbedded({
+  scale = 1.05,
+  position = [-0.14, 1.12, 25.8],
+  rotationY = Math.PI,
+  baseHeading = 0.14,
+  theme = "abyssal-blue",
+  hueShift = 0.0,
+  glowScale = 1.0,
+  phaseOffset = 0.78,
+} = {}) {
+  const root = new THREE.Group();
+  root.position.set(position[0], position[1], position[2]);
+  root.rotation.y = rotationY;
+
+  const steering = new THREE.Group();
+  const animal = new THREE.Group();
+  animal.scale.setScalar(scale);
+  root.add(steering);
+  steering.add(animal);
+
+  const stations = Array.from({ length: 21 }, () => new THREE.Vector4());
+  const cycle = new THREE.Vector4(phaseOffset, 0.39, 0.76, 0);
+  const pose = new THREE.Vector2(1, 0);
+  const impulse = { value: 0 };
+  const time = { value: 0 };
+  const domeOpacityGain = 0.98;
+  const disposables = [];
+
+  // Very subtle tight inner glow only (keeps dark sea clean with zero torch-light flare)
+  const haloSize = theme === "abyssal-blue" ? 2.8 : 7.6;
+  const haloGeo = new THREE.PlaneGeometry(haloSize, haloSize, 1, 1);
+  const haloMat = new THREE.ShaderMaterial({
+    vertexShader: HALO_VERTEX_SHADER,
+    fragmentShader: theme === "abyssal-blue" ? ABYSSAL_HALO_FRAG : HALO_FRAGMENT_SHADER,
+    uniforms: { burst: impulse, uHueShift: { value: hueShift }, uGlowScale: { value: glowScale } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+  haloMesh.position.set(0, 0.12, -1.6);
+  haloMesh.renderOrder = 8;
+  haloMesh.frustumCulled = false;
+  steering.add(haloMesh);
+  disposables.push(haloGeo, haloMat);
+
+  // ALWAYS keep our original sculpted jellyfish model (VERTEX_SHADER); update materials & color only!
+  const vertShader = VERTEX_SHADER;
+  const fragShader = theme === "abyssal-blue" ? ABYSSAL_FRAGMENT_SHADER : FRAGMENT_SHADER;
+
+  function surface(kind, x, y, count, order, side = THREE.DoubleSide) {
+    const geometry = new THREE.PlaneGeometry(1, 1, x, y);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: vertShader,
+      fragmentShader: fragShader,
+      defines: { KIND: kind },
+      uniforms: {
+        t: time,
+        burst: impulse,
+        spine: { value: stations },
+        stroke: { value: cycle },
+        pose: { value: pose },
+        opacityGain: { value: domeOpacityGain },
+        uHueShift: { value: hueShift },
+        uGlowScale: { value: glowScale },
+      },
+      side,
+      transparent: true,
+      depthWrite: false,
+    });
+    material.forceSinglePass = true;
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = order;
+    animal.add(mesh);
+    disposables.push(geometry, material);
+  }
+
+  surface(0, 168, 46, 1, 10, THREE.BackSide);
+  surface(1, 116, 32, 1, 11, THREE.BackSide);
+  surface(4, 52, 24, 1, 13);
+  surface(2, 22, 210, 4, 12);
+  surface(3, 6, 100, 36, 14);
+  surface(1, 116, 32, 1, 15, THREE.FrontSide);
+  surface(0, 168, 46, 1, 16, THREE.FrontSide);
+
+  const { smoothstep } = THREE.MathUtils;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const angles = new Float64Array(stations.length).fill(baseHeading);
+  let phase = 0.78;
+  let heading = baseHeading;
+
+  function update(t, dt, swim = null) {
+    time.value = t;
+    const effort = swim?.effort ?? 0;
+    const speed = swim?.speed ?? 0;
+    const spin = swim?.spin ?? 0;
+    const waveFreq = swim?.waveFreq ?? 0.39;
+    const strength = swim?.strength ?? 0.76;
+
+    if (swim && typeof swim.phase === "number") {
+      phase = swim.phase;
+    } else {
+      phase = (phase + 0.39 * dt) % 1;
+    }
+
+    const squeeze = swim?.squeeze ?? (smoothstep(phase, 0, 0.28) * (1 - smoothstep(phase, 0.28, 0.90)));
+    cycle.set(phase, waveFreq, strength, spin * 0.52);
+    impulse.value = squeeze * (0.16 + 0.28 * effort);
+
+    heading = swim ? swim.heading : baseHeading + 0.075 * Math.sin(0.56 * t);
+    const pitch = -0.23 + 0.06 * Math.sin(0.70 * t) - 0.06 * Math.abs(spin);
+    const roll = 0.115 * t;
+    pose.set(Math.cos(pitch), roll);
+    animal.rotation.set(pitch, roll, 0);
+    steering.rotation.z = -heading;
+
+    if (swim) {
+      steering.position.set(swim.x / Math.max(0.1, root.scale.x), swim.y / Math.max(0.1, root.scale.y), 0);
+    } else {
+      steering.position.set(0.22 * Math.sin(0.42 * t), 0.16 * Math.cos(0.36 * t), 0);
+    }
+
+    // Silky 21-station fluid spine lag with soft tanh bend (identical to original aurora-jellyfish.js)
+    angles[0] = heading;
+    const maxBend = 0.138;
+    for (let i = 1; i < angles.length; i++) {
+      const lag = wrap(angles[i - 1] - angles[i]);
+      const follow = Math.max(1.8, 5.4 + speed * 1.15 - 0.16 * i);
+      const damped = lag * Math.exp(-follow * dt);
+      angles[i] = angles[i - 1] - maxBend * Math.tanh(damped / maxBend);
+    }
+
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < angles.length; i++) {
+      const sx = Math.sin(angles[i]);
+      const sy = Math.cos(angles[i]);
+      if (i) {
+        x -= 0.1 * (sx + stations[i - 1].z);
+        y -= 0.1 * (sy + stations[i - 1].w);
+      }
+      stations[i].set(x, y, sx, sy);
+    }
+  }
+
+  update(0, 0.016);
+
+  function dispose() {
+    disposables.forEach((d) => d.dispose());
+  }
+
+  return { group: root, steering, update, dispose, impulse };
 }

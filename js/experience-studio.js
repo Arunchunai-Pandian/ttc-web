@@ -1,5 +1,4 @@
-import { createAuroraJellyfish } from "./aurora-jellyfish.js?v=20261216b";
-import { createChameleonVfx } from "./chameleon-vfx.js?v=20261216c";
+import { createFlowerHeroVfx } from "./flower-vfx.js?v=20261220q";
 
 /**
  * Experience Studio — 2-Step Hero + TTC Aurora Sea Nettle Jellyfish + Clean Masonry Gallery
@@ -158,59 +157,22 @@ function initDropdownNav() {
 }
 
 /* ==========================================================================
-   2. Section 1: TTC-Colored Parametric Aurora Sea Nettle Jellyfish Scene
+   2. Section 1: Generative DesignStudio.png Flower VFX (Swapped from Branding Studio)
    ========================================================================== */
 function initHeroVisuals() {
-  const jellyContainer = document.getElementById("esJellyCanvasWrap");
-  const chameleonContainer = document.getElementById("esChameleonWrap");
+  const flowerCanvas = document.getElementById("esHeroGenCanvas");
   const heroTrack = document.getElementById("experience-hero");
-  const heroSticky = document.getElementById("esHeroSticky");
-  const switchBtns = Array.from(document.querySelectorAll("[data-hero-opt]"));
 
-  const jellyScene = createAuroraJellyfish({
-    container: jellyContainer,
-    heroTrack,
-    interactionHost: heroSticky,
+  const flowerScene = createFlowerHeroVfx({
+    canvas: flowerCanvas,
+    heroTrackEl: heroTrack,
     reducedMotion: REDUCED_MOTION,
   });
-
-  const chameleonScene = createChameleonVfx({
-    container: chameleonContainer,
-    heroTrack,
-    interactionHost: heroSticky,
-    reducedMotion: REDUCED_MOTION,
-  });
-
-  const initialOpt = new URLSearchParams(window.location.search).get("hero") === "2" ? 2 : 1;
-  let activeOption = initialOpt;
-
-  function setOption(opt) {
-    activeOption = opt === 2 ? 2 : 1;
-    heroSticky?.classList.toggle("is-hero-opt-2", activeOption === 2);
-    switchBtns.forEach((btn) => {
-      const isOn = parseInt(btn.getAttribute("data-hero-opt") || "1", 10) === activeOption;
-      btn.classList.toggle("is-active", isOn);
-      btn.setAttribute("aria-pressed", String(isOn));
-    });
-    jellyScene.setActive(activeOption === 1);
-    chameleonScene.setActive(activeOption === 2);
-  }
-
-  switchBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const opt = parseInt(btn.getAttribute("data-hero-opt") || "1", 10);
-      setOption(opt);
-    });
-  });
-
-  setOption(initialOpt);
 
   return {
     setBeatTarget(beatIdx) {
-      jellyScene.setBeatTarget(beatIdx);
-      chameleonScene.setBeatTarget(beatIdx);
+      flowerScene.setBeatTarget(beatIdx);
     },
-    setOption,
   };
 }
 

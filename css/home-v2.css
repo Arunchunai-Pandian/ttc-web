@@ -1,0 +1,855 @@
+/* ==========================================================================
+   HOME V2 — IMMERSIVE 3D OCEAN STORY -> SURFACING -> PORTFOLIO -> PROOF
+   TTC Design System + Continuous 360° 3D Ocean Stage + Bioluminescent Jellyfish
+   ========================================================================== */
+
+:root {
+  --hv2-ocean-abyss: #00040c;
+  --hv2-coral: #ff6b57;
+  --hv2-teal: #2dd4bf;
+  --hv2-amber: #ffca4b;
+  --hv2-cyan: #7dd3fc;
+}
+
+html {
+  background-color: var(--hv2-ocean-abyss);
+}
+
+body.hv2-page {
+  margin: 0;
+  background-color: var(--hv2-ocean-abyss);
+  color: #ffffff;
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.hv2-page h1,
+body.hv2-page h2,
+body.hv2-page h3,
+body.hv2-page h4,
+body.hv2-page strong,
+body.hv2-page .exp-studio-item,
+body.hv2-page .sol-title-btn,
+body.hv2-page .ttc-cta-heading {
+  font-weight: 600;
+}
+
+.hv2-page .expertise-track,
+.hv2-page .solutions-track {
+  position: relative;
+  z-index: 2;
+}
+
+.hv2-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.hv2-kicker {
+  margin: 0 0 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hv2-coral);
+}
+
+/* ==========================================================================
+   SECTIONS 1, 2 & 3 — CONTINUOUS 6-BEAT PINNED 3D OCEAN STAGE
+   ========================================================================== */
+.hv2-ocean-track {
+  position: relative;
+  height: 600vh;
+  background: var(--hv2-ocean-abyss);
+}
+
+.hv2-ocean-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #000309;
+}
+
+.hv2-ocean-canvas,
+.hv2-ocean-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hv2-ocean-canvas {
+  z-index: 1;
+}
+
+.hv2-ocean-fx {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hv2-ocean-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 8, 22, 0.34) 0%, transparent 18%, transparent 74%, rgba(0, 6, 16, 0.62) 100%),
+    linear-gradient(90deg, rgba(0, 7, 18, 0.42) 0%, rgba(0, 7, 18, 0.14) 44%, transparent 70%);
+}
+
+/* Bioluminescent TTC Jellyfish mounted inside the 3D Ocean Stage (Already present at Stage 3) */
+.hv2-ocean-jelly {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hv2-ocean-jelly canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hv2-ocean-sticky.is-beat-3 .hv2-ocean-jelly,
+.hv2-ocean-sticky.is-beat-4 .hv2-ocean-jelly,
+.hv2-ocean-sticky.is-beat-5 .hv2-ocean-jelly {
+  opacity: 0.96;
+}
+
+/* Shared Overlay Layer Transitions */
+.hv2-stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.72s ease;
+}
+
+.hv2-stage-container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 84px clamp(32px, 5.2vw, 74px) 84px;
+}
+
+.hv2-left-col {
+  max-width: 600px;
+}
+
+/* --- BEAT 1: Hero Left Copy (Reveals ONLY after fishes gather in lighted column) --- */
+.hv2-ocean-sticky.is-beat-1.is-hero-copy-ready .hv2-layer-hero {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+.hv2-hero-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.hv2-hero-line-top {
+  display: block;
+  margin-bottom: 4px;
+  font-size: clamp(26px, 2.75vw, 38px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.hv2-hero-line-blue {
+  display: block;
+  font-size: clamp(46px, 5.2vw, 72px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #2bb8f6;
+}
+
+.hv2-hero-tagline {
+  margin: 18px 0 38px;
+  font-size: clamp(18px, 1.65vw, 23px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.hv2-hero-sub {
+  margin: 0;
+  max-width: 390px;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  font-weight: 400;
+  line-height: 1.65;
+  color: rgba(232, 242, 252, 0.86);
+}
+
+/* --- BEAT 2: THE IDEA (90° Luminous Ocean Blue — Appears ONLY after camera rotation settles) --- */
+.hv2-ocean-sticky.is-beat-2.is-stage2-ready .hv2-layer-idea {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.hv2-idea-cinema {
+  max-width: 920px;
+}
+
+.hv2-cinema-kicker {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hv2-cyan);
+}
+
+.hv2-cinema-title {
+  margin: 0 0 22px;
+  font-size: clamp(34px, 3.8vw, 54px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hv2-cinema-title span {
+  display: block;
+  margin-top: 6px;
+  color: var(--hv2-coral);
+}
+
+.hv2-cinema-lead {
+  margin: 0 0 44px;
+  max-width: 580px;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.6;
+  color: rgba(224, 242, 254, 0.72);
+}
+
+.hv2-cinema-lines {
+  display: flex;
+  flex-direction: column;
+  max-width: 780px;
+  border-top: 1px solid rgba(186, 230, 253, 0.16);
+}
+
+.hv2-cinema-line {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(186, 230, 253, 0.14);
+}
+
+.hv2-cinema-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.hv2-cinema-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(224, 242, 254, 0.74);
+}
+
+/* --- BEATS 3, 4, 5: THREE AUDIENCES (180° Illuminated Water + Jellyfish — Appears ONLY after rotation settles) --- */
+.hv2-ocean-sticky.is-beat-3.is-stage3-ready .hv2-layer-audiences,
+.hv2-ocean-sticky.is-beat-4.is-stage3-ready .hv2-layer-audiences,
+.hv2-ocean-sticky.is-beat-5.is-stage3-ready .hv2-layer-audiences {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.hv2-aud-col {
+  max-width: 560px;
+}
+
+.hv2-aud-kicker {
+  margin: 0 0 28px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(186, 230, 253, 0.78);
+}
+
+.hv2-aud-viewport {
+  position: relative;
+  min-height: 270px;
+}
+
+.hv2-aud-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.62s ease;
+}
+
+.hv2-ocean-sticky.is-beat-3 .hv2-aud-slide[data-aud-index="0"],
+.hv2-ocean-sticky.is-beat-4 .hv2-aud-slide[data-aud-index="1"],
+.hv2-ocean-sticky.is-beat-5 .hv2-aud-slide[data-aud-index="2"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+}
+
+.hv2-aud-num {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hv2-aud-num.is-coral { color: var(--hv2-coral); }
+.hv2-aud-num.is-teal { color: var(--hv2-teal); }
+.hv2-aud-num.is-amber { color: var(--hv2-amber); }
+
+.hv2-aud-title {
+  margin: 0 0 20px;
+  font-size: clamp(34px, 3.8vw, 54px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hv2-aud-desc {
+  margin: 0;
+  max-width: 470px;
+  font-size: clamp(15.5px, 1.25vw, 18px);
+  line-height: 1.65;
+  color: rgba(224, 242, 254, 0.84);
+}
+
+.hv2-aud-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.hv2-aud-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  background: rgba(4, 22, 42, 0.36);
+  color: rgba(224, 242, 254, 0.62);
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.28s ease;
+}
+
+.hv2-aud-pill:hover {
+  color: #ffffff;
+  border-color: rgba(186, 230, 253, 0.5);
+}
+
+.hv2-ocean-sticky.is-beat-3 .hv2-aud-pill[data-jump-beat="3"],
+.hv2-ocean-sticky.is-beat-4 .hv2-aud-pill[data-jump-beat="4"],
+.hv2-ocean-sticky.is-beat-5 .hv2-aud-pill[data-jump-beat="5"] {
+  background: #ffffff;
+  color: #06182c;
+  border-color: #ffffff;
+}
+
+/* Bottom Story Progress Rail */
+.hv2-ocean-rail {
+  position: absolute;
+  left: max(clamp(32px, 5.2vw, 74px), calc((100vw - 1360px) / 2 + clamp(32px, 5.2vw, 74px)));
+  bottom: 30px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hv2-rail-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hv2-rail-dot {
+  width: 20px;
+  height: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.35s ease, background 0.35s ease;
+}
+
+.hv2-rail-dot.is-active {
+  width: 38px;
+  background: #ffffff;
+}
+
+.hv2-rail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(186, 230, 253, 0.68);
+}
+
+/* ==========================================================================
+   SECTION 4 — "20% WEIRD." (White Sky) & "80% CREATIVE." (In Water) — VERY CLOSE
+   ========================================================================== */
+.hv2-water-split {
+  position: relative;
+  min-height: 92vh;
+  width: 100%;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hv2-water-surface-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* Above Water (Pure White Background — Tight Right Above the 3D Waterline) */
+.hv2-above-water {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(120px, 18vh, 195px) clamp(24px, 5vw, 72px) 18px;
+  pointer-events: none;
+}
+
+.hv2-water-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hv2-coral);
+}
+
+.hv2-creative-display {
+  margin: 0;
+  font-size: clamp(52px, 7.6vw, 118px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: #0d111a;
+}
+
+/* Inside See-Through Water (Tightly Paired Directly Beneath the Waterline) */
+.hv2-below-water-copy {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(46px, 7.5vh, 84px) clamp(24px, 5vw, 72px) clamp(96px, 12vh, 140px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+  pointer-events: none;
+}
+
+.hv2-weird-foreground {
+  margin: 0;
+  font-size: clamp(52px, 7.6vw, 118px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: rgba(7, 45, 74, 0.9);
+  text-shadow: 0 2px 24px rgba(186, 238, 255, 0.58);
+}
+
+.hv2-weird-notes {
+  max-width: 440px;
+  padding-top: 8px;
+  pointer-events: auto;
+}
+
+.hv2-weird-lead {
+  margin: 0 0 14px;
+  font-size: clamp(18px, 1.65vw, 23px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #072d4a;
+}
+
+.hv2-weird-lines {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: rgba(7, 45, 74, 0.84);
+}
+
+/* ==========================================================================
+   SECTION 5 — DEEP UNDERWATER: "WE SPEAK TECH. AND HUMAN." + PORTFOLIO
+   ========================================================================== */
+.hv2-underwater {
+  position: relative;
+  z-index: 2;
+  padding: clamp(96px, 12vh, 148px) clamp(24px, 5vw, 72px) clamp(120px, 14vh, 170px);
+  background: linear-gradient(180deg, #0b4d78 0%, #073256 38%, #041d37 74%, #031020 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.hv2-underwater-depth-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hv2-underwater-jelly-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.hv2-underwater-jelly-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hv2-underwater-content {
+  position: relative;
+  z-index: 4;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.hv2-uw-head {
+  max-width: 680px;
+  margin-bottom: clamp(64px, 9vh, 108px);
+}
+
+.hv2-uw-kicker {
+  margin: 0 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.hv2-uw-title {
+  margin: 0 0 22px;
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.hv2-uw-sub {
+  margin: 0 0 18px;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.65;
+  color: rgba(224, 242, 254, 0.86);
+}
+
+.hv2-uw-tags {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #bae6fd;
+}
+
+.hv2-portfolio-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(186, 230, 253, 0.18);
+}
+
+.hv2-portfolio-label {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hv2-portfolio-all {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.hv2-portfolio-all:hover {
+  color: #ffffff;
+}
+
+.hv2-portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2.2vw, 28px);
+}
+
+.hv2-work-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(6, 28, 52, 0.48);
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.hv2-work-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(125, 211, 252, 0.48);
+  box-shadow: 0 22px 44px rgba(2, 12, 27, 0.44);
+}
+
+.hv2-work-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #06182c;
+}
+
+.hv2-work-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hv2-work-card:hover .hv2-work-media img {
+  transform: scale(1.06);
+}
+
+.hv2-work-body {
+  padding: 18px 20px 22px;
+}
+
+.hv2-work-cat {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.hv2-work-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SECTION 6 — CLIENT LOGOS & TESTIMONIALS
+   ========================================================================== */
+.hv2-proof {
+  position: relative;
+  z-index: 2;
+  padding: clamp(100px, 12vh, 148px) clamp(24px, 5vw, 72px);
+  background: #f8f9fc;
+  color: #11131a;
+}
+
+.hv2-logos-block {
+  margin-bottom: clamp(72px, 10vh, 112px);
+}
+
+.hv2-proof-kicker {
+  margin: 0 0 28px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(17, 19, 26, 0.5);
+}
+
+.hv2-logos-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: center;
+  padding: 32px 0;
+  border-top: 1px solid rgba(17, 19, 26, 0.1);
+  border-bottom: 1px solid rgba(17, 19, 26, 0.1);
+}
+
+.hv2-logo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  opacity: 0.56;
+  transition: opacity 0.25s ease;
+  color: #11131a;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.hv2-logo-item:hover {
+  opacity: 1;
+}
+
+.hv2-testimonials-head {
+  margin: 0 0 42px;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #0e1017;
+}
+
+.hv2-testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.2vw, 40px);
+}
+
+.hv2-quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 19, 26, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.hv2-quote-text {
+  margin: 0 0 28px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: rgba(17, 19, 26, 0.82);
+}
+
+.hv2-quote-author {
+  padding-top: 18px;
+  border-top: 1px solid rgba(17, 19, 26, 0.08);
+}
+
+.hv2-quote-name {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0e1017;
+}
+
+.hv2-quote-role {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: rgba(17, 19, 26, 0.56);
+}
+
+/* ==========================================================================
+   RESPONSIVE REFINEMENTS
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .hv2-portfolio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hv2-logos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+  .hv2-testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .hv2-cinema-line {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .hv2-below-water-copy {
+    grid-template-columns: 1fr;
+  }
+  .hv2-portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+  .hv2-logos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hv2-rail-label {
+    display: none;
+  }
+}

@@ -39,7 +39,7 @@ body.cc-page {
 .cc-hero-glyph {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 58%;
   transform: translate3d(-50%, -50%, 0);
   width: clamp(320px, 44vw, 640px);
   z-index: 1;

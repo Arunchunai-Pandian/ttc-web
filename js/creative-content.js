@@ -449,8 +449,8 @@ function initCreativeContentHero() {
     const maxLetterH = Math.max(...rects.map((r) => r.h));
 
     let cursorX = (vw - rowW) * 0.5;
-    // Frame monumental CREATE cleanly in upper-middle so Stage 0 copy sits balanced right beneath it
-    const topY = Math.max(96, Math.min(vh * 0.16, vh * 0.52 - maxLetterH));
+    // Frame monumental CREATE slightly lower so it sits balanced in the viewport
+    const topY = Math.max(132, Math.min(vh * 0.24, vh * 0.60 - maxLetterH));
 
     // Position Stage 0 intro copy right beneath the bottom edge of CREATE
     if (introCopyEl) {
