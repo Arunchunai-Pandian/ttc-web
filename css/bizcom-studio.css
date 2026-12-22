@@ -156,7 +156,7 @@ body.bz-page {
   display: block;
   font-family: var(--font-editorial);
   font-size: clamp(18px, 1.85vw, 27px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
@@ -174,7 +174,7 @@ body.bz-page {
 }
 
 .bz-c-bold-inline {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bz-c-top-center .bz-c-bold {
