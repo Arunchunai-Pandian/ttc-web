@@ -1441,77 +1441,138 @@ export function createOceanStage({
   jellyScene.add(stage3Jelly.group);
   const jellyWorldPos = new T.Vector3();
 
-  // Graceful ocean-current jellyfish drift (stays softly upright with subtle ±16° lean — never torpedoes sideways!)
+  // Original aurora-jellyfish.js biological heading + bell-pulse propulsion (turns smoothly into the click & swims forward along bell axis!)
   function createJellySwimmer(x, y, restHeading, phaseOffset, freq) {
     return {
       x, y,
       vx: 0, vy: 0,
       heading: restHeading,
       restHeading,
+      restingHeading: restHeading,
+      turnDirection: 1,
+      mode: "rest", // "rest" | "swim" | "coast"
       spin: 0,
       phase: phaseOffset,
       freq,
+      rate: freq,
+      waveFreqSmooth: freq,
       effort: 0,
       squeeze: 0,
+      strength: 0.76,
       speed: 0,
+      settling: 0,
     };
   }
   const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const relax = (rate, dt) => 1 - Math.exp(-rate * dt);
   function stepJellySwimmer(s, tx, ty, t, dt, bobSeed) {
     const stepDt = Math.min(0.05, Math.max(0.001, dt));
-    // Gentle organic figure-8 ambient float layered over target position
-    const targetX = tx + 0.16 * Math.sin(t * 0.42 + bobSeed);
-    const targetY = ty + 0.18 * Math.cos(t * 0.36 + bobSeed * 1.3);
-    const dx = targetX - s.x;
-    const dy = targetY - s.y;
+    const dx = tx - s.x;
+    const dy = ty - s.y;
     const dist = Math.hypot(dx, dy);
-    const moving = T.MathUtils.clamp((dist - 0.15) / 2.6, 0, 1);
 
-    // Calm rhythmic pulsing (gently livelier while drifting in)
-    s.effort += (moving - s.effort) * (1 - Math.exp(-stepDt * 1.8));
-    const waveFreq = s.freq + 0.10 * s.effort;
-    s.phase = (s.phase + waveFreq * stepDt) % 1;
-    const sq = T.MathUtils.smoothstep(s.phase, 0, 0.28) * (1 - T.MathUtils.smoothstep(s.phase, 0.28, 0.90));
-    s.squeeze = sq;
-
-    // Smooth buoyant sideways/diagonal current glide (accelerated subtly on each bell contraction!)
-    const glideRate = (0.78 + 0.62 * sq) * stepDt;
-    const desiredVx = dx * (1.25 + 0.65 * sq);
-    const desiredVy = dy * (1.15 + 0.45 * sq) + (sq - 0.32) * 0.28;
-    const velFollow = 1 - Math.exp(-stepDt * (1.9 + 0.8 * glideRate));
-    s.vx += (desiredVx - s.vx) * velFollow;
-    s.vy += (desiredVy - s.vy) * velFollow;
-    // Softly cap max glide speed so entries and click-swims feel serene and natural
-    const spd = Math.hypot(s.vx, s.vy);
-    const maxSpd = 3.8;
-    if (spd > maxSpd) {
-      s.vx = (s.vx / spd) * maxSpd;
-      s.vy = (s.vy / spd) * maxSpd;
+    if (s.mode === "swim" && dist < 0.36) {
+      s.mode = "coast";
+      s.restingHeading = s.heading;
+      s.settling = 0;
     }
+
+    const swimming = s.mode === "swim";
+    s.settling += stepDt;
+
+    // group.rotation.y = PI flips local X, so local +X = world -X (screen right):
+    // world forward axis = (-sin(heading), cos(heading)), desired heading = atan2(-dx, dy)
+    let desired = s.heading;
+    if (swimming) {
+      desired = Math.atan2(-dx, dy);
+    } else if (s.mode === "rest") {
+      desired = s.restHeading + 0.075 * Math.sin(0.56 * t + bobSeed);
+    } else {
+      // Gently return to serene upright hover once arrived at the clicked point
+      desired = s.restHeading + 0.08 * Math.sin(s.settling * 0.95 + bobSeed);
+    }
+
+    let error = wrapAngle(desired - s.heading);
+    if (Math.abs(error) > 2.99) error = Math.abs(error) * s.turnDirection;
+    else if (Math.abs(error) > 0.09) s.turnDirection = Math.sign(error);
+
+    const old = s.heading;
+    const torque = 0.78 + 0.28 * T.MathUtils.smoothstep(s.phase, 0.04, 0.34) * (1 - T.MathUtils.smoothstep(s.phase, 0.34, 0.86));
+    const limit = (swimming ? 1.45 : 0.76) * torque;
+    const desiredSpin = T.MathUtils.clamp(1.95 * error, -limit, limit);
+    s.spin += (desiredSpin - s.spin) * relax(3.4, stepDt);
+    s.heading = wrapAngle(s.heading + s.spin * stepDt);
+
+    const ax = -Math.sin(s.heading);
+    const ay = Math.cos(s.heading);
+
+    // Wait briefly to curve around before firing full forward thrust (zero sideways sliding!)
+    const alignment = swimming ? T.MathUtils.smoothstep(Math.cos(wrapAngle(desired - s.heading)), 0.08, 0.96) : 0;
+    const closing = s.vx * ax + s.vy * ay;
+    const remaining = dist - 0.65 * Math.max(0, closing);
+    const power = alignment * T.MathUtils.smoothstep(remaining, 0.03, 1.35);
+    const effort = swimming ? Math.max(power, Math.min(0.65, Math.abs(error) * 0.45)) : 0;
+    s.effort = effort;
+
+    const targetRate = s.freq + 0.20 * effort;
+    s.rate += (targetRate - s.rate) * relax(1.8, stepDt);
+    s.waveFreqSmooth += (s.rate - s.waveFreqSmooth) * relax(1.1, stepDt);
+    s.phase = (s.phase + s.rate * stepDt) % 1;
+    s.strength += (0.76 + 0.28 * effort - s.strength) * relax(3.2, stepDt);
+
+    // Biological pulsed propulsion along the bell's own forward axis + hydrodynamic drag
+    const squeeze = T.MathUtils.smoothstep(s.phase, 0, 0.28) * (1 - T.MathUtils.smoothstep(s.phase, 0.28, 0.90));
+    s.squeeze = squeeze;
+    const jet = Math.sin(PI * T.MathUtils.clamp((s.phase - 0.05) / 0.36, 0, 1)) ** 2;
+    const recovery = 0.22 * Math.sin(PI * T.MathUtils.clamp((s.phase - 0.38) / 0.44, 0, 1)) ** 2;
+    const glideBias = 0.28 * power;
+    const push = (jet + recovery + glideBias) * (5.8 * power + 0.68 * s.strength);
+
+    s.vx += ax * (push - 0.14 * s.strength) * stepDt;
+    s.vy += ay * (push - 0.14 * s.strength) * stepDt;
+    const curSpd = Math.hypot(s.vx, s.vy);
+    const drag = Math.exp(-(1.28 + 0.26 * curSpd) * stepDt);
+    s.vx *= drag;
+    s.vy *= drag;
     s.x += s.vx * stepDt;
     s.y += s.vy * stepDt;
-    s.speed = Math.hypot(s.vx, s.vy);
 
-    // Natural upright posture: gentle ±16° lean into the current (root.rotation.y = PI flips local X!)
-    const currentLean = T.MathUtils.clamp(-s.vx * 0.085, -0.26, 0.26);
-    const breatheTilt = 0.045 * Math.sin(t * 0.48 + bobSeed);
-    const desiredHeading = T.MathUtils.clamp(s.restHeading + currentLean + breatheTilt, -0.46, 0.36);
-    const diff = wrapAngle(desiredHeading - s.heading);
-    const turnRate = T.MathUtils.clamp(diff * 1.9, -0.75, 0.75);
-    s.heading = wrapAngle(s.heading + turnRate * stepDt);
-    s.spin += (turnRate - s.spin) * (1 - Math.exp(-stepDt * 3.8));
+    // Head pivot offset so the bell leads every turn and tentacles trail fluidly behind
+    const pivot = swimming ? 0.24 * T.MathUtils.smoothstep(dist, 0.3, 1.08) : 0.12;
+    s.x += pivot * (ax - -Math.sin(old));
+    s.y += pivot * (ay - Math.cos(old));
+
+    if (!swimming) {
+      // Gentle living figure-eight float around the resting or clicked sanctuary
+      const driftX = 0.18 * Math.sin(0.42 * t + bobSeed);
+      const driftY = 0.15 * Math.cos(0.36 * t + bobSeed * 1.3);
+      s.x += (tx - s.x + driftX) * stepDt * 0.68;
+      s.y += (ty - s.y + driftY) * stepDt * 0.68;
+    }
+
+    // Soft elastic viewport cushion so the jellyfish stays inside Stage 3 frame
+    const maxLeftX = L.ax * L.W - 1.35;
+    const minRightX = -(1 - L.ax) * L.W + 1.35;
+    const maxTopY = L.ay * L.H - 1.3;
+    const minBotY = -(1 - L.ay) * L.H + 1.4;
+    if (s.x > maxLeftX) { s.x = maxLeftX; s.vx *= 0.4; }
+    if (s.x < minRightX) { s.x = minRightX; s.vx *= 0.4; }
+    if (s.y > maxTopY) { s.y = maxTopY; s.vy *= 0.4; }
+    if (s.y < minBotY) { s.y = minBotY; s.vy *= 0.4; }
+
+    s.speed = Math.hypot(s.vx, s.vy);
 
     return {
       x: 0,
       y: 0,
       heading: s.heading,
       spin: s.spin,
-      effort: s.effort * 0.45,
-      speed: Math.min(1.1, s.speed * 0.45),
+      effort: s.effort,
+      speed: s.speed,
       phase: s.phase,
-      waveFreq,
+      waveFreq: s.waveFreqSmooth,
       squeeze: s.squeeze,
-      strength: 0.72 + 0.10 * s.effort,
+      strength: s.strength,
     };
   }
 
@@ -1645,6 +1706,7 @@ export function createOceanStage({
       T.MathUtils.clamp(clickHit.y, minBotY, maxTopY)
     );
     jellyUserMoved = true;
+    swimmer1.mode = "swim";
     swimmer1.effort = Math.max(swimmer1.effort, 0.55);
     if (stage3Jelly.impulse) {
       stage3Jelly.impulse.value = Math.max(stage3Jelly.impulse.value, 0.72);
@@ -1983,6 +2045,7 @@ export function createOceanStage({
       }
       if (beatIdx < 3) {
         jellyUserMoved = false;
+        swimmer1.mode = "rest";
         jellyTarget.set(-0.68, L.phone ? L.H * 0.085 : 0.72);
       }
       if (beatIdx < 3 && stage3Signaled) {
