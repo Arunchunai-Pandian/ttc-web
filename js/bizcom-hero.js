@@ -438,7 +438,7 @@ function initStageChoreography({ onStageChange }) {
 
   function glideToPage(nextPageIdx, durationMs = 820) {
     const targetPage = nextPageIdx === 1 ? 1 : 0;
-    if (targetPage === pageIdx) return;
+    if (targetPage === pageIdx && Math.abs(window.scrollY - targetPage * window.innerHeight) < 8) return;
     pageIdx = targetPage;
     isTransitioning = true;
     gestureCooldownUntil = performance.now() + 920;
@@ -492,9 +492,26 @@ function initStageChoreography({ onStageChange }) {
 
   /* --- Unified Gesture Listeners (Wheel, Touch Swipe, Keyboard, Scroll Cue) --- */
   window.addEventListener(
+    "scroll",
+    () => {
+      if (pageScrollRaf !== null) return;
+      pageIdx = window.scrollY > 16 ? 1 : 0;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
     "wheel",
     (e) => {
       if (e.target.closest(".nav-dropdown")) return;
+      // Allow free native scrolling inside Design Outcomes & footer below the hero
+      if (pageIdx === 1) {
+        if (window.scrollY <= 8 && e.deltaY < -6 && !isTransitioning && performance.now() >= gestureCooldownUntil) {
+          e.preventDefault();
+          glideToPage(0);
+        }
+        return;
+      }
       e.preventDefault();
       if (isTransitioning || performance.now() < gestureCooldownUntil) return;
       if (Math.abs(e.deltaY) < 6) return;
@@ -518,6 +535,7 @@ function initStageChoreography({ onStageChange }) {
     "touchend",
     (e) => {
       if (!e.changedTouches.length) return;
+      if (pageIdx === 1) return;
       if (isTransitioning || performance.now() < gestureCooldownUntil) return;
       const dy = touchStartY - e.changedTouches[0].clientY;
       if (Math.abs(dy) < 28) return;
@@ -529,6 +547,7 @@ function initStageChoreography({ onStageChange }) {
 
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, select")) return;
+    if (pageIdx === 1) return;
     if (isTransitioning || performance.now() < gestureCooldownUntil) return;
 
     if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
@@ -560,7 +579,7 @@ function initStageChoreography({ onStageChange }) {
   window.addEventListener(
     "resize",
     () => {
-      if (pageIdx > 0) {
+      if (pageIdx > 0 && window.scrollY < window.innerHeight * 0.9) {
         window.scrollTo({ top: pageIdx * window.innerHeight, behavior: "instant" });
       }
     },

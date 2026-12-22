@@ -6,7 +6,7 @@
 
 body.bz-page {
   overflow-x: clip;
-  overflow-y: hidden;
+  overflow-y: auto;
   background-color: #03225c;
   color: #ffffff;
 }
