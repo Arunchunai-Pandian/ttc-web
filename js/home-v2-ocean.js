@@ -1481,9 +1481,9 @@ export function createOceanStage({
     const velFollow = 1 - Math.exp(-stepDt * (1.9 + 0.8 * glideRate));
     s.vx += (desiredVx - s.vx) * velFollow;
     s.vy += (desiredVy - s.vy) * velFollow;
-    // Softly cap max glide speed so entries feel serene and unhurried
+    // Softly cap max glide speed so entries and click-swims feel serene and natural
     const spd = Math.hypot(s.vx, s.vy);
-    const maxSpd = 3.2;
+    const maxSpd = 3.8;
     if (spd > maxSpd) {
       s.vx = (s.vx / spd) * maxSpd;
       s.vy = (s.vy / spd) * maxSpd;
@@ -1516,6 +1516,15 @@ export function createOceanStage({
   }
 
   const swimmer1 = createJellySwimmer(-0.68, 0.72, 0.08, 0.78, 0.39);
+  const jellyTarget = new T.Vector2(-0.68, 0.72);
+  let jellyUserMoved = false;
+  const jellyRaycaster = new T.Raycaster();
+  const jellyPlane = new T.Plane().setFromNormalAndCoplanarPoint(
+    new T.Vector3(0, 0, -1),
+    new T.Vector3(0, 0, 25.8)
+  );
+  const clickNdc = new T.Vector2();
+  const clickHit = new T.Vector3();
 
   // 39 Boid-flocking fish
   const school = buildShoal(scene, U, rand);
@@ -1599,8 +1608,51 @@ export function createOceanStage({
     prevPtrX = null;
     prevPtrY = null;
   }
+  function onStageClick(e) {
+    if (currentBeat < 3 || curYawRad < 2.2) return;
+    const targetEl = e.target;
+    if (
+      targetEl &&
+      typeof targetEl.closest === "function" &&
+      targetEl.closest("a, button, input, select, textarea, nav, header, .site-header, .hv2-progress-dots, .hv2-scroll-cue")
+    ) {
+      return;
+    }
+    const rect = hostEl.getBoundingClientRect();
+    if (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    ) {
+      return;
+    }
+    clickNdc.set(
+      ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+      -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1)
+    );
+    camera.updateMatrixWorld();
+    jellyRaycaster.setFromCamera(clickNdc, camera);
+    if (!jellyRaycaster.ray.intersectPlane(jellyPlane, clickHit)) return;
+
+    const maxLeftX = L.ax * L.W - 1.5;
+    const minRightX = -(1 - L.ax) * L.W + 1.5;
+    const maxTopY = L.ay * L.H - 1.6;
+    const minBotY = -(1 - L.ay) * L.H + 1.8;
+
+    jellyTarget.set(
+      T.MathUtils.clamp(clickHit.x, minRightX, maxLeftX),
+      T.MathUtils.clamp(clickHit.y, minBotY, maxTopY)
+    );
+    jellyUserMoved = true;
+    swimmer1.effort = Math.max(swimmer1.effort, 0.55);
+    if (stage3Jelly.impulse) {
+      stage3Jelly.impulse.value = Math.max(stage3Jelly.impulse.value, 0.72);
+    }
+  }
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+  window.addEventListener("click", onStageClick);
 
   let rw = 0;
   let rh = 0;
@@ -1809,9 +1861,9 @@ export function createOceanStage({
     // Update ambient drifting 3D fish along the 90° rotation flank
     transitFish.update(t, reducedMotion ? 0 : dt);
 
-    // Natural biological swimming propulsion for Stage 3 jellyfish (exact mockup scale & mild title overlap)
-    const j1TargetX = -0.68;
-    const j1TargetY = 0.72;
+    // Natural biological swimming propulsion for Stage 3 jellyfish (follows click target naturally)
+    const j1TargetX = jellyUserMoved ? jellyTarget.x : -0.68;
+    const j1TargetY = jellyUserMoved ? jellyTarget.y : (L.phone ? L.H * 0.085 : 0.72);
 
     const animDt = reducedMotion ? 0 : dt;
     const swim1 = stepJellySwimmer(swimmer1, j1TargetX, j1TargetY, t, animDt || 0.016, 0.0);
@@ -1929,6 +1981,10 @@ export function createOceanStage({
         stage2Signaled = false;
         onStage2Ready?.(false);
       }
+      if (beatIdx < 3) {
+        jellyUserMoved = false;
+        jellyTarget.set(-0.68, L.phone ? L.H * 0.085 : 0.72);
+      }
       if (beatIdx < 3 && stage3Signaled) {
         stage3Signaled = false;
         onStage3Ready?.(false);
@@ -1983,6 +2039,7 @@ export function createOceanStage({
       ro.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("click", onStageClick);
       cave.dispose();
       depthParticles.dispose();
       transitFish.dispose();
