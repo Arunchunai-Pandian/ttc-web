@@ -48,14 +48,15 @@ const wallVS=`
 const wallFS=`
  varying vec2 st,localView;
  uniform sampler2D limestone,field,signature;
- uniform float clock,fade,energy;
+ uniform float clock,fade,energy,v3Mode;
  uniform vec2 offset; uniform float ratio;
  uniform vec4 echo;
  float smoothNoise(vec2 p){return texture2D(field,p*.0625).r-.5;}
  float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
  void main(){
    vec2 screen=vec2(localView.x+.5*ratio,.5-localView.y);
-   vec3 s=texture2D(limestone,vec2(st.x,1.-st.y)).rgb;
+   vec2 texUV=vec2(st.x,1.-st.y);
+   vec3 s=texture2D(limestone,texUV).rgb;
    vec2 r=st-vec2(.429,.115);
    float t=clock;
    // The vault texture already contains shafts. Modulate transmission
@@ -64,6 +65,67 @@ const wallFS=`
    vec3 water=s*vec3(.63,.84,.89);
    water*=1.+.083*pulse+.014*sin(.68*t);
    water*=1.-.21*exp(-24.*dot(r,r));
+   // V3: Completely replace open-water backdrop with deep dark abyssal ocean (zero baked right->left rays!),
+   // project crisp volumetric sun rays LEFT->RIGHT, & pop limestone ceiling rock details
+   float rockMask=0.;
+   if(v3Mode>.005){
+     // 1. Replace open water window with rich luminous deep-cobalt water (zero baked right->left rays, crisp manta silhouette!)
+     float archWater=smoothstep(.10,.24,s.b);
+     float notSand=1.-smoothstep(.60,.69,st.y)*smoothstep(.14,.42,s.g);
+     float openWindow=archWater*smoothstep(.02,.09,st.y)*smoothstep(.73,.59,st.y)*notSand;
+     float waterTex=smoothNoise(st*6.5+vec2(.04*t,-.03*t))*.5+.5;
+     float mantaGlow=exp(-pow((st.x-.40)/.26,2.)-pow((st.y-.42)/.34,2.));
+     vec3 deepAbyss=vec3(.006,.038,.115)
+                   +vec3(.010,.068,.165)*smoothstep(.72,.08,st.y)*(.85+.30*waterTex)
+                   +vec3(.014,.095,.200)*mantaGlow;
+     water=mix(water,deepAbyss,openWindow*v3Mode);
+
+     // 2. Volumetric striated sun rays pouring diagonally from upper-LEFT to lower-RIGHT
+     vec2 rayOrigin=vec2(.24,-.05);
+     vec2 rel=st-rayOrigin;
+     float rayDist=length(rel);
+     float ang=atan(rel.x,max(.001,rel.y)); // positive = slanted left -> right
+     float angDiff=ang-.46;
+     float coneCore=exp(-pow(angDiff/.21,2.));
+     float coneSoft=exp(-pow(angDiff/.42,2.));
+     float f1=smoothNoise(vec2(angDiff*14.+t*.08,t*.12));
+     float f2=smoothNoise(vec2(angDiff*34.-t*.11+f1*.35,t*.18+1.9));
+     float f3=smoothNoise(vec2(angDiff*72.+f2*.30+t*.14,t*.15+4.1));
+     float streak=clamp(.46+f1*.72+f2*.64+f3*.42,.05,1.65);
+     float filaments=pow(streak,1.82);
+     // Occlude cleanly behind the jagged limestone cave arch while letting rays illuminate into the seabed
+     float archPass=mix(smoothstep(.10,.24,s.b),1.,smoothstep(.42,.58,st.y));
+     float vFalloff=smoothstep(.04,.15,rayDist)*exp(-rayDist*1.25)*smoothstep(.92,.60,st.y);
+     vec3 lrRays=vec3(.010,.115,.22)*coneSoft*exp(-rayDist*1.05)*.34
+               +vec3(.085,.48,.65)*coneCore*(.20+.80*filaments)*vFalloff*1.12
+               +vec3(.46,.88,.96)*pow(coneCore,2.15)*filaments*exp(-rayDist*1.90)*vFalloff*.72;
+     float entryGlow=exp(-pow(angDiff/.25,2.))*exp(-pow((st.y-.10)/.085,2.))*archPass;
+     lrRays+=vec3(.34,.80,.92)*entryGlow*.46;
+     water+=lrRays*archPass*v3Mode;
+
+     // 3. Sculpt crisp limestone rock ceiling details & subtle turquoise underside bounce
+     vec2 px=vec2(.0022,.0034);
+     vec3 sL=texture2D(limestone,texUV-vec2(px.x,0.)).rgb;
+     vec3 sR=texture2D(limestone,texUV+vec2(px.x,0.)).rgb;
+     vec3 sU=texture2D(limestone,texUV+vec2(0.,px.y)).rgb;
+     vec3 sD=texture2D(limestone,texUV-vec2(0.,px.y)).rgb;
+     vec3 sBlur=(sL+sR+sU+sD)*.25;
+     float sLum=dot(s,vec3(.21,.72,.07));
+     float bLum=dot(sBlur,vec3(.21,.72,.07));
+     float microRelief=sLum-bLum;
+     float underEdge=clamp(dot(sU-sD,vec3(.25,.60,.15))*2.6,0.,1.);
+     float ceilZone=smoothstep(.54,.08,st.y);
+     float darkRock=smoothstep(.26,.045,s.b)*smoothstep(.003,.022,sLum);
+     rockMask=ceilZone*darkRock*v3Mode;
+     vec3 rockPop=water*(1.+microRelief*4.8);
+     rockPop*=mix(.62,1.38,smoothstep(.015,.14,sLum));
+     float causticBounce=.78+.22*sin(st.x*18.+t*.75+pulse*3.);
+     rockPop+=vec3(.045,.20,.26)*max(microRelief,0.)*2.4*causticBounce;
+     rockPop+=vec3(.032,.165,.23)*underEdge*.48*causticBounce;
+     float archGlow=exp(-pow((st.x-.56)/.24,2.))*smoothstep(.46,.08,st.y);
+     rockPop+=vec3(.022,.11,.17)*smoothstep(.018,.11,sLum)*archGlow*.75;
+     water=mix(water,max(rockPop,vec3(.002,.008,.020)),rockMask);
+   }
    // Light refracted onto the shelf, in perspective along the cave floor.
    if(st.y>.54){
      vec2 p=vec2((st.x-.41)*2.,.85)/max(.092,st.y-.459);
@@ -76,10 +138,14 @@ const wallFS=`
      water+=vec3(.062,.079,.088)*key*edge;
      water*=1.-.45*smoothstep(.765,1.,st.y);
    }
-   float depth=smoothstep(-.06,.065,st.x)*(1.-smoothstep(.72,.96,st.x));
+   float rightEdgeStart=mix(.72,.80,v3Mode);
+   float rightEdgeEnd=mix(.96,.995,v3Mode);
+   float edgeWarp=smoothNoise(st*8.5+vec2(.3,.7))*.065*v3Mode;
+   float depth=smoothstep(-.06,.065,st.x)*(1.-smoothstep(rightEdgeStart,rightEdgeEnd,st.x+edgeWarp));
    depth*=smoothstep(-.025,.05,st.y)*(1.-smoothstep(.91,1.02,st.y));
    vec3 ink=vec3(.006,.043,.134)+vec3(.0,.09,.14)*exp(-2.*max(screen.y,0.));
-   water=mix(ink,water,depth);
+   // In V3, do not paint flat blue ink over the fading rock edge — let alpha merge cleanly into deep ocean background
+   water=mix(ink,water,mix(depth,1.,v3Mode));
    // One intact signature on the far wall. Its UVs travel with the rock.
    float scale=.87+.039*sin(clock*.72)+.016*energy;
    vec2 uv=(screen-echo.xy-offset)/vec2(echo.z,.5*echo.z)/scale;
@@ -87,12 +153,16 @@ const wallFS=`
    float a=texture2D(signature,vec2(.5+uv.x,.5-uv.y)).a;
    water+=vec3(.49,.85,1.)*(.168+.019*sin(clock*.82))*a*radial;
    float x=screen.x/ratio;
-   float shade=echo.w>.5?smoothstep(.31,.56,screen.y):smoothstep(.24,.52,x);
-   // Lift deepest rock shadows softly so cavern dissolves into ocean cobalt without black patches during turns
+   float shadeBase=echo.w>.5?smoothstep(.31,.56,screen.y):smoothstep(.24,.52,x);
+   // In V3, preserve the sculpted rocky cave ceiling further across the top while keeping the text area serene & dark
+   float ceilKeep=(1.-smoothstep(.16,.38,screen.y))*smoothstep(.82,.42,x+edgeWarp)*v3Mode;
+   float shade=mix(shadeBase,shadeBase*(1.-ceilKeep*.78),v3Mode);
+   // Lift deepest rock shadows softly during turns, but in V3 keep deep crevices rich & non-muddy when settled
    float luma=dot(water,vec3(.21,.72,.07));
    float darkCut=mix(smoothstep(.008,.075,luma),1.,smoothstep(.62,.96,fade));
-   water=max(water,vec3(.004,.024,.078)*(1.-fade*.55));
-   float cavernPresence=depth*(1.-shade*.94)*darkCut;
+   vec3 floorClamp=mix(vec3(.004,.024,.078)*(1.-fade*.55),vec3(.002,.009,.024)*(1.-fade*.4),v3Mode);
+   water=max(water,floorClamp);
+   float cavernPresence=depth*(1.-shade*mix(.94,.90,v3Mode))*darkCut;
    water+=.006*(grain(gl_FragCoord.xy)-.5);
    float coast=smoothstep(-.08,.18,x)*(1.-smoothstep(.84,1.08,x));
    gl_FragColor=vec4(water,fade*coast*cavernPresence);
@@ -334,7 +404,7 @@ export function createCavern(renderer,field,glyph,reduced,host,world){
  const snow=marineSnow();
  let layout,animal,wall,surface,drawSoft,clock=0,previous=-1,energy=0,index=-1;
  const uniforms={
-   clock:{value:0},fade:{value:0},energy:{value:0},
+   clock:{value:0},fade:{value:0},energy:{value:0},v3Mode:{value:0},
    limestone:{value:null},field:{value:field},signature:{value:glyph},
    ratio:{value:1},echo:{value:loc},offset:{value:offset}
  };
@@ -358,7 +428,7 @@ export function createCavern(renderer,field,glyph,reduced,host,world){
    if(!photo.naturalWidth)return 0;
    return 1-smooth(.24,.68,a);
  }
- function render(ctx,w,h,turn,t,sway,tilt,fade){
+ function render(ctx,w,h,turn,t,sway,tilt,fade,v3Mode=0){
    if(!animal)init();
    if(!layout||layout.w!==w||layout.h!==h){
      layout=compose(w,h);
@@ -383,7 +453,7 @@ export function createCavern(renderer,field,glyph,reduced,host,world){
    animal.swim(clock,L,fade,dx,energy);
    if(renderer){
      uniforms.clock.value=clock;uniforms.fade.value=fade;
-     uniforms.energy.value=energy;offset.set(-dx*.023,dy*.022);
+     uniforms.energy.value=energy;uniforms.v3Mode.value=v3Mode;offset.set(-dx*.023,dy*.022);
      uniforms.ratio.value=w/h;vault.visible=true;
    }else{
      drawSoft(ctx,L,clock,fade,pan,dx,dy,loc,energy);

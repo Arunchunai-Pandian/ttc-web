@@ -1,5 +1,5 @@
 import { createJellyGuide } from "./ocean-details.js?v=20261220h";
-import { createOceanStage } from "./home-v2-ocean.js?v=20261223g";
+import { createOceanStage } from "./home-v2-ocean.js?v=20261223v3final";
 import { createManifestJellyfish } from "./manifest-jellyfish.js?v=20261223n";
 
 if ("scrollRestoration" in history) {
@@ -209,7 +209,11 @@ function initVisualStages(onHeroCopyChanged) {
   },{rootMargin:"180px 0px"});
   observer.observe(host);
   if (water) observer.observe(water);
-  return {oceanStage:{setBeat(b,opts){beat=b;stage?.setBeat(b,opts)}}};
+  return {
+    oceanStage: {
+      setBeat(b, opts) { beat = b; stage?.setBeat(b, opts); },
+    },
+  };
 }
 
 /* ==========================================================================

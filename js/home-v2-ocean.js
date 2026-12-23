@@ -1,4 +1,4 @@
-import { createCavern } from "./cavern.js?v=20261223g";
+import { createCavern } from "./cavern.js?v=20261223l";
 import { makeGlyphCanvas, glyphScaleForView } from "./ocean-details.js?v=20261220h";
 import * as THREE from "three";
 import { createAuroraJellyfishEmbedded } from "./aurora-jellyfish.js?v=20261221a";
@@ -23,9 +23,9 @@ const { sin, cos, sqrt, pow, PI } = Math;
 
 // 360°-safe volumetric ocean ray shader (supports real 0° -> 90° -> 180° camera yaw!)
 const OCEAN_BEAM_FRAG = /* glsl */ `
-uniform float time, sun, sun2, ambientOcean, face1, face2, aspect;
+uniform float time, sun, sun2, ambientOcean, face1, face2, aspect, v2Floor, v3Cave, camTurn;
 uniform vec3 jellyGlow;
-uniform sampler2D field;
+uniform sampler2D field, cavernFloorTex;
 uniform mat4 eye, invP;
 varying vec2 v;
 
@@ -111,22 +111,25 @@ void main() {
   float room = clamp(room1, 0.0, 1.0);
   float beam = clamp(beam1, 0.0, 1.0);
 
-  // Stage-2-matched James Cameron cinematic ocean volume (continuous 360° 3D depth across all stages)
+  // Stage-2-matched James Cameron cinematic ocean volume (in V3 Cave mode, darkened cleanly on Beat 0/1 AND Beat 2 right-top!)
   vec2 panNoiseCoord = vec2((d.x + 0.18 * d.z) * 3.8, d.y * 5.2);
   float worldAz = atan(d.x, -d.z);
+  float beat2Cav = (1.0 - smoothstep(0.16, 0.68, abs(camTurn - 1.0))) * v3Cave;
+  float cavMood = max(v3Cave * face1, beat2Cav);
   vec3 cavernInk = vec3(0.006, 0.043, 0.134);
   float deepScale = mix(1.0, 0.78, face2);
-  vec3 c = vec3(0.004, 0.022, 0.070)
-         + cavernInk * (0.48 + 0.78 * ambientOcean) * deepScale
-         + vec3(0.006, 0.088, 0.195) * sky * (0.46 + 0.62 * ambientOcean) * mix(1.0, 0.72, face2)
-         + vec3(0.006, 0.106, 0.172) * room * (0.35 + 0.65 * sky);
+  float openSkyScale = 1.0 - cavMood * 0.80;
+  vec3 c = vec3(0.003, 0.016, 0.050)
+         + cavernInk * (0.48 + 0.78 * ambientOcean) * deepScale * mix(1.0, 0.30, cavMood)
+         + vec3(0.006, 0.088, 0.195) * sky * (0.46 + 0.62 * ambientOcean) * mix(1.0, 0.72, face2) * openSkyScale
+         + vec3(0.006, 0.106, 0.172) * room * (0.35 + 0.65 * sky) * (1.0 - v3Cave * 0.82 * face1);
 
-  // Subtle 360° volumetric underwater shimmer rays & living deep-sea current strata
+  // Subtle 360° volumetric underwater shimmer rays & living deep-sea current strata (softened inside V3 mood & Beat 2 cavern!)
   float panRayA = N(vec2((d.x + 0.25 * d.z) * 7.5 + t * 0.22, t * 0.18)).x;
   float panRayB = N(vec2((d.x - 0.30 * d.z) * 14.0 - t * 0.16, t * 0.24 + 2.1)).y;
   float panRays = smoothstep(0.02, 0.65, uv.y) * max(0.0, 0.62 + panRayA * 0.95 + panRayB * 0.6);
-  c += vec3(0.012, 0.095, 0.198) * panRays * max(ambientOcean, 0.34) * mix(0.62, 0.38, face2);
-  c += vec3(0.009, 0.072, 0.148) * N(panNoiseCoord + t * 0.14).x * (0.32 + 0.68 * max(room, ambientOcean * 0.72)) * mix(1.0, 0.80, face2);
+  c += vec3(0.012, 0.095, 0.198) * panRays * max(ambientOcean, 0.34) * mix(0.62, 0.38, face2) * (1.0 - cavMood * 0.86);
+  c += vec3(0.009, 0.072, 0.148) * N(panNoiseCoord + t * 0.14).x * (0.32 + 0.68 * max(room, ambientOcean * 0.72)) * mix(1.0, 0.80, face2) * (1.0 - cavMood * 0.76);
 
   // 360° Distant Submerged Seamount & Reef Ridges (soft deep cobalt silhouettes — no harsh black blobs!)
   float ridgeFar = -0.15 + 0.048 * sin(worldAz * 3.0 + 0.8) + 0.026 * cos(worldAz * 7.0 - 0.4) + 0.015 * N(vec2(worldAz * 4.2, 0.3)).x;
@@ -138,7 +141,7 @@ void main() {
   c = mix(c, farRidgeCol, farMask * 0.38);
   c = mix(c, midRidgeCol, midMask * 0.44);
 
-  // Real 360° overhead wind-driven water surface (visible far above even in Stage 3 dark deep sea!)
+  // Real 360° overhead wind-driven water surface (active on Original, V2 Floor, AND V3 top-bleed!)
   if (d.y > 0.033) {
     float dist = (4.6 - o.y) / d.y;
     vec2 a = (o + d * dist).xz;
@@ -149,22 +152,28 @@ void main() {
     float rough = clamp(2.9 * slope.y + 0.84 * slope.x + 0.42 * h, -0.86, 0.92);
     float pattern = clamp(0.31 + rough, 0.0, 1.0);
     float spec = pow(pattern, 4.0);
-    float water = smoothstep(0.58, 1.00, uv.y + 0.052 * h) * mix(1.0, 0.72, face2);
-    float back = clamp(exp(-0.22 * (X1 - 0.62) * (X1 - 0.62)) * smoothstep(0.0, 0.4, room1), 0.0, 1.0);
+    float waterStart = mix(0.58, 0.79, v3Cave);
+    float waterEdge = mix(0.052, 0.026, v3Cave);
+    float water = smoothstep(waterStart, 1.00, uv.y + waterEdge * h) * mix(1.0, 0.72, face2) * (1.0 - beat2Cav);
+    float backOrig = clamp(exp(-0.22 * (X1 - 0.62) * (X1 - 0.62)) * smoothstep(0.0, 0.4, room1), 0.0, 1.0);
+    float backV3 = exp(-pow(worldAz / 0.16, 2.0)) * face1;
+    float back = mix(backOrig, backV3, v3Cave);
     vec3 base = vec3(0.007, 0.090, 0.215) + vec3(0.028, 0.265, 0.420) * pattern;
     vec3 shine = vec3(0.52, 0.88, 1.0) * spec + vec3(0.09, 0.44, 0.65) * max(h + 0.08, 0.0);
-    float surfEnergy = mix(0.24 + 0.44 * beam + 0.30 * ambientOcean + 0.92 * shaftLit * back, 0.34 + 0.20 * pattern, face2);
+    float surfBase = mix(0.24 + 0.44 * beam + 0.30 * ambientOcean, 0.14 + 0.22 * ambientOcean + 0.38 * backV3 * sun, v3Cave);
+    float surfEnergy = mix(surfBase + 0.92 * shaftLit * back, 0.34 + 0.20 * pattern, face2);
     vec3 gloss = (base + shine) * surfEnergy;
-    gloss += vec3(0.84, 0.96, 1.0) * shaftLit * back * pow(max(uv.y, 0.0), 10.0) * (0.52 + spec + 0.62 * rough);
+    gloss += vec3(0.84, 0.96, 1.0) * shaftLit * back * pow(max(uv.y, 0.0), 8.0) * (0.52 + spec + 0.62 * rough);
     c = mix(c, gloss, water);
   }
 
   // Real 360° rippled sandy seafloor with caustics & abyssal depth texture (visible across all 360°!)
-  if (d.y < -0.085) {
+  vec3 beat1FloorCaustic = vec3(0.0);
+  if (d.y < 0.03) {
     float floorY = aspect <= 0.8 ? max(4.92, 4.36 / aspect) : 4.45 * max(1.0, 1.38 / aspect);
-    float dist = (-floorY - o.y) / d.y;
+    float safeDy = min(d.y, -0.055);
+    float dist = (-floorY - o.y) / safeDy;
     vec2 a = (o + d * dist).xz;
-    float fade = exp(-0.0080 * dot(a - o.xz, a - o.xz)) * smoothstep(0.60, 0.86, depth) * mix(1.0, 0.88, face2);
     vec2 stone = N(a * 8.0);
     float grain = rand2(floor(a * 153.0));
     float floorLight = lace(a * 0.84 + 0.042 * stone);
@@ -172,14 +181,87 @@ void main() {
     // Calm deep seafloor on Stage 3 (remove glittering water caustics!)
     float floorEnv = mix(ambientOcean, 0.28, face2);
     float causticMask = 1.0 - face2;
-    vec3 sand = vec3(0.007, 0.052, 0.128) * (0.86 + 0.18 * stone.y + 0.08 * grain) * (0.76 + 0.52 * floorEnv);
-    sand += vec3(0.06, 0.44, 0.68) * (0.055 + 0.14 * floorEnv + focus1 * 1.25) * floorLight * (0.7 + 0.31 * grain) * causticMask;
-    sand += vec3(0.24, 0.56, 0.64) * focus1 * smoothstep(0.96, 1.68, floorLight) * causticMask;
-    c = mix(c, sand, fade);
+
+    // Original procedural seabed (used when v2Floor == 0)
+    if (d.y < -0.085 && v2Floor < 0.995) {
+      float fade = exp(-0.0080 * dot(a - o.xz, a - o.xz)) * smoothstep(0.60, 0.86, depth) * mix(1.0, 0.88, face2);
+      vec3 sand = vec3(0.007, 0.052, 0.128) * (0.86 + 0.18 * stone.y + 0.08 * grain) * (0.76 + 0.52 * floorEnv);
+      sand += vec3(0.06, 0.44, 0.68) * (0.055 + 0.14 * floorEnv + focus1 * 1.25) * floorLight * (0.7 + 0.31 * grain) * causticMask;
+      sand += vec3(0.24, 0.56, 0.64) * focus1 * smoothstep(0.96, 1.68, floorLight) * causticMask;
+      c = mix(c, sand, fade * (1.0 - v2Floor));
+    }
+
+    // V2 Floor: seamless 360° extension of Beat 2's photorealistic rippled-sand & rocky seabed (cavern.webp)
+    if (v2Floor > 0.005) {
+      // Map vertical ray pitch cleanly across full Beat 1 & Beat 2 FOV to cavern.webp's floor band (zero bottom clamp smear!)
+      float lowPitch = aspect <= 0.8 ? -0.50 : -0.46;
+      float pitchSpan = aspect <= 0.8 ? 0.52 : 0.48;
+      float vNorm = clamp((d.y - lowPitch) / pitchSpan, 0.0, 1.0);
+      float floorV = vNorm * 0.405;
+
+      // Dual-phase sin^2 / cos^2 azimuthal wrap across cavern.webp's clean open seabed [0.02..0.67] (zero mirror seams!)
+      float azPhase = worldAz / 1.18 + 0.34;
+      float tA = fract(azPhase);
+      float tB = fract(azPhase + 0.5);
+      float wA = sin(tA * 3.14159265); wA *= wA;
+      float wB = sin(tB * 3.14159265); wB *= wB;
+      // Subtle underwater refractive shimmer over the sand ripples
+      vec2 waveShift = N(a * 0.45 + vec2(0.11 * t, -0.09 * t)) * 0.006 * (1.0 - vNorm * 0.65);
+      vec3 fA = texture2D(cavernFloorTex, vec2(clamp(mix(0.02, 0.67, tA) + waveShift.x, 0.01, 0.68), clamp(floorV + waveShift.y, 0.002, 0.415))).rgb;
+      vec3 fB = texture2D(cavernFloorTex, vec2(clamp(mix(0.02, 0.67, tB) + waveShift.x, 0.01, 0.68), clamp(floorV + waveShift.y, 0.002, 0.415))).rgb;
+      vec3 cavFloor = (fA * wA + fB * wB) / max(0.001, wA + wB);
+
+      // Underwater cerulean-turquoise grade matching cavern.js + dynamic live caustic modulation
+      cavFloor *= vec3(0.68, 0.89, 0.95);
+      float luma = dot(cavFloor, vec3(0.21, 0.72, 0.07));
+      float litSand = smoothstep(0.08, 0.55, luma);
+      // Dynamic illumination: in V3 Cave, focus a crisp high-contrast turquoise caustic pool (never blown out!)
+      float v3Spot = exp(-pow(worldAz / 0.25, 2.0)) * sun * face1;
+      float sideGlow = smoothstep(0.20, 0.85, clamp(d.x, 0.0, 1.0)) * ambientOcean * 0.95;
+      float v2Sun = clamp(max(focus1 * 1.18, max(sideGlow, ambientOcean * 0.62)), 0.0, 1.25);
+      float v3Sun = clamp(max(v3Spot * 1.05, max(sideGlow, ambientOcean * 0.22)), 0.0, 1.04);
+      float localSun = mix(v2Sun, v3Sun, v3Cave);
+      float floorBright = mix(0.24 + 0.88 * localSun, 0.13 + 0.78 * localSun, v3Cave);
+      vec3 v2Sand = cavFloor * floorBright;
+      // Live animated underwater caustic web draping over rippled sand crests (keeps dark troughs deep & crisp!)
+      float liveCaustic = smoothstep(0.86, 1.72, floorLight) * litSand * causticMask;
+      v2Sand *= 1.0 + (floorLight - 0.88) * 0.26 * litSand * (0.35 + 0.65 * localSun);
+      v2Sand += vec3(0.14, 0.54, 0.64) * liveCaustic * (0.08 + 0.34 * localSun);
+      // Soft highlight compression in V3 so bright sand ribbons stay crisp turquoise-gold instead of clipping solid cyan
+      if (v3Cave > 0.005) {
+        vec3 rolled = v2Sand / (1.0 + v2Sand * 0.68);
+        v2Sand = mix(v2Sand, rolled * 1.12, v3Cave);
+
+        // Beat 1 animated underwater floor caustic web (drapes over sand ripple crests under & around the sunbeam)
+        float beat1Mask = smoothstep(0.06, 0.58, sun) * face1 * v3Cave * causticMask;
+        if (beat1Mask > 0.004) {
+          float cWebA = lace(a * 0.34 + 0.09 * stone + vec2(t * 0.14, -t * 0.09));
+          float cWebB = lace(a * 0.62 - 0.07 * stone + vec2(-t * 0.11, t * 0.15));
+          float cRibbons = smoothstep(0.92, 1.82, cWebA) * 0.78 + smoothstep(1.02, 1.92, cWebB) * 0.48;
+          float cNodes   = pow(smoothstep(1.18, 2.04, cWebA * 0.60 + cWebB * 0.50), 1.75);
+          float sandCrest = mix(0.28, 1.0, smoothstep(0.06, 0.44, luma));
+          float poolCore = exp(-pow(worldAz / 0.27, 2.0));
+          float poolWide = exp(-pow(worldAz / 0.62, 2.0));
+          float poolDepth = smoothstep(-0.02, -0.15, d.y) * (0.45 + 0.55 * smoothstep(-0.46, -0.26, d.y));
+          float poolEnv = (poolCore * 1.05 + poolWide * 0.34) * poolDepth * (1.0 - smoothstep(0.56, 0.96, vNorm) * 0.85);
+          vec3 causticCol = vec3(0.14, 0.76, 0.88) * cRibbons * 0.44
+                          + vec3(0.74, 0.98, 0.96) * cNodes * 0.58;
+          beat1FloorCaustic = causticCol * sandCrest * poolEnv * beat1Mask;
+        }
+      }
+      // Soft atmospheric blue haze near the distant rock mounds so horizon dissolves smoothly into cave water
+      vec3 horizonBlue = mix(vec3(0.012, 0.095, 0.225), vec3(0.003, 0.020, 0.056), v3Cave * face1) * (0.48 + 0.68 * max(envLit, ambientOcean));
+      float farHaze = smoothstep(0.50, 0.98, vNorm);
+      v2Sand = mix(v2Sand, horizonBlue, farHaze * 0.64);
+      // Smooth foreground bottom depth vignette + gentle horizon feather into water
+      float v2Mask = smoothstep(0.99, 0.62, vNorm) * smoothstep(0.03, -0.04, d.y);
+      beat1FloorCaustic *= v2Mask * v2Floor;
+      c = mix(c, v2Sand, v2Mask * v2Floor * 0.97);
+    }
   }
 
-  // Add Stage-2-tinted volumetric shaft ONLY on Scene 1
-  c += shaftCol1 * vec3(0.76, 0.92, 1.08);
+  // Add Stage-2-tinted volumetric shaft ONLY on Scene 1 (disabled in V3 Cave — V3 renders its own tight skylight cone!)
+  c += shaftCol1 * vec3(0.76, 0.92, 1.08) * (1.0 - v3Cave);
   c *= 0.88 + 0.12 * uv.y;
 
   // Unified James Cameron Stage-2-matched cool cerulean/cobalt color grade (continuous across 0° -> 90° -> 180°)
@@ -197,8 +279,8 @@ void main() {
   c = mix(night, c, litMask);
   c *= 1.0 - 0.38 * smoothstep(0.70, 1.0, uv.y) * shaftLit;
 
-  // Scene 1 ONLY: Stage-2-matched filmic cerulean/cobalt volumetric scatter around the refracted sun
-  float day = sun * face1;
+  // Scene 1 ONLY: Stage-2-matched filmic cerulean/cobalt volumetric scatter (suppressed in V3 Cave so cave interior stays dramatic & dark!)
+  float day = sun * face1 * (1.0 - v3Cave);
   if (day > 0.002) {
     float tall = 1.0 - smoothstep(0.79, 1.12, aspect);
     float lat = X1 - 0.14 + sin(time * 0.41) * 0.09;
@@ -218,6 +300,45 @@ void main() {
     c = 1.0 - (1.0 - c) * exp(-scatter * day * 0.88);
     vec3 excess = max(c - 0.58, 0.0);
     c = min(c, vec3(0.58)) + 0.39 * (1.0 - exp(-excess / 0.43));
+  }
+
+  // V3: Dramatic moody dark ocean + original rippled water ceiling on Beat 0 & Beat 1 +
+  // tight striated volumetric sunbeam bleeding cleanly from the very top water surface down onto the caustic floor!
+  if (v3Cave > 0.005) {
+    float holeAz = worldAz;
+    float topRefY = aspect <= 0.8 ? 0.39 : 0.35;
+    float holeRx = aspect <= 0.8 ? 0.064 : 0.056;
+    // Completely dark on Beat 0, illuminating smoothly on Beat 1
+    float beamReveal = smoothstep(0.06, 0.58, sun) * face1;
+
+    // Radial-perspective striated god-rays bleeding smoothly from the top rippled water surface all the way down
+    float dropT = clamp((topRefY - d.y) / 0.68, 0.0, 1.0);
+    float apexY = topRefY + 0.26;
+    float fanCoord = holeAz / max(0.09, apexY - d.y);
+    float coneHalfW = mix(holeRx * 0.95, holeRx * 2.55, dropT);
+    float coneDist = abs(holeAz) / coneHalfW;
+    float coneCore = exp(-coneDist * coneDist * 1.55);
+    float coneSoft = exp(-coneDist * coneDist * 0.34);
+
+    float r1 = N(vec2(fanCoord * 7.2 + t * 0.16, t * 0.22)).x;
+    float r2 = N(vec2(fanCoord * 19.5 - t * 0.14 + r1 * 0.2, t * 0.36 + 1.7)).y;
+    float r3 = N(vec2(fanCoord * 41.0 + r2 * 0.28 + t * 0.24, t * 0.30)).x;
+    float streak = clamp(0.42 + r1 * 0.68 + r2 * 0.62 + r3 * 0.42, 0.04, 1.55);
+    float filaments = pow(streak, 1.85);
+
+    // Smooth vertical taper at seabed so beam lands softly into the turquoise caustic pool (full strength right up to top bleed!)
+    float verticalFade = smoothstep(-0.34, -0.07, d.y) * (0.28 + 0.72 * exp(-dropT * 1.35));
+    float beamEnergy = verticalFade * beamReveal;
+
+    vec3 shaftHalo = vec3(0.012, 0.108, 0.215) * coneSoft * exp(-dropT * 0.95) * beamReveal * 0.41;
+    vec3 shaftRays = vec3(0.075, 0.40, 0.54) * coneCore * (0.22 + 0.78 * filaments) * beamEnergy * 0.82;
+    vec3 shaftHot  = vec3(0.38, 0.78, 0.90) * pow(coneCore, 2.2) * filaments * exp(-dropT * 2.2) * beamEnergy * 0.55;
+
+    // Soft top-edge surface refraction crown where the sunbeam enters the rippling water surface
+    float topCrown = exp(-coneDist * coneDist * 1.4) * smoothstep(0.22, topRefY, d.y) * beamReveal;
+    vec3 crownGlow = vec3(0.28, 0.72, 0.86) * topCrown * 0.50;
+
+    c += (shaftHalo + shaftRays + shaftHot + crownGlow) * v3Cave + beat1FloorCaustic;
   }
 
   // Stage 3 (180°): NO torchlight flare — just a whisper-soft tint right inside the water next to the jellyfish
@@ -645,10 +766,12 @@ function buildHabitat(scene, U, L) {
     }
   `;
   const fs = /* glsl */ `
-    uniform float time, sun, sun2, ambientOcean;
+    uniform float time, sun, sun2, ambientOcean, v2Floor;
     varying vec3 bio, pos, norm;
     float hash(vec3 p) { return fract(sin(dot(floor(p), vec3(3.17, 2.21, 1.73))) * 618.93); }
     void main() {
+      // In V2 Floor mode, hide the old bulbous procedural stones so the photorealistic rippled-sand seabed shines unobstructed
+      if (v2Floor > 0.5 && bio.x < 0.0) discard;
       vec3 n = normalize(norm);
       float light = clamp(0.45 + n.y * 0.55, 0.0, 1.0);
       float x = pos.x * 0.79 + pos.z * 0.49;
@@ -1264,10 +1387,14 @@ export function createOceanStage({
     face1: { value: 1 },
     face2: { value: 0 },
     aspect: { value: 1 },
+    v2Floor: { value: 1 },
+    v3Cave: { value: 1 },
+    camTurn: { value: 0 },
     jellyGlow: { value: new T.Vector3(0.74, 0.54, 0) },
     eye: { value: camera.matrixWorld },
     invP: { value: camera.projectionMatrixInverse },
     field: { value: null },
+    cavernFloorTex: { value: null },
   };
 
   let seed = 742322;
@@ -1377,6 +1504,10 @@ export function createOceanStage({
 
   // Subtle Stage 3 seabed rocks sampled directly from Scene 2's cavern.webp lower rock shelf
   const cavernRockTex = new T.TextureLoader().load(new URL("../assets/cavern.webp", import.meta.url).href);
+  cavernRockTex.anisotropy = 4;
+  cavernRockTex.wrapS = T.ClampToEdgeWrapping;
+  cavernRockTex.wrapT = T.ClampToEdgeWrapping;
+  U.cavernFloorTex.value = cavernRockTex;
   const stage3RocksMat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -1599,6 +1730,8 @@ export function createOceanStage({
   const L = { w: 1280, h: 800, k: 80, W: 16, H: 10, phone: false, ax: 0.74, ay: 0.48, reef: null };
 
   // Target & smoothed choreographed story parameters
+  const curV2Floor = 1.0;
+  const curV3Cave = 1.0;
   let targetSun1 = 0; // Hero shaft (0°): 0 = dark ocean, 1 = illuminated fish
   let targetSun2 = 0; // Audiences shaft (180°): 0 = off, 0.58 = illuminated jellyfish water
   let targetAmbient = 0; // 360° deep ocean ambient light (keeps 90° Stage 3 rich ocean blue, never black)
@@ -1952,10 +2085,13 @@ export function createOceanStage({
     U.face1.value = face1Val;
     U.face2.value = face2Val;
     U.aspect.value = L.w / L.h;
+    U.v2Floor.value = curV2Floor;
+    U.v3Cave.value = curV3Cave;
+    U.camTurn.value = T.MathUtils.clamp(turn, 0, 1);
 
     const activeBloom = Math.max(curSun1, curSun2);
     const weight=cave.weight(turn);
-    if(weight>0)cave.render(fxCtx,L.w,L.h,turn,t,pxSmooth,pySmooth,weight);
+    if(weight>0)cave.render(fxCtx,L.w,L.h,turn,t,pxSmooth,pySmooth,weight,curV3Cave);
     renderer.setRenderTarget(rt);
     renderer.render(scene, camera);
 
