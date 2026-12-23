@@ -1129,6 +1129,187 @@ void main() {
 }
 `;
 
+// Dedicated Reference-Matched Photographic Translucent Jellyfish Shader (for Section 2 over 100B2B.jpg)
+// 1:1 match to user reference:
+// - Outer dome: frosted powder-blue top -> milky pearlescent translucent center -> berry rose-pink scalloped margin
+// - Inner dome & core: rich magenta-rose inner band glowing softly through the frosted dome
+// - Center oral arms: milky blush-white translucent silk-jelly with warm apricot-coral folds & crisp coral-red ruffled edges
+// - Tentacles: delicate hair-fine coral-rose filaments fading softly into pale blush mist
+const SKY_JELLY_FRAGMENT_SHADER = /* glsl */ `
+varying vec2 st;
+varying vec3 P;
+varying float indexF;
+varying vec3 smoothN;
+uniform float opacityGain, burst, uHueShift, uGlowScale;
+
+float sq(float x) { return x * x; }
+
+vec3 rotateHue(vec3 col, float angle) {
+  const vec3 k = vec3(0.57735, 0.57735, 0.57735);
+  float c = cos(angle);
+  return col * c + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - c);
+}
+
+void main() {
+  #if KIND < 2
+    vec3 n = normalize(smoothN) * (gl_FrontFacing ? 1. : -1.);
+  #else
+    vec3 n = normalize(cross(dFdx(P), dFdy(P))) * (gl_FrontFacing ? 1. : -1.);
+  #endif
+
+  vec3 viewDir = normalize(-P);
+  vec3 keyDir  = normalize(vec3(0.28, 0.78, 0.56));
+  vec3 fillDir = normalize(vec3(-0.38, -0.25, 0.89));
+  vec3 halfKey = normalize(keyDir + viewDir);
+
+  float rim = sq(1. - abs(n.z));
+  float fresnel = pow(clamp(1.0 - abs(dot(n, viewDir)), 0.0, 1.0), 2.0);
+  float keyLight = max(0., dot(n, keyDir));
+  float wrapLight = clamp((dot(n, keyDir) + 0.58) / 1.58, 0.0, 1.0);
+  float backScatter = pow(clamp(dot(-n, keyDir) * 0.62 + 0.38, 0.0, 1.0), 1.6);
+  float fillLight = max(0., dot(n, fillDir));
+  float wetSheen = pow(max(0., dot(n, halfKey)), 14.0) * 0.20;
+  float wetGlint = pow(max(0., dot(n, halfKey)), 44.0) * 0.34;
+
+  float u = st.x, v = st.y, a = u * 6.2831853;
+  float grain = fract(sin(dot(floor(st * vec2(1600., 600.)), vec2(12.9898, 78.233))) * 43758.54);
+  float bioPulse = 1.0 + burst * 0.35;
+
+  // Dome Gradient: #28a8fc top -> baby blue mid -> dark purple-blue lower scalloped rim
+  vec3 domeTopBlue    = vec3(0.157, 0.659, 0.988); // #28a8fc
+  vec3 domeLightBlue  = vec3(0.600, 0.865, 0.990); // baby blue
+  vec3 domePearlWhite = vec3(0.955, 0.975, 0.995);
+  vec3 domeRibBlue    = vec3(0.095, 0.480, 0.820);
+  vec3 domeLavender   = vec3(0.280, 0.240, 0.680); // dark purple-blue blend
+  vec3 domeRosePink   = vec3(0.210, 0.160, 0.580); // dark purple-blue lower rim
+  vec3 domeRubyEdge   = vec3(0.140, 0.100, 0.460); // deep indigo-violet edge
+
+  vec3 innerMagenta   = vec3(0.180, 0.120, 0.520);
+  vec3 innerRoseGlow  = vec3(0.290, 0.240, 0.720);
+  vec3 innerPearlPink = vec3(0.680, 0.700, 0.960);
+
+  vec3 col;
+  float alpha;
+
+  #if KIND < 2
+    // 14 soft sculpted radial lobes matching the reference umbrella flutes
+    float ribPhase = 14. * a + 0.10 * sin(v * 3.2);
+    float ribCos   = 0.5 + 0.5 * cos(ribPhase);
+    float ribGroove = pow(1.0 - ribCos, 5.5) * smoothstep(0.10, 0.32, v);
+    float ribCrest  = pow(ribCos, 2.2) * smoothstep(0.14, 0.45, v);
+
+    float topMask    = 1.0 - smoothstep(0.18, 0.62, v);
+    float centerGlow = exp(-sq((v - 0.54) / 0.20)) * (1.0 - 0.55 * rim);
+    float pinkZone   = smoothstep(0.70, 0.98, v);
+    float rimLine    = smoothstep(0.92, 1.00, v);
+
+    #if KIND == 1
+      // Inner dome: #28a8fc upper -> baby blue mid -> lighter pink band near lower rim
+      float innerBand = smoothstep(0.58, 0.94, v);
+      vec3 innerCol = mix(domeTopBlue, domeLightBlue, smoothstep(0.14, 0.58, v));
+      innerCol = mix(innerCol, innerRoseGlow, smoothstep(0.48, 0.86, v) * 0.62);
+      innerCol = mix(innerCol, innerMagenta, innerBand * (0.48 + 0.18 * rim));
+      innerCol = mix(innerCol, innerPearlPink, centerGlow * 0.34 + wetSheen * 0.45);
+      innerCol *= 1.0 - 0.12 * ribGroove;
+      col = innerCol * bioPulse;
+      alpha = opacityGain * (0.28 + 0.28 * innerBand + 0.22 * rim + 0.16 * rimLine) * smoothstep(0.0, 0.44, abs(n.z));
+    #else
+      // Outer dome: #28a8fc top -> baby blue mid -> current rose-pink scalloped bottom rim
+      vec3 body = mix(domeLightBlue, domeTopBlue, topMask * (0.86 + 0.14 * rim));
+      // Soft pearlescent highlight through the baby-blue midsection
+      body = mix(body, domePearlWhite, centerGlow * (0.42 + 0.20 * wrapLight));
+      // Current rose-lavender -> soft pink band at the scalloped bottom rim
+      vec3 lowerTint = mix(domeLavender, domeRosePink, smoothstep(0.72, 0.98, v));
+      body = mix(body, lowerTint, pinkZone * (0.64 + 0.16 * rim));
+      // Subtle sculpted flute grooves (baby-blue across most of dome, soft rose only near bottom edge)
+      vec3 grooveCol = mix(domeRibBlue, domeRubyEdge, smoothstep(0.68, 0.96, v));
+      body = mix(body, grooveCol, ribGroove * (0.36 + 0.16 * rim));
+      // Raised frosted milky lobe highlights
+      body = mix(body, domePearlWhite, ribCrest * 0.18 * (1.0 - 0.55 * rimLine));
+      // Soft rose hairline along the very scalloped bottom rim
+      body = mix(body, domeRubyEdge, rimLine * 0.58);
+      // Frosted outer silhouette edge & soft gelatinous specular sheen
+      vec3 rimEdgeCol = mix(domeRibBlue * 0.88, domeRubyEdge, smoothstep(0.72, 0.96, v));
+      body = mix(body, rimEdgeCol, pow(fresnel, 2.6) * 0.38);
+      body += vec3(0.98, 0.99, 1.00) * (wetSheen * 0.55 + wetGlint * 0.65) + 0.008 * grain;
+      col = body;
+      alpha = opacityGain * (0.36 + 0.36 * fresnel + 0.20 * pinkZone + 0.22 * ribGroove + 0.22 * rimLine);
+    #endif
+
+  #elif KIND == 2
+    // Center hanging oral arms: translucent milky blush-white & soft apricot-peach ruffled silk-jelly
+    // (reduced red for a softer, airier translucent jelly feel)
+    float lip = pow(abs(cos(a)), 2.6);
+    float edgeFine = pow(abs(cos(a)), 7.5);
+    float outerLip = smoothstep(0.45, 0.95, abs(cos(a)));
+
+    vec3 milkyBlush    = vec3(0.860, 0.945, 0.998); // airy ice baby blue
+    vec3 warmCream     = vec3(0.760, 0.900, 0.995); // light baby blue
+    vec3 apricotCoral  = vec3(0.600, 0.825, 0.985); // soft baby blue mid
+    vec3 salmonFold    = vec3(0.450, 0.720, 0.955); // deeper baby blue fold
+    vec3 rootRose      = vec3(0.320, 0.720, 0.980);
+    vec3 coralRimRed   = vec3(0.157, 0.659, 0.988); // #28a8fc
+
+    // Soft translucent milky-blush panels warming into peach-salmon in deeper folds
+    vec3 bodyCol = mix(salmonFold, apricotCoral, 0.38 + 0.44 * wrapLight + 0.20 * fillLight);
+    bodyCol = mix(bodyCol, warmCream, clamp(0.42 * wrapLight + 0.30 * backScatter, 0.0, 0.84));
+    // Translucent milky-white sheen across thin flat ruffled lobes
+    bodyCol = mix(bodyCol, milkyBlush, (1.0 - outerLip) * (0.50 + 0.32 * backScatter));
+    // Gentle rose-peach flush near the top bell attachment
+    bodyCol = mix(bodyCol, rootRose, exp(-v * 5.2) * (0.38 + 0.20 * lip));
+    // Softer coral-blush lining on outer ruffled lips & folds (less red)
+    bodyCol = mix(bodyCol, coralRimRed, clamp(edgeFine * 0.64 + lip * fresnel * 0.42, 0.0, 0.72));
+    // Soft organic jelly translucency specular & fine cellular texture
+    bodyCol += vec3(1.00, 0.97, 0.96) * (wetSheen * 0.44 + wetGlint * 0.42) + 0.012 * grain;
+    col = bodyCol;
+
+    float armRoot = smoothstep(0.0, 0.06, v);
+    float armTailFade = pow(clamp(1.0 - smoothstep(0.78, 1.00, v), 0.0, 1.0), 1.25);
+    alpha = (0.34 + 0.32 * lip + 0.20 * edgeFine + 0.20 * fresnel) * armRoot * armTailFade;
+
+  #elif KIND == 3
+    // 36 ultra-fine very light blue trailing filaments fading gently toward tips
+    float tint = 0.5 + 0.5 * cos(indexF * 2.1);
+    vec3 threadTop       = mix(vec3(0.720, 0.880, 0.980), vec3(0.800, 0.920, 0.995), tint);
+    vec3 threadLightBlue = vec3(0.840, 0.935, 1.000);
+
+    col = mix(threadTop, threadLightBlue, smoothstep(0.05, 0.45, v));
+
+    float rootBlend = smoothstep(0.0, 0.025, v);
+    float tailFade = pow(clamp(1.0 - smoothstep(0.58, 1.00, v), 0.0, 1.0), 1.30);
+    alpha = (0.68 + 0.16 * (1.0 - v)) * rootBlend * tailFade;
+
+  #else
+    // Softer glowing rose-pink heart inside the lower-center dome
+    col = mix(innerMagenta, innerRoseGlow, 0.55 + 0.35 * wrapLight) * (1.0 + 0.16 * bioPulse);
+    alpha = (0.24 + 0.28 * smoothstep(0.0, 0.32, v)) * (1. - smoothstep(0.38, 0.94, v)) * smoothstep(0.0, 0.58, abs(n.z));
+  #endif
+
+  if (abs(uHueShift) > 0.001) {
+    col = max(vec3(0.0), rotateHue(col, uHueShift * 6.2831853));
+  }
+  col *= uGlowScale;
+  gl_FragColor = vec4(col, clamp(alpha * mix(0.75, 1.0, uGlowScale), 0., 1.));
+}
+`;
+
+const SKY_JELLY_HALO_FRAG = /* glsl */ `
+varying vec2 vUv;
+uniform float burst, uHueShift, uGlowScale;
+void main() {
+  vec2 p = (vUv - 0.5) * 2.0;
+  float r2 = dot(p, p);
+  if (r2 > 1.0) discard;
+  float edgeMask = smoothstep(1.0, 0.48, sqrt(r2));
+  float core = exp(-r2 * 22.0);
+  vec3 tint = mix(vec3(0.98, 0.72, 0.80), vec3(0.86, 0.94, 0.99), smoothstep(-0.2, 0.5, p.y));
+  vec3 col = tint * core * (0.06 + 0.03 * burst) * uGlowScale;
+  col *= edgeMask * edgeMask;
+  float alpha = core * 0.035 * edgeMask * edgeMask * uGlowScale;
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.04));
+}
+`;
+
 /**
  * Embedded 3D Aurora Jellyfish group for mounting directly inside
  * a shared Three.js PerspectiveCamera scene (Home Ocean Stage 3).
@@ -1163,11 +1344,17 @@ export function createAuroraJellyfishEmbedded({
   const disposables = [];
 
   // Very subtle tight inner glow only (keeps dark sea clean with zero torch-light flare)
-  const haloSize = theme === "abyssal-blue" ? 2.8 : 7.6;
+  const haloSize = theme === "abyssal-blue" || theme === "sky-jelly" ? 2.8 : 7.6;
+  const haloFrag =
+    theme === "sky-jelly"
+      ? SKY_JELLY_HALO_FRAG
+      : theme === "abyssal-blue"
+      ? ABYSSAL_HALO_FRAG
+      : HALO_FRAGMENT_SHADER;
   const haloGeo = new THREE.PlaneGeometry(haloSize, haloSize, 1, 1);
   const haloMat = new THREE.ShaderMaterial({
     vertexShader: HALO_VERTEX_SHADER,
-    fragmentShader: theme === "abyssal-blue" ? ABYSSAL_HALO_FRAG : HALO_FRAGMENT_SHADER,
+    fragmentShader: haloFrag,
     uniforms: { burst: impulse, uHueShift: { value: hueShift }, uGlowScale: { value: glowScale } },
     transparent: true,
     depthWrite: false,
@@ -1182,7 +1369,12 @@ export function createAuroraJellyfishEmbedded({
 
   // ALWAYS keep our original sculpted jellyfish model (VERTEX_SHADER); update materials & color only!
   const vertShader = VERTEX_SHADER;
-  const fragShader = theme === "abyssal-blue" ? ABYSSAL_FRAGMENT_SHADER : FRAGMENT_SHADER;
+  const fragShader =
+    theme === "sky-jelly"
+      ? SKY_JELLY_FRAGMENT_SHADER
+      : theme === "abyssal-blue"
+      ? ABYSSAL_FRAGMENT_SHADER
+      : FRAGMENT_SHADER;
 
   function surface(kind, x, y, count, order, side = THREE.DoubleSide) {
     const geometry = new THREE.PlaneGeometry(1, 1, x, y);

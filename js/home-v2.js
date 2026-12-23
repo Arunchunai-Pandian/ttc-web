@@ -1,5 +1,6 @@
 import { createJellyGuide } from "./ocean-details.js?v=20261220h";
-import { createOceanStage } from "./home-v2-ocean.js?v=20261222c";
+import { createOceanStage } from "./home-v2-ocean.js?v=20261223g";
+import { createManifestJellyfish } from "./manifest-jellyfish.js?v=20261223n";
 
 if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
@@ -172,7 +173,7 @@ function initVisualStages(onHeroCopyChanged) {
     if(lightMode)return;
     lightMode=true;
     stage?.setActive(false);
-    host.classList.add('software','is-stage2-ready','is-stage3-ready','is-hero-copy-ready');
+    host.classList.add('software','is-stage2-ready','is-hero-copy-ready');
     onHeroCopyChanged?.(true);
     const next=canvas.cloneNode(false);
     canvas.replaceWith(next); fx.hidden=true;
@@ -186,7 +187,7 @@ function initVisualStages(onHeroCopyChanged) {
     if(!window.WebGL2RenderingContext) fallback();
     else {
       stage=createOceanStage({oceanCanvas:canvas,effectsCanvas:fx,hostEl:host,guide,
-        onHeroCopyReady:gate("is-hero-copy-ready", onHeroCopyChanged),onStage2Ready:gate("is-stage2-ready"),onStage3Ready:gate("is-stage3-ready")});
+        onHeroCopyReady:gate("is-hero-copy-ready", onHeroCopyChanged),onStage2Ready:gate("is-stage2-ready")});
       canvas.addEventListener('webglcontextlost',fallback,{once:true});
     }
   }catch(error){fallback()}
@@ -594,8 +595,8 @@ function initScrollEngine(stages) {
   //   18     : #work ("Selected Work")
   //   19     : #hv2-proof (Client Logos & Testimonials)
   //   20     : #contact (TTC Footer)
-  const HERO_BEATS = [0, 1, 2, 3];
-  const HERO_STOP_COUNT = HERO_BEATS.length; // 4
+  const HERO_BEATS = [0, 1, 2];
+  const HERO_STOP_COUNT = HERO_BEATS.length; // 3
 
   const PAGE_STOPS = [
     ...HERO_BEATS.map((beat) => ({ type: "hero", beat })),
@@ -704,14 +705,14 @@ function initScrollEngine(stages) {
   }
 
   function applyBeat(beatIdx) {
-    const b = Math.max(0, Math.min(3, beatIdx));
+    const b = Math.max(0, Math.min(2, beatIdx));
     if (b === activeBeat) return;
     activeBeat = b;
     const availability = (el, show) => {
       el.inert = !show;
       el.setAttribute("aria-hidden", String(!show));
     };
-    document.querySelectorAll(".hv2-stage-layer").forEach((layer, i) => availability(layer, i === 2 ? b >= 3 : b === i + 1));
+    document.querySelectorAll(".hv2-stage-layer").forEach((layer, i) => availability(layer, b === i + 1));
     audSlides.forEach((slide) => slide.classList.toggle("is-focused", b >= 3));
     jumpButtons.forEach((btn) => btn.setAttribute("aria-current", Number(btn.dataset.jumpBeat) === b ? "step" : "false"));
     if (railLabel) {
@@ -1026,6 +1027,25 @@ function initScrollEngine(stages) {
     });
   });
 
+  // Mount interactive Section 2 bioluminescent jellyfish over 100B2B.jpg
+  const manifestSectionEl = document.getElementById("hv2-split-water");
+  const manifestCanvasEl = document.getElementById("hv2ManifestJellyCanvas");
+  if (manifestSectionEl && manifestCanvasEl) {
+    const manifestJelly = createManifestJellyfish({
+      sectionEl: manifestSectionEl,
+      canvasEl: manifestCanvasEl,
+    });
+    if (manifestJelly) {
+      const mjObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => manifestJelly.setActive(entry.isIntersecting));
+        },
+        { rootMargin: "200px 0px" }
+      );
+      mjObserver.observe(manifestSectionEl);
+    }
+  }
+
   // Always start cleanly at Beat 0 (Opening Dark Ocean) on page load / refresh unless explicit section hash is provided
   const hash = window.location.hash;
   const hashStopIdx = hash
@@ -1034,7 +1054,7 @@ function initScrollEngine(stages) {
 
   if (hashStopIdx >= 0) {
     currentStopIdx = hashStopIdx;
-    applyBeat(3);
+    applyBeat(2);
     requestAnimationFrame(() => {
       smoothScrollTo(getStopY(hashStopIdx), 760);
     });

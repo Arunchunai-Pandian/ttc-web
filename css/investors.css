@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Investors Page — Ray_AI_section4_landscape.jpg Hero + Tabbed Filings Hub
+   100% Poppins Typography · Matches TTC Design System (--site-gutter, Palette)
+   ========================================================================== */
+
+body.inv-page {
+  overflow-x: clip;
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #11131a;
+  font-family: var(--font-editorial);
+}
+
+.inv-container {
+  width: 100%;
+  padding: 0 var(--site-gutter);
+}
+
+/* ==========================================================================
+   HERO BANNER
+   ========================================================================== */
+.inv-hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(360px, 52vh, 520px);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(120px, 16vh, 168px) 0 clamp(56px, 8vh, 84px);
+  overflow: hidden;
+  background: #0d1220;
+  color: #ffffff;
+}
+
+.inv-hero-bg {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/Ray_AI_section4_landscape.jpg") center / cover no-repeat;
+  z-index: 0;
+}
+
+.inv-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 20, 0.56) 0%,
+    rgba(6, 10, 20, 0.42) 48%,
+    rgba(6, 10, 20, 0.78) 100%
+  );
+}
+
+.inv-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.inv-kicker {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7ee3ff;
+}
+
+.inv-hero-title {
+  margin: 0;
+  font-size: clamp(38px, 5vw, 72px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.inv-hero-lead {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ==========================================================================
+   OVERVIEW + VIDEO
+   ========================================================================== */
+.inv-overview {
+  width: 100%;
+  padding: clamp(72px, 10vh, 112px) 0;
+  background: #ffffff;
+}
+
+.inv-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.inv-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #0060bd;
+}
+
+.inv-section-heading {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 40px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #11131a;
+}
+
+.inv-body {
+  margin: 18px 0 0;
+  font-size: clamp(14.5px, 1.06vw, 16px);
+  line-height: 1.72;
+  color: rgba(17, 19, 26, 0.78);
+}
+
+.inv-video-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f131c;
+  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.14);
+  aspect-ratio: 16 / 9;
+}
+
+.inv-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   TABBED INVESTOR DOCUMENTS
+   ========================================================================== */
+.inv-docs {
+  width: 100%;
+  padding: clamp(68px, 9vh, 108px) 0;
+  background: #f5f6f9;
+}
+
+.inv-docs-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.inv-search-wrap[hidden] {
+  display: none;
+}
+
+.inv-search-input {
+  width: min(320px, 82vw);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 26, 0.14);
+  background: #ffffff;
+  color: #11131a;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inv-search-input:focus {
+  border-color: #0060bd;
+  box-shadow: 0 0 0 3px rgba(0, 96, 189, 0.12);
+}
+
+.inv-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.inv-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 26, 0.12);
+  background: #ffffff;
+  color: rgba(17, 19, 26, 0.78);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.inv-tab:hover {
+  border-color: rgba(0, 96, 189, 0.45);
+  color: #0060bd;
+}
+
+.inv-tab.is-active {
+  background: #11131a;
+  border-color: #11131a;
+  color: #ffffff;
+}
+
+.inv-tab-count {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.inv-panel {
+  background: #ffffff;
+  border: 1px solid rgba(17, 19, 26, 0.08);
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.inv-panel-title {
+  margin: 0 0 18px;
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 600;
+  color: #11131a;
+}
+
+.inv-group-title {
+  margin: 26px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0060bd;
+}
+
+.inv-group-title:first-of-type {
+  margin-top: 6px;
+}
+
+.inv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.inv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 4px;
+  border-top: 1px solid rgba(17, 19, 26, 0.08);
+}
+
+.inv-row:last-child {
+  border-bottom: 1px solid rgba(17, 19, 26, 0.08);
+}
+
+.inv-row-main {
+  min-width: 0;
+}
+
+.inv-row-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #11131a;
+}
+
+.inv-row-meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: rgba(17, 19, 26, 0.56);
+}
+
+.inv-row-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 96, 189, 0.28);
+  color: #0060bd;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.inv-row-link:hover {
+  background: #0060bd;
+  border-color: #0060bd;
+  color: #ffffff;
+}
+
+.inv-row-none {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: rgba(17, 19, 26, 0.44);
+  white-space: nowrap;
+}
+
+.inv-empty {
+  margin: 18px 0;
+  font-size: 14px;
+  color: rgba(17, 19, 26, 0.58);
+}
+
+/* ==========================================================================
+   BROCHURE CALLOUT (Full-Bleed, Zero Top/Bottom Gap)
+   ========================================================================== */
+.inv-brochure {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: #b9dcf9 url("../assets/100B2B.jpg") center / cover no-repeat;
+}
+
+.inv-brochure-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(40px, 5.5vh, 64px) var(--site-gutter);
+  border-radius: 0;
+  background: transparent;
+}
+
+.inv-brochure-text {
+  margin: 0;
+  max-width: 62ch;
+  font-size: clamp(14.5px, 1.1vw, 16.5px);
+  line-height: 1.62;
+  color: #11131a;
+}
+
+.inv-brochure-btn {
+  flex-shrink: 0;
+  background: #11131a;
+  color: #ffffff;
+  border: 1px solid #11131a;
+}
+
+.inv-brochure-btn:hover {
+  background: #0060bd;
+  border-color: #0060bd;
+}
+
+@media (max-width: 900px) {
+  .inv-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .inv-brochure-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .inv-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

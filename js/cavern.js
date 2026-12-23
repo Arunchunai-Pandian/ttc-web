@@ -14,7 +14,7 @@ function warm(){
 }
 function compose(w,h){
  const portrait=w/h<=.95;
- const cx=portrait?.514:.30, cy=portrait?.244:.442;
+ const cx=portrait?.514:.18, cy=portrait?.244:.442;
  const H=portrait?h*.558:max(h*1.08,w*.418), W=portrait?max(w*1.19,H*1.5):max(w*.76,min(w*1.04,H*1.50));
  const left=w*cx-.427*W,top=cy*h-.433*H;
  return {w,h,portrait,W,H,cx,cy,left,top,span:min(w*(portrait?.412:.223),h*(portrait?.217:.37))};
@@ -87,7 +87,7 @@ const wallFS=`
    float a=texture2D(signature,vec2(.5+uv.x,.5-uv.y)).a;
    water+=vec3(.49,.85,1.)*(.168+.019*sin(clock*.82))*a*radial;
    float x=screen.x/ratio;
-   float shade=echo.w>.5?smoothstep(.31,.56,screen.y):smoothstep(.34,.64,x);
+   float shade=echo.w>.5?smoothstep(.31,.56,screen.y):smoothstep(.24,.52,x);
    // Lift deepest rock shadows softly so cavern dissolves into ocean cobalt without black patches during turns
    float luma=dot(water,vec3(.21,.72,.07));
    float darkCut=mix(smoothstep(.008,.075,luma),1.,smoothstep(.62,.96,fade));
@@ -379,7 +379,7 @@ export function createCavern(renderer,field,glyph,reduced,host,world){
      cam.position.set(.128*dx,.092*dy,.095*sin(clock*.415));
      cam.setViewOffset(w,h,-pan*h,0,w,h);cam.updateMatrixWorld();
    }
-   loc.set((L.portrait?.5:.365)*w/h,(L.portrait?.244:.458),min(w/h*(L.portrait?.96:.484),L.portrait?.595:.84),L.portrait?1:0);
+   loc.set((L.portrait?.5:.245)*w/h,(L.portrait?.244:.458),min(w/h*(L.portrait?.96:.484),L.portrait?.595:.84),L.portrait?1:0);
    animal.swim(clock,L,fade,dx,energy);
    if(renderer){
      uniforms.clock.value=clock;uniforms.fade.value=fade;

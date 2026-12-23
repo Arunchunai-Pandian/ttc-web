@@ -77,6 +77,172 @@ function initNavigationAndHeaderTheme() {
 initNavigationAndHeaderTheme();
 
 /* ==========================================================================
+   1B. Unified Inertia-Rejecting Section-Lock Scroll Controller (Desktop)
+   Locks cleanly onto each 3D hero beat + each full-bleed About Us section.
+   ========================================================================== */
+function initAboutSectionLock() {
+  const heroEl = document.getElementById("about-hero");
+  const sectionEls = [
+    document.getElementById("about-facts"),
+    document.getElementById("about-video"),
+    document.getElementById("about-superpower"),
+    document.getElementById("about-woman-first"),
+    document.getElementById("about-team"),
+    document.getElementById("contact"),
+  ].filter(Boolean);
+
+  // Only lock sections below #about-hero; let #about-hero retain its native 3D scroll control
+  const HERO_STOP_PROGS = [];
+  const TOTAL_STOPS = sectionEls.length;
+
+  let currentStop = 0;
+  let wheelLockUntil = 0;
+  let wheelAccum = 0;
+  let lastWheelAt = 0;
+  let lastWheelDir = 0;
+  let lastWheelAbsDelta = 0;
+  let isAnimating = false;
+  let animFrame = null;
+
+  const isDesktop = () =>
+    window.innerWidth > 860 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getStopY(idx) {
+    if (idx < HERO_STOP_PROGS.length && heroEl) {
+      const top = heroEl.getBoundingClientRect().top + (window.scrollY || 0);
+      const span = Math.max(1, heroEl.offsetHeight - window.innerHeight);
+      return Math.round(top + HERO_STOP_PROGS[idx] * span);
+    }
+    const sec = sectionEls[idx - HERO_STOP_PROGS.length];
+    if (!sec) return 0;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(maxScroll, Math.max(0, Math.round(sec.getBoundingClientRect().top + (window.scrollY || 0))));
+  }
+
+  function findNearestStop(y) {
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < TOTAL_STOPS; i++) {
+      const d = Math.abs(getStopY(i) - y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function smoothScrollTo(targetY, duration = 780) {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    const startY = window.scrollY || 0;
+    const delta = targetY - startY;
+    if (Math.abs(delta) < 2) {
+      isAnimating = false;
+      return;
+    }
+    isAnimating = true;
+    const startAt = performance.now();
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+    function step(now) {
+      const t = Math.min(1, (now - startAt) / duration);
+      window.scrollTo({ top: startY + delta * easeOut(t), left: 0, behavior: "instant" });
+      if (t < 1) {
+        animFrame = requestAnimationFrame(step);
+      } else {
+        animFrame = null;
+        isAnimating = false;
+      }
+    }
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function goToStop(idx) {
+    const next = Math.max(0, Math.min(TOTAL_STOPS - 1, idx));
+    const withinHero = next < HERO_STOP_PROGS.length && currentStop < HERO_STOP_PROGS.length;
+    const dur = withinHero ? 920 : 760;
+    currentStop = next;
+    wheelAccum = 0;
+    wheelLockUntil = performance.now() + dur + 100;
+    smoothScrollTo(getStopY(next), dur);
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!isAnimating) {
+        currentStop = findNearestStop(window.scrollY || 0);
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!isDesktop() || e.ctrlKey || !document.body.classList.contains("nature-ready")) return;
+      const factsY = getStopY(0);
+      const y = window.scrollY || 0;
+      // Inside the 3D hero: retain native scrolling completely
+      if (y < factsY - 24) return;
+
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 34;
+      else if (e.deltaMode === 2) dy *= window.innerHeight * 0.85;
+      dy = Math.max(-280, Math.min(280, dy));
+      const absDelta = Math.abs(dy);
+      if (absDelta < 1.5) return;
+
+      const dir = dy > 0 ? 1 : -1;
+      // Allow scrolling back up into #about-hero naturally from #about-facts
+      if (currentStop === 0 && dir < 0 && y <= factsY + 24) return;
+
+      const now = performance.now();
+      e.preventDefault();
+
+      const timeSinceLast = now - lastWheelAt;
+      const sameDir = dir === lastWheelDir;
+      const prevAbs = lastWheelAbsDelta;
+      lastWheelAt = now;
+      lastWheelAbsDelta = absDelta;
+      lastWheelDir = dir;
+
+      if (timeSinceLast > 150 || !sameDir) wheelAccum = 0;
+      if (now < wheelLockUntil) return;
+
+      const justUnlocked = now - wheelLockUntil < 420;
+      const isInertiaTail = justUnlocked && sameDir && timeSinceLast < 95 && absDelta <= prevAbs + 1.5 && absDelta < 34;
+      if (isInertiaTail) return;
+
+      wheelAccum += dy;
+      if (Math.abs(wheelAccum) < 10) return;
+
+      const stepDir = wheelAccum > 0 ? 1 : -1;
+      wheelAccum = 0;
+      const target = currentStop + stepDir;
+      if (target >= 0 && target < TOTAL_STOPS) goToStop(target);
+    },
+    { passive: false }
+  );
+
+  window.addEventListener("keydown", (e) => {
+    if (!isDesktop() || e.defaultPrevented || !document.body.classList.contains("nature-ready")) return;
+    if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.key === " " && e.target.closest("button,a")))) return;
+    const isDown = e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ";
+    const isUp = e.key === "ArrowUp" || e.key === "PageUp";
+    if (isDown) {
+      e.preventDefault();
+      if (performance.now() >= wheelLockUntil - 100 && currentStop < TOTAL_STOPS - 1) goToStop(currentStop + 1);
+    } else if (isUp) {
+      e.preventDefault();
+      if (performance.now() >= wheelLockUntil - 100 && currentStop > 0) goToStop(currentStop - 1);
+    }
+  });
+}
+
+initAboutSectionLock();
+
+/* ==========================================================================
    2. 3D Creative by Nature Hero (Scoped Strictly to #about-hero Track)
    ========================================================================== */
 const heroTrack = document.getElementById("about-hero");
@@ -85,6 +251,8 @@ const { country, webScene, fallScene, fallOver } = Places;
 const V3 = THREE.Vector3;
 
 const loadEl = document.getElementById("load");
+const loadTextEl = document.getElementById("loadText");
+const loadFillEl = document.getElementById("loadFill");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const cam = new THREE.PerspectiveCamera(46, 1, 0.05, 9000);
 
@@ -494,7 +662,9 @@ const held = (fn) => {
   let done = 0;
   const all = 44;
   const tick = async () => {
-    if (loadEl) loadEl.textContent = `Growing ${Math.min(99, Math.round((100 * ++done) / all))}%`;
+    const pct = Math.min(99, Math.round((100 * ++done) / all));
+    if (loadTextEl) loadTextEl.textContent = `Loading ${pct}%`;
+    if (loadFillEl) loadFillEl.style.width = `${pct}%`;
     await breathe();
   };
   await soon.stones;
@@ -559,8 +729,11 @@ const held = (fn) => {
     await tick();
   }
   open = true;
+  if (loadTextEl) loadTextEl.textContent = "Loading 100%";
+  if (loadFillEl) loadFillEl.style.width = "100%";
+  document.body.classList.add("nature-ready");
   if (loadEl) loadEl.style.opacity = 0;
 })().catch((e) => {
-  if (loadEl) loadEl.textContent = "This world could not open in this browser.";
+  if (loadTextEl) loadTextEl.textContent = "This world could not open in this browser.";
   console.error(e);
 });

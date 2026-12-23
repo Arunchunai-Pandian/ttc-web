@@ -1,4 +1,4 @@
-import { createCavern } from "./cavern.js?v=20261220h";
+import { createCavern } from "./cavern.js?v=20261223g";
 import { makeGlyphCanvas, glyphScaleForView } from "./ocean-details.js?v=20261220h";
 import * as THREE from "three";
 import { createAuroraJellyfishEmbedded } from "./aurora-jellyfish.js?v=20261221a";
@@ -1373,10 +1373,7 @@ export function createOceanStage({
   const ttcGlyph = buildSubtleTtcGlyphPlane(scene);
   // The two facing planes share a single texture, geometry and shader.
   const cave=createCavern(renderer,U.field.value,ttcGlyph.tex,reducedMotion,hostEl,scene);
-  const audienceGlyph = ttcGlyph.mesh.clone();
-  audienceGlyph.position.set(1.4,.15,29.8);
-  audienceGlyph.rotation.y = PI;
-  scene.add(audienceGlyph);
+  // (Stage 3 removed — jellyfish now lives interactively inside Section 2 #hv2-split-water)
 
   // Subtle Stage 3 seabed rocks sampled directly from Scene 2's cavern.webp lower rock shelf
   const cavernRockTex = new T.TextureLoader().load(new URL("../assets/cavern.webp", import.meta.url).href);
@@ -1670,7 +1667,8 @@ export function createOceanStage({
     prevPtrY = null;
   }
   function onStageClick(e) {
-    if (currentBeat < 3 || curYawRad < 2.2) return;
+    // Disable hero Stage 3 jellyfish click handler (jellyfish is now in Section 2)
+    return;
     const targetEl = e.target;
     if (
       targetEl &&
@@ -1735,8 +1733,6 @@ export function createOceanStage({
     L.ay = phone ? 0.29 : 0.48;
     stage3Jelly.group.position.y = phone ? L.H * 0.085 : 0.72;
     ttcGlyph.mesh.scale.setScalar(glyphScaleForView(L));
-    audienceGlyph.scale.copy(ttcGlyph.mesh.scale);
-    audienceGlyph.position.set(phone ? 0 : -0.14, phone ? L.H * 0.025 : 0.25, 29.8);
     stage3Jelly.group.scale.setScalar(phone ? Math.min(0.95, L.H * 0.056) : 1);
 
     L.reef?.dispose();
@@ -1911,34 +1907,13 @@ export function createOceanStage({
 
     // Update 2x subtle 3D TTC Outline Glyph (Stage 1 lit by sunlight; Stage 3 softly caught in dark ocean glow)
     ttcGlyph.mesh.visible = curSun1 > 0.02 && curYawRad < 1.28;
-    audienceGlyph.visible = curYawRad > 1.35;
-    stage3RocksMesh.visible = curYawRad > 1.45;
-    stage3RocksMat.uniforms.uOpacity.value = 0.42 * T.MathUtils.smoothstep(curYawRad, 1.55, 2.75);
-    const stage3 = curYawRad > 1.35;
-    ttcGlyph.mat.uniforms.uTime.value = stage3 ? t + 2.1 : t;
-    ttcGlyph.mat.uniforms.uOpacity.value = stage3
-      ? 0.11 * T.MathUtils.smoothstep(curYawRad, 1.35, 2.55)
-      : Math.max(0, curSun1 - 0.10) * 0.21 * face1Val;
+    // Stage 3 removed: keep ocean camera cleanly in Stage 0..2 (0°..90°)
+    stage3RocksMesh.visible = false;
+    ttcGlyph.mat.uniforms.uTime.value = t;
+    ttcGlyph.mat.uniforms.uOpacity.value = Math.max(0, curSun1 - 0.10) * 0.21 * face1Val;
 
     // Update ambient drifting 3D fish along the 90° rotation flank
     transitFish.update(t, reducedMotion ? 0 : dt);
-
-    // Natural biological swimming propulsion for Stage 3 jellyfish (follows click target naturally)
-    const j1TargetX = jellyUserMoved ? jellyTarget.x : -0.68;
-    const j1TargetY = jellyUserMoved ? jellyTarget.y : (L.phone ? L.H * 0.085 : 0.72);
-
-    const animDt = reducedMotion ? 0 : dt;
-    const swim1 = stepJellySwimmer(swimmer1, j1TargetX, j1TargetY, t, animDt || 0.016, 0.0);
-
-    stage3Jelly.group.position.x = swimmer1.x;
-    stage3Jelly.group.position.y = swimmer1.y;
-
-    stage3Jelly.update(t, animDt, swim1);
-    stage3Jelly.group.updateMatrixWorld(true);
-    stage3Jelly.steering.getWorldPosition(jellyWorldPos);
-    jellyWorldPos.project(camera);
-    const jGlowPower = face2Val * (0.88 + 0.45 * (stage3Jelly.impulse?.value || 0));
-    U.jellyGlow.value.set(jellyWorldPos.x * 0.5 + 0.5, jellyWorldPos.y * 0.5 + 0.5, jGlowPower);
 
     // Update 39 boid-flocking 3D fish
     school.update(t, reducedMotion ? 0 : dt, L, curFishPhase, pointer);
@@ -2004,13 +1979,7 @@ export function createOceanStage({
 
     renderer.setRenderTarget(null);
     renderer.render(blitScene, orthoCam);
-    // Draw the jellyfish in continuous 3D perspective as soon as the camera rotates past 65° toward 180°
-    if (curYawRad > 1.08) {
-      renderer.autoClear = false;
-      renderer.clearDepth();
-      renderer.render(jellyScene, camera);
-      renderer.autoClear = true;
-    }
+    // Stage 3 jellyfish render pass removed (moved to Section 2)
 
     drawMotes(Math.max(activeBloom, face2Val * 0.48, 0.18) * (1 - 0.62 * centre), t);
     cave.particles(fxCtx,turn,weight,pxSmooth,pySmooth);
@@ -2070,18 +2039,12 @@ export function createOceanStage({
         targetSun2 = 0.0;
         targetAmbient = 0.38;
         targetFishPhase = 1.0;
-      } else if (beatIdx === 2) {
-        targetYawRad = PI * 0.5; // Soft 90° camera rotation into luminous deep ocean blue!
+      } else {
+        targetYawRad = PI * 0.5; // Clamp at Stage 2 (90°): Manta ray cavern with Three Audiences content
         targetSun1 = 0.22;
         targetSun2 = 0.22;
         targetAmbient = 0.78;
         targetFishPhase = 0.35;
-      } else {
-        targetYawRad = PI; // Stage 3 (180°): Deep visible 3D ocean sea with softly glowing jellyfish!
-        targetSun1 = 0.0;
-        targetSun2 = 0.0;
-        targetAmbient = 0.48;
-        targetFishPhase = 0.0;
       }
       if (yawGoal !== targetYawRad) {
         yawStart = curYawRad;
@@ -2108,7 +2071,6 @@ export function createOceanStage({
       transitFish.dispose();
       jellyScene.remove(stage3Jelly.group);
       stage3Jelly.dispose();
-      scene.remove(audienceGlyph);
       scene.remove(stage3RocksMesh);
       stage3RocksGeo.dispose();
       stage3RocksMat.dispose();
