@@ -9,7 +9,7 @@ import * as THREE from "three";
  *   pain-point cards popping in one by one around center
  * - Scroll Transition: Questions disappear one by one in a crisp cascade ->
  *   center title dissolves -> Stage 2 Hero blooms in smoothly (headline,
- *   untouched high-quality DO_Hero.png portrait, 4 file icons, building photo,
+ *   untouched high-quality DO_Hero.webp portrait, 4 file icons, building photo,
  *   and 3 live animated glassmorphic data cards)
  * - Cleanly reversible on scroll-up back to Stage 1
  */
@@ -235,7 +235,7 @@ function initLiveDataCards() {
 
 /* ==========================================================================
    3. 3-Stage Scroll-Choreographed Sequencer (Intro Constellation -> Hero -> Designs)
-      - Stage 1 ("intro"): 7-point editorial constellation around ModelBack.png
+      - Stage 1 ("intro"): 7-point editorial constellation around ModelBack.webp
         with mild hover zoom and crisp scroll handoff to Stage 2
       - Stage 2 ("hero") <-> Stage 3 ("designs"): 3-scroll pull-in & fan-out
    ========================================================================== */
@@ -269,7 +269,7 @@ function initStageChoreography({ onStageChange }) {
     return id;
   }
 
-  /* Compute exact pixel vector from each Stage 2 / Stage 3 card to behind DO_Hero.png's torso */
+  /* Compute exact pixel vector from each Stage 2 / Stage 3 card to behind DO_Hero.webp's torso */
   function computeBehindWomanVectors() {
     const targetX = window.innerWidth * 0.5;
     const targetY = window.innerHeight * 0.66;
@@ -287,7 +287,7 @@ function initStageChoreography({ onStageChange }) {
   computeBehindWomanVectors();
   window.addEventListener("resize", computeBehindWomanVectors, { passive: true });
 
-  /* --- Play Stage 1 Intro Entrance (ModelBack.png rises + 7 constellation items appear) --- */
+  /* --- Play Stage 1 Intro Entrance (ModelBack.webp rises + 7 constellation items appear) --- */
   function playIntroEntrance(initialDelay = 60, onSettled = null) {
     clearPendingTimers();
     heroRoot.dataset.stage = "intro";
@@ -334,7 +334,7 @@ function initStageChoreography({ onStageChange }) {
     onStageChange("intro");
   }
 
-  /* --- Stage 1 -> Stage 2: Constellation exits -> ModelBack turns into DO_Hero.png --- */
+  /* --- Stage 1 -> Stage 2: Constellation exits -> ModelBack turns into DO_Hero.webp --- */
   function goIntroToHero() {
     if (currentStage !== "intro" || isTransitioning) return;
     currentStage = "hero";
@@ -413,7 +413,7 @@ function initStageChoreography({ onStageChange }) {
     }, REDUCED_MOTION ? 0 : cooldownMs);
   }
 
-  /* --- Stage 2 -> Stage 1: Reversible handoff back to Intro Constellation + ModelBack.png --- */
+  /* --- Stage 2 -> Stage 1: Reversible handoff back to Intro Constellation + ModelBack.webp --- */
   function goHeroToIntro() {
     if (currentStage !== "hero" || isTransitioning) return;
     currentStage = "intro";
@@ -597,7 +597,7 @@ function initStageChoreography({ onStageChange }) {
 
 /* ==========================================================================
    3B. Laptop-Focused Generative Digital Effect (Branding Studio Signature)
-       Samples metallic silver pixels from DO_Hero.png's laptop lid, emits
+       Samples metallic silver pixels from DO_Hero.webp's laptop lid, emits
        vertical pixel wisps & particles that spill slightly outside the laptop
        silhouette, plus shifting crisp white hairline focus boxes, extending
        architectural axis lines, decimal coords & cursor scanner (Stages 2 & 3).
@@ -612,7 +612,7 @@ function initLaptopGenerativeFx() {
   const crispCanvas = document.createElement("canvas");
   const crispCtx = crispCanvas.getContext("2d");
 
-  // Exact silver laptop lid polygon in normalized DO_Hero.png coordinates (u, v)
+  // Exact silver laptop lid polygon in normalized DO_Hero.webp coordinates (u, v)
   const LAPTOP_POLY = [
     [0.020, 0.590], // top-left corner
     [0.476, 0.616], // top-right corner

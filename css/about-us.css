@@ -337,7 +337,7 @@ body.nature-ready .ab-nature-beats {
 }
 
 /* ==========================================================================
-   SECTION 2: FACT SHEET & CREDENTIALS (Full-Bleed 100B2B.jpg Editorial)
+   SECTION 2: FACT SHEET & CREDENTIALS (Full-Bleed 100B2B.webp Editorial)
    ========================================================================== */
 .ab-facts {
   position: relative;
@@ -347,7 +347,7 @@ body.nature-ready .ab-nature-beats {
   flex-direction: column;
   justify-content: center;
   padding: clamp(104px, 13vh, 148px) 0 clamp(88px, 11vh, 128px);
-  background: #b9dcf9 url("../assets/100B2B.jpg") center / cover no-repeat;
+  background: #b9dcf9 url("../assets/100B2B.webp") center / cover no-repeat;
   color: #11131a;
 }
 

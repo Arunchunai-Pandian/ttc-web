@@ -1008,8 +1008,8 @@ window.addEventListener("resize", () => {
 });
 
 /* ==========================================================================
-   8. Real-Time Generative "DesignStudio.png" Digital Scanner & Particle Engine
-      Layered cleanly over the existing Ray_AI_section4_landscape.jpg background:
+   8. Real-Time Generative "DesignStudio.webp" Digital Scanner & Particle Engine
+      Layered cleanly over the existing Ray_AI_section4_landscape.webp background:
       - Color-sampled organic particle cloud + vertical pixel-stretch dispersion
       - 7 autonomous shifting crisp hairline focus windows revealing sharp photo crops
       - Full-span architectural hairline axis lines + JetBrains Mono decimal readouts
@@ -1023,7 +1023,7 @@ function initHeroGenerativeFlower() {
 
   const img = new Image();
   img.crossOrigin = "anonymous";
-  img.src = "./assets/DesignStudio.png";
+  img.src = "./assets/DesignStudio.webp";
 
   let vw = 0;
   let vh = 0;
@@ -1052,7 +1052,7 @@ function initHeroGenerativeFlower() {
   let smPtrY = -999;
   let ptrInside = false;
 
-  // Curated botanical focal points on DesignStudio.png:
+  // Curated botanical focal points on DesignStudio.webp:
   // 2 prominent large clarity windows (index 0 & 1) + 7 compact varied micro-boxes!
   const LARGE_ANCHORS = [
     { u: 0.44, v: 0.34, w: 0.25, h: 0.23 }, // Large clarity frame — vibrant orange crown petals
@@ -1328,7 +1328,7 @@ function initHeroGenerativeFlower() {
 
     ctx.clearRect(0, 0, vw, vh);
 
-    // LAYER A: Soft Atmospheric Base Silhouette of DesignStudio.png (Clear & unmistakable!)
+    // LAYER A: Soft Atmospheric Base Silhouette of DesignStudio.webp (Clear & unmistakable!)
     ctx.save();
     ctx.globalAlpha = 0.44;
     ctx.drawImage(crispCanvas, flowerX, fy, flowerW, flowerH);

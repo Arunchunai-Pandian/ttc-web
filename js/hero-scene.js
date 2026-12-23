@@ -3,7 +3,7 @@ import * as THREE from "three";
 /**
  * Interactive Three.js Hero — Real to Digital Portrait (Head & Collar, Style A)
  * --------------------------------------------------------------------------
- * - Razor-clean Hero.png silhouette (zero excess bleed outside her outline)
+ * - Razor-clean Hero.webp silhouette (zero excess bleed outside her outline)
  * - Matte black turtleneck & shoulders remain 100% crisp real photography
  * - Above the turtleneck collar: feature-preserving digital code matrix &
  *   internal horizontal light-sheen bands (warm amber-gold left, electric cyan right)
@@ -11,7 +11,7 @@ import * as THREE from "three";
  * - Mode A localized hover + Bottom-Center REAL -> DIGITAL slider
  */
 
-const HERO_URL = "./Hero.png";
+const HERO_URL = "./Hero.webp";
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TRAIL_COUNT = 12;
 
@@ -568,7 +568,7 @@ async function initHeroScene() {
   );
   camera.position.set(0, 0, baseCamZ);
 
-  // High-res original Hero.png texture
+  // High-res original Hero.webp texture
   const heroTex = new THREE.Texture(heroImg);
   heroTex.colorSpace = THREE.NoColorSpace;
   heroTex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -934,7 +934,7 @@ async function initHeroScene() {
      LAYER 1: Hero Portrait Plane — Option 1 (Head & Collar) + Style A (Razor-Clean Silhouette)
      Feature-Preserving Digital Beauty Shader:
        - Keeps eyes, eyebrows, nose bridge, and smile unmistakably clear & attractive
-       - Zero horizontal bleed outside Hero.png's crisp hair/head silhouette
+       - Zero horizontal bleed outside Hero.webp's crisp hair/head silhouette
        - Matte black turtleneck stays 100% untouched real photography
      ------------------------------------------------------------------------ */
   const trailUniformArray = [];
@@ -1183,7 +1183,7 @@ async function initHeroScene() {
         vec2 uv = vUv;
         vec4 realPhoto = texture2D(uHeroTex, uv);
 
-        // Style A: Razor-clean Hero.png silhouette — ZERO excess bleed outside her outline!
+        // Style A: Razor-clean Hero.webp silhouette — ZERO excess bleed outside her outline!
         if (realPhoto.a < 0.01) discard;
 
         // Per-row horizontal sheen bands (confined strictly inside her silhouette!)
@@ -1291,7 +1291,7 @@ async function initHeroScene() {
 
         vec3 splitGrade = mix(warmGrade, coolGrade, splitBlend);
 
-        // Preserve rich, authentic natural studio skin tones from Hero.png (~62% outer face -> ~82% core features)
+        // Preserve rich, authentic natural studio skin tones from Hero.webp (~62% outer face -> ~82% core features)
         // while keeping a subtle warm-amber / cool-cyan digital undertone underneath the 3D curved binary code!
         vec3 naturalPhoto = cleanBeauty * 1.03;
         vec3 digitalBase = mix(splitGrade, naturalPhoto, 0.62 + featureClarity * 0.20);
@@ -1350,7 +1350,7 @@ async function initHeroScene() {
         vec3 sheenCol = mix(warmAmber, electricCyan, splitBlend);
 
         // ---------------- Studio-Matched 3D Shading (Seamless with Navy-to-Cyan Backdrop!) ----------------
-        // Light directions matched strictly to Hero.png's real studio key (right cyan) & subtle warm rim (left)
+        // Light directions matched strictly to Hero.webp's real studio key (right cyan) & subtle warm rim (left)
         vec3 L_cyan = normalize(vec3(0.78 + uMouse.x * 0.24, 0.20 + uMouse.y * 0.14, 0.65));
         vec3 L_warm = normalize(vec3(-0.80 + uMouse.x * 0.18, 0.38 + uMouse.y * 0.12, 0.42));
 
@@ -1376,7 +1376,7 @@ async function initHeroScene() {
         vec3 fineCodeCol = mix(mix(warmAmber, electricCyan, splitBlend), vec3(1.0), 0.46 + faceLift * 0.44);
         vec3 boldCodeCol = mix(mix(warmAmber, electricCyan, splitBlend), vec3(1.0), 0.68);
 
-        // Softly taper digital code right at outermost hair-wisp alpha so Hero.png's real hair
+        // Softly taper digital code right at outermost hair-wisp alpha so Hero.webp's real hair
         // edges merge 100% seamlessly into the navy-to-cyan background (zero odd edge line!)
         float interiorMask = smoothstep(0.15, 0.82, realPhoto.a);
 
@@ -1408,7 +1408,7 @@ async function initHeroScene() {
         vec3 backdropWrapCol = mix(studioLeftEdge, studioRightEdge, splitBlend);
         digitalCol = mix(digitalCol, backdropWrapCol, fresnel * 0.09 * (1.0 - featureClarity * 0.8) * interiorMask);
 
-        // Keep Hero.png's natural real photographic hair-wisp anti-aliased fringe intact at the very edge
+        // Keep Hero.webp's natural real photographic hair-wisp anti-aliased fringe intact at the very edge
         digitalCol = mix(realPhoto.rgb, digitalCol, interiorMask);
 
         // Subtle luminous vertical data wave right at the moving slider edge
@@ -1417,7 +1417,7 @@ async function initHeroScene() {
           digitalCol += mix(warmAmber, electricCyan, splitBlend) * frontier * (0.28 + fineGlyph * 0.35);
         }
 
-        // ---------------- Final Clean Blend (Strictly Inside Hero.png Silhouette!) ----------------
+        // ---------------- Final Clean Blend (Strictly Inside Hero.webp Silhouette!) ----------------
         vec3 finalRgb = mix(realPhoto.rgb, digitalCol, digitalMix);
         if (collarRimBand > 0.002) {
           float side = smoothstep(0.44, 0.56, uv.x);

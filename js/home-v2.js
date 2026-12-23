@@ -1027,7 +1027,7 @@ function initScrollEngine(stages) {
     });
   });
 
-  // Mount interactive Section 2 bioluminescent jellyfish over 100B2B.jpg
+  // Mount interactive Section 2 bioluminescent jellyfish over 100B2B.webp
   const manifestSectionEl = document.getElementById("hv2-split-water");
   const manifestCanvasEl = document.getElementById("hv2ManifestJellyCanvas");
   if (manifestSectionEl && manifestCanvasEl) {

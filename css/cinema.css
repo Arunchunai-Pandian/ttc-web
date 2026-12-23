@@ -1,33 +1,4 @@
-@font-face {
-  font-family: Poppins;
-  src: url(../vendor/poppins-latin-200-normal.woff2) format("woff2");
-  font-weight: 200;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url(../vendor/poppins-latin-300-normal.woff2) format("woff2");
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url(../vendor/poppins-latin-400-normal.woff2) format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url(../vendor/poppins-latin-500-normal.woff2) format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: Poppins;
-  src: url(../vendor/poppins-latin-600-normal.woff2) format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
+/* Self-hosted Poppins @font-face declarations live in css/styles.css */
 
 /* ==========================================================================
    TTC OCEAN HOMEPAGE — ALIGNED TO TTC BRAND SYSTEM
@@ -522,7 +493,7 @@ body.hv2-page .hv2-aud-blue {
   width: 100%;
   min-height: 100dvh;
   height: 100dvh;
-  background: #b9dcf9 url("../assets/100B2B.jpg") center / cover no-repeat;
+  background: #b9dcf9 url("../assets/100B2B.webp") center / cover no-repeat;
   color: #0d111a;
   cursor: pointer;
 }

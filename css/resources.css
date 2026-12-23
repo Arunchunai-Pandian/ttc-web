@@ -1,7 +1,7 @@
 /* ==========================================================================
    TTC Resources & Contact Reskin Stylesheet (Heads Up, Case Studies, Events, Contact)
    100% Poppins Typography · Matches TTC Design System (--site-gutter, Palette)
-   Default Hero Banner: assets/Ray_AI_section4_landscape.jpg
+   Default Hero Banner: assets/Ray_AI_section4_landscape.webp
    ========================================================================== */
 
 body.res-page {
@@ -17,7 +17,7 @@ body.res-page {
   padding: 0 var(--site-gutter);
 }
 
-/* Shared Hero Banner (Ray_AI_section4_landscape.jpg) */
+/* Shared Hero Banner (Ray_AI_section4_landscape.webp) */
 .res-hero {
   position: relative;
   width: 100%;
@@ -33,7 +33,7 @@ body.res-page {
 .res-hero-bg {
   position: absolute;
   inset: 0;
-  background: url("../assets/Ray_AI_section4_landscape.jpg") center / cover no-repeat;
+  background: url("../assets/Ray_AI_section4_landscape.webp") center / cover no-repeat;
   z-index: 0;
 }
 
@@ -420,7 +420,7 @@ a.ct-info-val:hover {
 .ct-brands {
   width: 100%;
   padding: 36px 0 42px;
-  background: #b9dcf9 url("../assets/100B2B.jpg") center / cover no-repeat;
+  background: #b9dcf9 url("../assets/100B2B.webp") center / cover no-repeat;
 }
 
 .ct-brands-kicker {

@@ -1129,7 +1129,7 @@ void main() {
 }
 `;
 
-// Dedicated Reference-Matched Photographic Translucent Jellyfish Shader (for Section 2 over 100B2B.jpg)
+// Dedicated Reference-Matched Photographic Translucent Jellyfish Shader (for Section 2 over 100B2B.webp)
 // 1:1 match to user reference:
 // - Outer dome: frosted powder-blue top -> milky pearlescent translucent center -> berry rose-pink scalloped margin
 // - Inner dome & core: rich magenta-rose inner band glowing softly through the frosted dome
