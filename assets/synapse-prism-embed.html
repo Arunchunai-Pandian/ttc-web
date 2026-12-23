@@ -4141,15 +4141,26 @@ function draw(t,spread){
  renderer.render(scene,camera)
 }
 let elapsed=0,trigger=-50,prev=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0;
+let scrollSpread=0,targetSpread=0,scrollDriven=false;
+const parentControlled=window.parent&&window.parent!==window;
 function render(ms){
  raf=0;
  const dt=prev?Math.min(.18,(ms-prev)/1000):0;prev=ms;elapsed+=dt*settings.speed;
  const f=1-Math.exp(-dt*5);
  px+=(tx-px)*f;py+=(ty-py)*f;hover+=(aim-hover)*f;
+ const sF=1-Math.exp(-dt*7);
  const a=elapsed-trigger;
- const spread=1-smooth(a/.94)+smooth((a-1.92)/1.54);
+ let spread;
+ if(scrollDriven||parentControlled){
+  scrollSpread+=(targetSpread-scrollSpread)*sF;
+  if(Math.abs(targetSpread-scrollSpread)<.001)scrollSpread=targetSpread;
+  const pulse=a<3.5?(1-smooth(a/.94)+smooth((a-1.92)/1.54)):1;
+  spread=scrollSpread*pulse;
+ }else{
+  spread=1-smooth(a/.94)+smooth((a-1.92)/1.54);
+ }
  draw(elapsed,spread);
- if(!paused||a<3.5)raf=requestAnimationFrame(render)
+ if(!paused||a<3.5||Math.abs(targetSpread-scrollSpread)>.001)raf=requestAnimationFrame(render)
 }
 function kick(){if(!raf){prev=0;raf=requestAnimationFrame(render)}}
 function join(){if(elapsed-trigger<3.5)return;trigger=elapsed;kick()}
@@ -4169,6 +4180,12 @@ window.addEventListener('message',e=>{
  const d=e.data;if(!d||typeof d!=='object')return;
  if(d.type==='ttc-prism-pointer'){tx=Math.max(-1,Math.min(1,d.nx*2-1));ty=Math.max(-1,Math.min(1,d.ny*2-1));aim=1}
  else if(d.type==='ttc-prism-leave'){tx=ty=aim=0}
+ else if(d.type==='ttc-prism-scroll'){
+  scrollDriven=true;
+  targetSpread=Math.max(0,Math.min(1,Number(d.spread)||0));
+  if(d.immediate){scrollSpread=targetSpread;draw(elapsed,scrollSpread)}
+  kick();
+ }
 });
 window.addEventListener('wheel',e=>{
  if(window.parent&&window.parent!==window&&!e.ctrlKey){
@@ -4180,7 +4197,7 @@ function resize(){
  renderer.setSize(w,Math.round(w*1560/1440),false);kick();
 }
 new ResizeObserver(resize).observe(host);resize();
-draw(0,1);still.style.display='none';
+draw(0,parentControlled?0:1);still.style.display='none';
 renderer.domElement.addEventListener('webglcontextlost',()=>still.style.display='block');
 renderer.domElement.addEventListener('webglcontextrestored',()=>{still.style.display='none';kick()});
 }

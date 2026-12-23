@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="sol-html">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,63 +9,59 @@
       content="Six focused B2B marketing and go-to-market solutions from Toss The Coin: Creative Strategy Office, CMO, GMO for PE, GTM for Manufacturing, Leadership Branding, and Branding Before the Bell."
     />
 
-    <link rel="stylesheet" href="./css/styles.css?v=20261223opt2" />
-    <link rel="stylesheet" href="./css/solutions.css?v=20261223opt2" />
+    <link rel="stylesheet" href="./css/styles.css?v=20261223ft10" />
+    <link rel="stylesheet" href="./css/solutions.css?v=20261223s6" />
   </head>
   <body class="sol-page">
     <!-- Minimal Top Navigation (Consistent Across All TTC Pages) -->
     <header class="site-header" id="siteHeader" aria-label="Primary Navigation"></header>
-    <script src="./js/ttc-chrome.js?v=20261223opt2"></script>
+    <script src="./js/ttc-chrome.js?v=20261223ft10"></script>
 
     <main>
       <!-- ====================================================================
-           HERO — FULL-BLEED SPLIT (LEFT: SYNAPSE PRISM + TTC GLYPHS | RIGHT: COPY)
+           HERO — FULL-BLEED STICKY SPLIT (2 SCROLL HOLDS + 30% LARGER PRISM)
+           Load: regular assembled portrait -> Scroll Hold 1: pieces pop out ->
+           Scroll Hold 2: pieces float & animate before releasing to Solutions
            ==================================================================== -->
-      <section class="sol-hero" data-header-theme="dark" aria-labelledby="solHeroHeading">
-        <div class="sol-hero-grid">
-          <div class="sol-hero-visual">
-            <div class="sol-prism-wrap">
-              <iframe
-                id="solPrismFrame"
-                class="sol-prism-frame"
-                src="./assets/synapse-prism-embed.html?v=20261221d"
-                title="Interactive prism portrait with neural light signals"
-                allowtransparency="true"
-              ></iframe>
+      <div class="sol-hero-track" id="solHeroTrack">
+        <span class="sol-snap-stop sol-snap-hero-1" aria-hidden="true"></span>
+        <span class="sol-snap-stop sol-snap-hero-2" aria-hidden="true"></span>
+        <span class="sol-snap-stop sol-snap-hero-3" aria-hidden="true"></span>
+        <section class="sol-hero" data-header-theme="dark" aria-labelledby="solHeroHeading">
+          <div class="sol-hero-grid">
+            <div class="sol-hero-visual">
+              <div class="sol-prism-wrap">
+                <iframe
+                  id="solPrismFrame"
+                  class="sol-prism-frame"
+                  src="./assets/synapse-prism-embed.html?v=20261223s1"
+                  title="Interactive prism portrait with neural light signals"
+                  allowtransparency="true"
+                ></iframe>
+              </div>
+            </div>
+
+            <div class="sol-hero-content">
+              <p class="sol-eyebrow">Toss The Coin &middot; Solutions</p>
+              <h1 class="sol-hero-title" id="solHeroHeading">
+                Strategic marketing solutions built for B2B growth.
+              </h1>
+              <p class="sol-hero-sub">
+                Six focused engagement models designed for high-stakes B2B moments—whether you are sharpening category positioning, adding executive marketing leadership, expanding portfolio margins, modernizing industrial GTM, elevating founder authority, or preparing for an IPO.
+              </p>
+              <a href="#contact" class="ttc-pill-btn ttc-pill-solid">
+                <span>Talk to Us</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
             </div>
           </div>
-
-          <div class="sol-hero-content">
-            <p class="sol-eyebrow">Toss The Coin &middot; Solutions</p>
-            <h1 class="sol-hero-title" id="solHeroHeading">
-              Strategic marketing solutions built for B2B growth.
-            </h1>
-            <p class="sol-hero-sub">
-              Six focused engagement models designed for high-stakes B2B moments—whether you are sharpening category positioning, adding executive marketing leadership, expanding portfolio margins, modernizing industrial GTM, elevating founder authority, or preparing for an IPO.
-            </p>
-            <a href="#contact" class="ttc-pill-btn ttc-pill-solid">
-              <span>Talk to Us</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <!-- ====================================================================
            CONSOLIDATED 6-SOLUTION LIST — CIRCLE IMAGES + TTC GLYPHS
            ==================================================================== -->
       <section class="sol-list-section" data-header-theme="light" aria-label="All Solutions">
-        <!-- Decorative TTC Glyphs Anchored Along the Section Margins -->
-        <svg class="sol-bg-glyph sol-bg-glyph-1" xmlns="http://www.w3.org/2000/svg" viewBox="362 484 244 246" aria-hidden="true">
-          <path d="M479.28,726.89l-18.15-1.85c-54.61-11.25-95.68-59.9-95.68-118.22s41.07-106.97,95.68-118.22l18.15-1.84V726.89Z" fill="none" stroke="currentColor" stroke-width="1.6" />
-          <path d="M602.21,726.89l-18.15-1.85c-54.61-11.25-95.69-59.9-95.69-118.22s41.08-106.97,95.69-118.22l18.15-1.84V726.89Z" fill="none" stroke="currentColor" stroke-width="1.6" />
-        </svg>
-
-        <svg class="sol-bg-glyph sol-bg-glyph-2" xmlns="http://www.w3.org/2000/svg" viewBox="861 485 248 122" aria-hidden="true">
-          <path d="M970.64,488.28h-86.56c-5.77,0-9.62,3.85-9.62,9.62s3.85,9.61,9.62,9.61h63.48l-79.83,79.83c-3.85,3.85-3.85,9.62,0,13.47,1.92,1.92,3.85,2.88,6.73,2.88s4.81-.96,6.74-2.88l79.82-79.83v63.48c0,5.77,3.85,9.61,9.62,9.61s9.62-3.84,9.62-9.61v-86.56C980.26,492.13,976.41,488.28,970.64,488.28" fill="none" stroke="currentColor" stroke-width="1.6" />
-          <path d="M1095.36,488.28h-86.56c-5.77,0-9.62,3.85-9.62,9.62s3.85,9.61,9.62,9.61h63.47l-79.82,79.83c-3.85,3.85-3.85,9.62,0,13.47,1.92,1.92,3.84,2.88,6.73,2.88s4.81-.96,6.73-2.88l79.83-79.83v63.48c0,5.77,3.85,9.61,9.62,9.61s9.61-3.84,9.61-9.61v-86.56C1104.97,492.13,1101.13,488.28,1095.36,488.28" fill="none" stroke="currentColor" stroke-width="1.6" />
-        </svg>
-
         <div class="sol-container">
           <!-- 01: Creative Strategy Office -->
           <article class="sol-row" id="sol-cso" style="--sol-accent: #0060bd;">
@@ -333,6 +329,6 @@
       </section>
     </main>
 
-    <script type="module" src="./js/solutions.js?v=20261223opt2"></script>
+    <script type="module" src="./js/solutions.js?v=20261223s6"></script>
   </body>
 </html>

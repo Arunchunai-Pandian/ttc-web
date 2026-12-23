@@ -2636,20 +2636,195 @@ body.is-intro-locked .hero-scroll-track {
 }
 
 /* ==========================================================================
-   SHARED DEFAULT FOOTER — Pure Flat TTC Charcoal Grey (#262626)
-   Used Across Homepage, Experience Studio, Bizcom Studio & Studio Subpages
+   SHARED DEFAULT FOOTER — Editorial 2-Column Video-Masked Layout (#262626)
+   Used Across All TTC Pages via js/ttc-chrome.js
    ========================================================================== */
 .ttc-cta-section {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  min-height: 100svh;
+  min-height: 100dvh;
+  height: auto;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   background-color: var(--brand-charcoal);
   color: #ffffff;
-  padding: clamp(112px, 15vh, 160px) var(--site-gutter) clamp(32px, 4.5vh, 48px);
+  padding: 0;
   overflow: hidden;
+}
+
+.ttc-ft-layout {
+  position: relative;
+  width: 100%;
+  min-height: inherit;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: clamp(24px, 3vw, 48px);
+}
+
+.ttc-ft-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: clamp(72px, 12vh, 130px);
+  min-width: 0;
+}
+
+.ttc-ft-lead {
+  margin: 0 0 clamp(8px, 1.4vh, 16px) clamp(24px, 5vw, 76px);
+  font-family: var(--font-editorial);
+  font-size: clamp(22px, 2.3vw, 36px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  position: relative;
+  z-index: 3;
+}
+
+.ttc-ft-mask-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 820 / 555;
+  overflow: hidden;
+  background-color: var(--brand-charcoal);
+}
+
+.ttc-ft-mask-stage::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--brand-charcoal);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ttc-ft-video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  height: 165%;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(90deg) scale(1.05);
+  filter: grayscale(1) contrast(1.08) blur(8px);
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ttc-ft-mask-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ttc-ft-mask-text {
+  font-family: var(--font-editorial);
+  font-size: 204px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  fill: #000000;
+}
+
+.ttc-ft-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(56px, 8vh, 96px) var(--site-gutter) clamp(64px, 11vh, 116px) 0;
+  overflow: hidden;
+}
+
+.ttc-ft-glyph {
+  width: clamp(320px, 38vw, 560px);
+  max-width: none;
+  height: auto;
+  margin: 0 0 clamp(28px, 4.5vh, 48px) 0;
+  pointer-events: none;
+}
+
+.ttc-ft-brand {
+  margin: 0 0 clamp(22px, 3.2vh, 34px);
+}
+
+.ttc-ft-wordmark {
+  display: block;
+  width: clamp(148px, 13vw, 190px);
+  height: auto;
+}
+
+.ttc-ft-copy {
+  margin: 0 0 clamp(24px, 3.6vh, 34px);
+  max-width: 34ch;
+  font-family: var(--font-editorial);
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 400;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ttc-ft-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ttc-ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  padding: 11px 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffffff;
+  font-family: var(--font-editorial);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.ttc-ft-btn:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--brand-charcoal);
+}
+
+@media (max-width: 960px) {
+  .ttc-cta-section {
+    min-height: 0;
+  }
+  .ttc-ft-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .ttc-ft-right {
+    padding: 0 var(--site-gutter) 56px;
+  }
+  .ttc-ft-glyph {
+    width: 100%;
+    max-width: 380px;
+  }
+  .ttc-ft-lead {
+    margin-left: var(--site-gutter);
+  }
 }
 
 .ttc-cta-container {

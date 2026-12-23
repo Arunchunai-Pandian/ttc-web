@@ -908,11 +908,11 @@ body.nature-ready .ab-nature-beats {
   opacity: 1;
 }
 
-/* Compact editorial proportion for standard TTC footer */
+/* Full-screen full-bleed shared TTC footer */
 body.ab-page .ttc-cta-section {
-  min-height: auto;
-  padding-top: clamp(96px, 12vh, 136px);
-  padding-bottom: 48px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding: 0;
 }
 
 /* ==========================================================================
