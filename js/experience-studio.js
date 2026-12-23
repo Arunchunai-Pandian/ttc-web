@@ -157,7 +157,7 @@ function initDropdownNav() {
 }
 
 /* ==========================================================================
-   2. Section 1: Generative DesignStudio.png Flower VFX (Swapped from Branding Studio)
+   2. Section 1: Generative DesignStudio.webp Flower VFX (Swapped from Branding Studio)
    ========================================================================== */
 function initHeroVisuals() {
   const flowerCanvas = document.getElementById("esHeroGenCanvas");

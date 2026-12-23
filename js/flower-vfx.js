@@ -1,5 +1,5 @@
 /**
- * Shared Generative DesignStudio.png Botanical Scanner & Particle VFX
+ * Shared Generative DesignStudio.webp Botanical Scanner & Particle VFX
  */
 export function createFlowerHeroVfx({ canvas, heroTrackEl = null, reducedMotion = false } = {}) {
   const REDUCED_MOTION = reducedMotion;
@@ -17,7 +17,7 @@ export function createFlowerHeroVfx({ canvas, heroTrackEl = null, reducedMotion 
 
   const img = new Image();
   img.crossOrigin = "anonymous";
-  img.src = "./assets/DesignStudio.png";
+  img.src = "./assets/DesignStudio.webp";
 
   let vw = 0;
   let vh = 0;
@@ -43,7 +43,7 @@ export function createFlowerHeroVfx({ canvas, heroTrackEl = null, reducedMotion 
   let smPtrX = -999;
   let smPtrY = -999;
 
-  // Curated botanical focal points on DesignStudio.png:
+  // Curated botanical focal points on DesignStudio.webp:
   // 2 prominent large clarity windows (index 0 & 1) + 7 compact varied micro-boxes!
   const LARGE_ANCHORS = [
     { u: 0.44, v: 0.34, w: 0.25, h: 0.23 }, // Large clarity frame — vibrant orange crown petals
@@ -319,7 +319,7 @@ export function createFlowerHeroVfx({ canvas, heroTrackEl = null, reducedMotion 
 
     ctx.clearRect(0, 0, vw, vh);
 
-    // LAYER A: Soft Atmospheric Base Silhouette of DesignStudio.png (Clear & unmistakable!)
+    // LAYER A: Soft Atmospheric Base Silhouette of DesignStudio.webp (Clear & unmistakable!)
     ctx.save();
     ctx.globalAlpha = 0.44;
     ctx.drawImage(crispCanvas, flowerX, fy, flowerW, flowerH);

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createAuroraJellyfishEmbedded } from "./aurora-jellyfish.js?v=20261223n";
 
 /**
- * Interactive Bioluminescent Jellyfish for Section 2 ("100% B2B" / 100B2B.jpg)
+ * Interactive Bioluminescent Jellyfish for Section 2 ("100% B2B" / 100B2B.webp)
  * Uses our exact Stage 3 jellyfish model & original aurora-jellyfish.js
  * biological heading + bell-pulse propulsion with full click-to-swim!
  */

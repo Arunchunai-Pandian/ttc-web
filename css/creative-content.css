@@ -79,7 +79,7 @@ body.cc-page {
   background: transparent;
   font-family: var(--font-editorial);
   font-size: clamp(92px, 24.8vw, 440px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.76;
   letter-spacing: -0.045em;
   color: #ffffff;
