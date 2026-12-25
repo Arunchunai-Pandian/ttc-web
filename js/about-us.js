@@ -88,6 +88,7 @@ function initAboutSectionLock() {
     document.getElementById("about-superpower"),
     document.getElementById("about-woman-first"),
     document.getElementById("about-team"),
+    document.getElementById("about-team-group"),
     document.getElementById("contact"),
   ].filter(Boolean);
 
@@ -241,6 +242,213 @@ function initAboutSectionLock() {
 }
 
 initAboutSectionLock();
+
+/* ==========================================================================
+   1B. Growth Accelerators — Interactive Horizontal Portrait Accordion
+   ========================================================================== */
+function initTeamAccordion() {
+  const accordion = document.getElementById("abTeamAccordion");
+  if (!accordion) return;
+  const cards = Array.from(accordion.querySelectorAll(".ab-acc-card"));
+  if (!cards.length) return;
+
+  let activeIdx = Math.max(
+    0,
+    cards.findIndex((c) => c.classList.contains("is-active"))
+  );
+
+  function setActive(nextIdx) {
+    if (nextIdx === activeIdx || nextIdx < 0 || nextIdx >= cards.length) return;
+    cards[activeIdx].classList.remove("is-active");
+    cards[activeIdx].setAttribute("aria-expanded", "false");
+    activeIdx = nextIdx;
+    cards[activeIdx].classList.add("is-active");
+    cards[activeIdx].setAttribute("aria-expanded", "true");
+  }
+
+  cards.forEach((card, idx) => {
+    card.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") setActive(idx);
+    });
+    card.addEventListener("focus", () => setActive(idx));
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      setActive(idx);
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setActive(idx);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = (idx + 1) % cards.length;
+        setActive(next);
+        cards[next].focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = (idx - 1 + cards.length) % cards.length;
+        setActive(prev);
+        cards[prev].focus();
+      }
+    });
+  });
+}
+
+initTeamAccordion();
+
+/* ==========================================================================
+   1C. Growth Accelerators — Interactive Group Portrait Hover Callouts
+   ========================================================================== */
+function initTeamGroupPortrait() {
+  const stage = document.getElementById("abGroupStage");
+  if (!stage) return;
+
+  const MEMBERS = {
+    jayan: {
+      lines: ["JAYAN", "NARAYANAN"],
+      role: "Managing Director",
+      linkedin: "https://www.linkedin.com/in/jayannarayanan/",
+      side: "left",
+      topPct: 50,
+      pin: [420, 625],
+    },
+    jessy: {
+      lines: ["JESSY S"],
+      role: "Director – Growth",
+      linkedin: "https://www.linkedin.com/in/jessy-s-01a55a174/",
+      side: "left",
+      topPct: 44,
+      pin: [820, 395],
+    },
+    nithya: {
+      lines: ["NITHYA", "RADHAKRISHNAN"],
+      role: "Chief Experience Officer",
+      linkedin: "https://www.linkedin.com/in/nithyaradhakrishnan/",
+      side: "left",
+      topPct: 62,
+      pin: [605, 725],
+    },
+    bhaskar: {
+      lines: ["BHASKAR N"],
+      role: "Chief Operations Officer",
+      linkedin: "https://www.linkedin.com/in/bhaskar2312/",
+      side: "right",
+      topPct: 50,
+      pin: [1310, 365],
+    },
+    bala: {
+      lines: ["BALA", "KUMAR"],
+      role: "Design Outcome Head",
+      linkedin: "https://www.linkedin.com/in/balakumarv/",
+      side: "right",
+      topPct: 48,
+      pin: [1735, 515],
+    },
+    reshma: {
+      lines: ["RESHMA", "BUDHIA"],
+      role: "Chief Executive Officer",
+      linkedin: "https://www.linkedin.com/in/reshmabudhia/",
+      side: "right",
+      topPct: 60,
+      pin: [1155, 695],
+    },
+    roshnie: {
+      lines: ["ROSHNIE", "VENKATRAMAN"],
+      role: "Chief Storyteller",
+      linkedin: "https://www.linkedin.com/in/roshnie-venkataraman-71b75616/",
+      side: "right",
+      topPct: 64,
+      pin: [1525, 735],
+    },
+  };
+
+  const leftEl = document.getElementById("abCalloutLeft");
+  const leftName = document.getElementById("abCalloutLeftName");
+  const leftRole = document.getElementById("abCalloutLeftRole");
+  const leftLi = document.getElementById("abCalloutLeftLi");
+
+  const rightEl = document.getElementById("abCalloutRight");
+  const rightName = document.getElementById("abCalloutRightName");
+  const rightRole = document.getElementById("abCalloutRightRole");
+  const rightLi = document.getElementById("abCalloutRightLi");
+
+  const pinRing = document.getElementById("abGroupPinRing");
+  const pinDot = document.getElementById("abGroupPinDot");
+
+  const hitPolys = Array.from(stage.querySelectorAll(".ab-group-hit"));
+  const rosterBtns = Array.from(stage.querySelectorAll(".ab-roster-btn"));
+
+  let activeKey = "jayan";
+
+  function setActiveMember(key) {
+    const info = MEMBERS[key];
+    if (!info) return;
+    activeKey = key;
+
+    const isLeft = info.side === "left";
+    const targetEl = isLeft ? leftEl : rightEl;
+    const otherEl = isLeft ? rightEl : leftEl;
+    const nameEl = isLeft ? leftName : rightName;
+    const roleEl = isLeft ? leftRole : rightRole;
+    const liEl = isLeft ? leftLi : rightLi;
+
+    if (nameEl) nameEl.innerHTML = info.lines.join("<br />");
+    if (roleEl) roleEl.textContent = info.role;
+    if (liEl) {
+      liEl.href = info.linkedin;
+      liEl.setAttribute("aria-label", `${info.lines.join(" ")} on LinkedIn`);
+    }
+    if (targetEl) {
+      targetEl.style.setProperty("--callout-top", `${info.topPct}%`);
+      targetEl.classList.add("is-visible");
+    }
+    if (otherEl) {
+      otherEl.classList.remove("is-visible");
+    }
+
+    if (pinRing && pinDot && info.pin) {
+      pinRing.setAttribute("cx", String(info.pin[0]));
+      pinRing.setAttribute("cy", String(info.pin[1]));
+      pinDot.setAttribute("cx", String(info.pin[0]));
+      pinDot.setAttribute("cy", String(info.pin[1]));
+    }
+
+    hitPolys.forEach((p) => {
+      const match = p.dataset.member === key;
+      p.classList.toggle("is-active", match);
+    });
+    rosterBtns.forEach((b) => {
+      const match = b.dataset.member === key;
+      b.classList.toggle("is-active", match);
+      b.setAttribute("aria-selected", String(match));
+    });
+  }
+
+  hitPolys.forEach((poly) => {
+    const key = poly.dataset.member;
+    poly.addEventListener("pointerenter", () => setActiveMember(key));
+    poly.addEventListener("focus", () => setActiveMember(key));
+    poly.addEventListener("click", () => setActiveMember(key));
+    poly.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setActiveMember(key);
+      }
+    });
+  });
+
+  rosterBtns.forEach((btn) => {
+    const key = btn.dataset.member;
+    btn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") setActiveMember(key);
+    });
+    btn.addEventListener("click", () => setActiveMember(key));
+  });
+
+  setActiveMember(activeKey);
+}
+
+initTeamGroupPortrait();
 
 /* ==========================================================================
    2. 3D Creative by Nature Hero (Scoped Strictly to #about-hero Track)
