@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bz-html">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,15 +9,15 @@
       content="Bizcom Studio by Toss The Coin — Turn your communication into a business advantage."
     />
 
-    <!-- Preload untouched high-quality Stage 1 & Stage 2 center portraits -->
-    <link rel="preload" as="image" href="./assets/BiZcomm/ModelBack.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="./assets/DO_Hero.webp" />
+    <!-- Preload aligned WebP portraits for continuous Three.js Stage 1 -> 2 -> 3 morph -->
+    <link rel="preload" as="image" href="./assets/BiZcomm/biz-confused.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./assets/BiZcomm/biz-confident.webp" />
 
     <!-- Shared TTC Design System Tokens + Global Header/Dropdowns -->
     <link rel="stylesheet" href="./css/styles.css?v=20261223ft10" />
     <!-- Dedicated Bizcom Studio Page Styles -->
-    <link rel="stylesheet" href="./css/bizcom-studio.css?v=20261223opt2" />
-    <link rel="stylesheet" href="./css/bizcom-design-outcomes.css?v=20261223opt2" />
+    <link rel="stylesheet" href="./css/bizcom-studio.css?v=20261227hero7" />
+    <link rel="stylesheet" href="./css/bizcom-design-outcomes.css?v=20261227s8" />
   </head>
   <body class="bz-page">
     <!-- ======================================================================
@@ -27,18 +27,27 @@
     <script src="./js/ttc-chrome.js?v=20261223ft10"></script>
 
     <!-- ======================================================================
-         UNIFIED 2-STAGE SCROLL-CHOREOGRAPHED BIZCOM STUDIO HERO
-         Stage 1 (data-stage="intro"): "Does this sound familiar?" + 8 glass cards
-         Stage 2 (data-stage="hero"):  "TURN YOUR COMMUNICATION..." + Portrait + Live Cards
+         NATIVE STICKY 3-STAGE BIZCOM STUDIO HERO TRACK (Matches Solutions/About Us)
+         Stage 1 ("intro"):   "DOES THIS SOUND FAMILIAR?" + 7 pain points
+         Stage 2 ("hero"):    "TURN YOUR COMMUNICATION..." + Portrait + Live Cards
+         Stage 3 ("designs"): 5 finished design slides fan out cleanly
          ====================================================================== -->
-    <main class="bz-hero" id="bizcom-hero" data-stage="intro" data-header-theme="dark" aria-label="Bizcom Studio Hero">
+    <div class="bz-hero-track" id="bzHeroTrack">
+      <span class="bz-snap-stop bz-snap-hero-1" aria-hidden="true"></span>
+      <span class="bz-snap-stop bz-snap-hero-2" aria-hidden="true"></span>
+      <span class="bz-snap-stop bz-snap-hero-3" aria-hidden="true"></span>
+      <main class="bz-hero" id="bizcom-hero" data-stage="intro" data-header-theme="light" aria-label="Bizcom Studio Hero">
       <!-- Continuous Layer 0: WebGL TTC Dark Blue Gradient + Particles + TTC Glyphs -->
       <div class="bz-canvas-wrap" id="bzCanvasWrap" aria-hidden="true"></div>
 
       <!-- ====================================================================
-           STAGE 1: INTRO — 7-Point Editorial Constellation + ModelBack.webp
+           STAGE 1: INTRO — "DOES THIS SOUND FAMILIAR?" + 7-Point Constellation
            ==================================================================== -->
       <section class="bz-intro-stage" id="bzIntroStage" aria-label="Common business communication challenges">
+        <div class="bz-intro-title-wrap">
+          <h2 class="bz-intro-title" id="bzIntroTitle">DOES THIS SOUND FAMILIAR?</h2>
+        </div>
+
         <div class="bz-intro-constellation" id="bzIntroConstellation">
           <!-- 1. Top-Center (Electric Cyan) -->
           <div class="bz-const-slot bz-c-top-center">
@@ -97,20 +106,6 @@
           </div>
         </div>
 
-        <!-- Foreground Center-Bottom Anchor (z-index 5): ModelBack.webp Facing Into the Problem Field -->
-        <div class="bz-intro-model-layer" id="bzIntroModelLayer">
-          <img
-            src="./assets/BiZcomm/ModelBack.webp"
-            alt="Bizcom specialist facing business communication challenges"
-            class="bz-intro-model-img"
-            id="bzIntroModelImg"
-            width="1500"
-            height="2000"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </div>
-
         <!-- Subtle Clickable Scroll Cue -->
         <button
           type="button"
@@ -152,19 +147,9 @@
           </p>
         </div>
 
-        <!-- Untouched Original High-Quality Portrait + Laptop Generative FX Overlay (Stages 2 & 3) -->
-        <div class="bz-portrait-layer" id="bzPortraitLayer">
-          <img
-            src="./assets/DO_Hero.webp"
-            alt="Bizcom Studio specialist working on a laptop"
-            class="bz-portrait-img"
-            id="bzPortraitImg"
-            width="1500"
-            height="2000"
-            decoding="sync"
-            fetchpriority="high"
-          />
-          <canvas class="bz-laptop-fx-canvas" id="bzLaptopFxCanvas" aria-hidden="true"></canvas>
+        <!-- Continuous Three.js WebGL Portrait Layer (Stage 1 Eye-Tracking Confused -> Stage 2/3 Confident Morph) -->
+        <div class="bz-portrait-layer" id="bzPortraitLayer" aria-label="Bizcom Studio specialist transforming from confused to confident">
+          <canvas class="bz-portrait-webgl" id="bzPortraitWebgl" aria-hidden="true"></canvas>
         </div>
 
         <!-- Stage 3: 5 Finished Design Slides Emerging From Behind the Woman -->
@@ -452,12 +437,12 @@
                 <svg class="bz-bubble-tail" viewBox="0 0 26 20" width="24" height="18" aria-hidden="true">
                   <path
                     d="M2,0 L24,0 L4,18 C2.4,19.3 0.8,18.2 1.3,16.1 Z"
-                    fill="rgba(8, 28, 74, 0.54)"
+                    fill="rgba(255, 255, 255, 0.82)"
                   />
                   <path
                     d="M2,0.5 L1.3,16.1 C0.8,18.2 2.4,19.3 4,18 L23.5,0.5"
                     fill="none"
-                    stroke="rgba(176, 218, 255, 0.30)"
+                    stroke="rgba(0, 96, 189, 0.22)"
                     stroke-width="1"
                   />
                 </svg>
@@ -467,147 +452,488 @@
         </div>
       </section>
     </main>
+    </div>
 
     <!-- ======================================================================
          DESIGN OUTCOMES SECTIONS (Integrated below Bizcom Hero)
          ====================================================================== -->
     <div class="bz-do" id="bzDesignOutcomes">
-      <!-- 1. Trusted By Marquee Strip -->
-      <section class="do-strip" data-header-theme="light" aria-label="Trusted by">
-        <p class="do-strip-label">Trusted by teams at</p>
-        <div class="do-marquee">
-          <ul class="do-marquee-track"><li><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="NTT Data" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="Pitney Bowes" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="Citrix" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="Cognizant" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="Philips" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="Freshworks" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="Temenos" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="Murugappa" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="Aspire Systems" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="Cloud Software Group" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="" /></li></ul>
-        </div>
-      </section>
+      <!-- 2. Design Outcomes Full-Bleed Statement + Persistent Big Apple "hello." + Optically Balanced White Logo Marquee -->
+      <section class="do-answer" id="doAnswerSection" data-header-theme="dark" aria-labelledby="doAnswerTitle">
+        <div class="do-answer-bg" aria-hidden="true"></div>
+        <div class="do-answer-scrim" aria-hidden="true"></div>
 
-      <!-- 3. Answer -->
-      <section class="do-answer" data-header-theme="dark" aria-labelledby="doAnswerTitle">
         <div class="do-answer-stage">
-          <svg viewBox="0 0 100 100" class="do-answer-disc" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--do-yellow)" /></svg>
-          <svg viewBox="0 0 210 210" class="do-answer-arrows" aria-hidden="true"><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(0 0)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(110 0)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(0 110)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(110 110)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /></svg>
-          <svg class="do-answer-line" viewBox="0 0 1600 300" aria-hidden="true" preserveAspectRatio="none">
-            <path d="M0 260 C60 230 100 180 160 180 H900" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
-          </svg>
-          <img src="./assets/BiZcomm/do/img/answer-woman.webp" alt="" class="do-answer-woman" width="1100" height="1210" loading="lazy" />
-          <div class="do-answer-copy">
-            <p class="do-answer-kicker" data-do-reveal>Say hello to</p>
-            <h2 id="doAnswerTitle" class="do-answer-title" data-do-reveal>Design Outcomes.</h2>
-            <p class="do-answer-body" data-do-reveal>
+          <!-- Persistent Big Apple-Style Monolinear Cursive "hello." Stroke-Draw -->
+          <div class="do-hello-stage" id="doHelloStage" aria-hidden="true">
+            <svg class="do-hello-svg" viewBox="48 26 484 204" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                class="do-hello-stroke"
+                id="doHelloStroke"
+                d="M 88 42 C 80 102, 72 162, 64 212 C 72 164, 82 128, 108 126 C 132 124, 132 156, 124 192 C 118 216, 144 218, 172 192 C 196 170, 212 146, 200 130 C 188 116, 164 132, 162 166 C 160 202, 186 218, 216 208 C 248 196, 274 144, 290 92 C 300 60, 296 40, 282 42 C 266 44, 256 84, 252 148 C 248 196, 262 216, 286 212 C 314 206, 344 148, 362 92 C 372 60, 368 40, 354 42 C 338 44, 328 84, 324 148 C 320 196, 336 216, 364 210 C 384 204, 398 184, 404 162 C 412 132, 442 122, 464 138 C 484 152, 482 192, 456 210 C 428 226, 396 206, 400 170 C 404 138, 434 122, 464 132 C 482 138, 498 134, 518 124"
+                stroke="#ffffff"
+                stroke-width="15.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle class="do-hello-dot" id="doHelloDot" cx="508" cy="208" r="10.5" fill="#ffffff" />
+            </svg>
+          </div>
+
+          <!-- Editorial Copy Cascading Cleanly Below Persistent Big "hello." -->
+          <div class="do-answer-copy" id="doAnswerCopy">
+            <p class="do-answer-kicker">Say hello to</p>
+            <h2 id="doAnswerTitle" class="do-answer-title">Design Outcomes.</h2>
+            <p class="do-answer-body">
               We transform your ideas into clear, structured and high-impact communication.<br />
               Your brand. Your message. Our clarity.
             </p>
-            <p class="do-answer-promise" data-do-reveal>100% Consistency | 0% Compromise | Absolute Impact</p>
+            <p class="do-answer-promise">100% Consistency &nbsp;|&nbsp; 0% Compromise &nbsp;|&nbsp; Absolute Impact</p>
+          </div>
+        </div>
+
+        <div class="do-answer-marquee" aria-label="Trusted by teams at">
+          <p class="do-answer-marquee-kicker">Trusted by teams at</p>
+          <div class="do-marquee">
+            <ul class="do-marquee-track"><li><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="NTT Data" style="--opt: 0.88" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="Pitney Bowes" style="--opt: 1.36" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="Citrix" style="--opt: 1.06" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="Cognizant" style="--opt: 0.86" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="Philips" style="--opt: 0.76" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="Freshworks" style="--opt: 0.92" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="Temenos" style="--opt: 0.72" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="Murugappa" style="--opt: 1.36" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="Aspire Systems" style="--opt: 1.04" loading="lazy" /></li><li><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="Cloud Software Group" style="--opt: 1.12" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="" style="--opt: 0.88" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="" style="--opt: 1.36" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="" style="--opt: 1.06" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="" style="--opt: 0.86" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="" style="--opt: 0.76" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="" style="--opt: 0.92" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="" style="--opt: 0.72" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="" style="--opt: 1.36" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="" style="--opt: 1.04" loading="lazy" /></li><li aria-hidden="true"><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="" style="--opt: 1.12" loading="lazy" /></li></ul>
           </div>
         </div>
       </section>
 
-      <!-- 4. System -->
-      <section class="do-system" data-header-theme="light" aria-labelledby="doSystemTitle">
-        <svg class="do-system-line" viewBox="0 0 1600 600" aria-hidden="true" preserveAspectRatio="none">
-          <path d="M0 300 C200 240 420 170 480 220 C540 290 420 470 560 520 C700 560 900 380 1100 250 C1300 120 1500 60 1560 160 C1620 260 1500 420 1380 470" fill="none" stroke="var(--do-peach-line)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-        </svg>
-        <div class="do-inner">
-          <h2 id="doSystemTitle" class="do-system-title" data-do-reveal>One system.<br />Three services.</h2>
-          <p class="do-system-sub" data-do-reveal>How Design Outcomes brings business and communication together</p>
-          <div class="do-system-grid">
-            <a href="#presentation" class="do-system-card" style="--accent:var(--do-c-presentation);" data-do-reveal>
-              <div class="do-system-art">
-                <span class="do-system-shape do-shape-mint" aria-hidden="true"></span>
-                <img src="./assets/BiZcomm/do/img/system-presentation.webp" alt="" width="609" height="555" loading="lazy" />
-              </div>
-              <h3 class="do-system-name">Presentation Services</h3>
-              <p class="do-system-verb">Deliver the impact</p>
-              <ul class="do-system-points">
-                <li>Transform content into visual communication</li>
-                <li>Design engaging, high-impact presentations</li>
-                <li>Drive understanding and decision-making</li>
-              </ul>
-              <span class="do-system-more">Explore presentations &rarr;</span>
-            </a>
-            <a href="#documentation" class="do-system-card" style="--accent:var(--do-c-documentation);" data-do-reveal>
-              <div class="do-system-art">
-                <span class="do-system-shape do-shape-sky" aria-hidden="true"></span>
-                <img src="./assets/BiZcomm/do/img/system-documentation.webp" alt="" width="469" height="645" loading="lazy" />
-              </div>
-              <h3 class="do-system-name">Documentation Services</h3>
-              <p class="do-system-verb">Structure the content</p>
-              <ul class="do-system-points">
-                <li>Organize information into clear formats</li>
-                <li>Create consistency across documents</li>
-                <li>Enable scalability and reuse</li>
-              </ul>
-              <span class="do-system-more">Explore documentation &rarr;</span>
-            </a>
-            <a href="#writing" class="do-system-card" style="--accent:var(--do-c-writing);" data-do-reveal>
-              <div class="do-system-art">
-                <span class="do-system-shape do-shape-lilac" aria-hidden="true"></span>
-                <img src="./assets/BiZcomm/do/img/system-writing.webp" alt="" width="520" height="606" loading="lazy" />
-              </div>
-              <h3 class="do-system-name">Business Writing Services</h3>
-              <p class="do-system-verb">Shape the message</p>
-              <ul class="do-system-points">
-                <li>Define ideas, narratives and key messages</li>
-                <li>Build storylines and communication structure</li>
-                <li>Clarify intent and audience alignment</li>
-              </ul>
-              <span class="do-system-more">Explore business writing &rarr;</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <!-- 3. ONE SYSTEM. THREE SERVICES. — Full-Bleed 3-Stage Interactive Accordion -->
+      <section class="do-sys-sec" id="doSystemSection" data-header-theme="light" data-active="none" aria-labelledby="doSystemTitle">
+        <header class="do-sys-header">
+          <h2 id="doSystemTitle" class="do-sys-title">
+            <span class="do-sys-t-dark">ONE SYSTEM.</span>
+            <span class="do-sys-t-purple">THREE SERVICES.</span>
+          </h2>
+          <p class="do-sys-sub">How Design Outcomes brings business and communication together.</p>
+        </header>
 
-      <!-- 5. Services -->
-      <div class="do-services">
-        <nav class="do-services-bar" aria-label="Services">
-          <div class="do-services-bar-inner">
-            <a href="#presentation" class="do-bar-item is-active" data-do-bar-link="presentation" aria-current="true">
-              <span>Presentation</span><span>Services</span>
-            </a>
-            <a href="#documentation" class="do-bar-item" data-do-bar-link="documentation">
-              <span>Documentation</span><span>Services</span>
-            </a>
-            <a href="#writing" class="do-bar-item" data-do-bar-link="writing">
-              <span>Business Writing</span><span>Services</span>
-            </a>
-          </div>
-        </nav>
-        <section id="presentation" class="do-svc-block do-theme-presentation" data-header-theme="dark" aria-labelledby="presentation-title"><div class="do-inner"><div class="do-svc-intro"><div class="do-art-presentation" data-do-reveal><img src="./assets/BiZcomm/do/img/presentation-hero.webp" alt="" class="do-art-person" width="551" height="956" loading="lazy" /><img src="./assets/BiZcomm/do/img/pres-sample-1.webp" alt="Sample slide: pathway to a carbon-neutral energy system" class="do-sample-a" width="560" height="278" loading="lazy" /><img src="./assets/BiZcomm/do/img/pres-sample-2.webp" alt="Sample slide: presentation template" class="do-sample-b" width="560" height="315" loading="lazy" /><img src="./assets/BiZcomm/do/img/pres-sample-3.webp" alt="Sample slide: financial projection chart" class="do-sample-c" width="541" height="296" loading="lazy" /></div><div class="do-svc-intro-copy"><h2 id="presentation-title" class="do-svc-promise" data-do-reveal>Turn ideas into presentations that drive understanding and decisions</h2><p class="do-svc-intro-body" data-do-reveal>We create presentations that engage your audience and support better decisions.</p></div></div><h3 class="do-svc-label">What we create</h3><ol class="do-rows"><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">01</span><span class="do-row-title">Business &amp; Strategic Presentations</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Leadership Decks</li><li>Strategy Presentations</li><li>Investor Decks</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">02</span><span class="do-row-title">Sales &amp; Client Presentations</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Pitch Decks</li><li>Sales Presentations</li><li>Proposals (RFP / RFI)</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">03</span><span class="do-row-title">Marketing &amp; Thought Leadership Presentations</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Webinars</li><li>Event Presentations</li><li>Thought Leadership Decks</li><li>Personal Branding</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">04</span><span class="do-row-title">Internal &amp; Training Presentations</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Training Decks</li><li>Onboarding Presentations</li><li>Internal Communications</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">05</span><span class="do-row-title">Product &amp; Technical Presentations</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Product Decks</li><li>Demo Presentations</li><li>Technical Walkthroughs</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">06</span><span class="do-row-title">Presentation Templates &amp; Motion Design</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Brand Template Creation</li><li>Demo Videos</li><li>Explainer Videos</li><li>Video Infographics</li></ul></details></li></ol><h3 class="do-svc-label">Choose your level</h3><div class="do-tabs" role="tablist" data-do-tabs="presentation" aria-label="Presentations levels"><button type="button" role="tab" class="do-tab is-active" aria-selected="true" id="presentation-tab-0" aria-controls="presentation-panel-0"><span class="do-tab-level">Level 1</span><span class="do-tab-name">Slide Express</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="presentation-tab-1" aria-controls="presentation-panel-1"><span class="do-tab-level">Level 2</span><span class="do-tab-name">Slide Craft</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="presentation-tab-2" aria-controls="presentation-panel-2"><span class="do-tab-level">Level 3</span><span class="do-tab-name">Slide Impact</span></button></div><div class="do-panel is-active" role="tabpanel" data-do-panel-group="presentation" id="presentation-panel-0" aria-labelledby="presentation-tab-0"><p class="do-after-line"><strong>After:</strong> Brand-compliant presentations delivered at speed and scale.</p><div class="do-showcase-grid"><figure class="do-compare" style="--pos:50%;"><img src="./assets/BiZcomm/do/img/goro-level1.webp" alt="After · Slide Express: redesigned GORO slide" class="do-compare-img" width="960" height="540" loading="lazy" /><img src="./assets/BiZcomm/do/img/goro-before.webp" alt="Before: original GORO slide" class="do-compare-img do-compare-before" width="960" height="540" loading="lazy" /><span class="do-compare-tag-before">Before</span><span class="do-compare-tag-after">After · Slide Express</span><span class="do-compare-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" class="do-compare-range" aria-label="Drag to compare before and after" /></figure><ul class="do-points"><li>Consistent, visually aligned presentations</li><li>Slides formatted to brand guidelines</li><li>Uniformity across colors, fonts, layouts and styles</li><li>Reskinning of presentations across brand templates</li><li>Proofreading and basic content check</li></ul></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="presentation" id="presentation-panel-1" aria-labelledby="presentation-tab-1"><p class="do-after-line"><strong>After:</strong> Visually engaging presentations that enhance your ideas and brand story.</p><div class="do-showcase-grid"><figure class="do-compare" style="--pos:50%;"><img src="./assets/BiZcomm/do/img/goro-level2.webp" alt="After · Slide Craft: redesigned GORO slide" class="do-compare-img" width="960" height="540" loading="lazy" /><img src="./assets/BiZcomm/do/img/goro-before.webp" alt="Before: original GORO slide" class="do-compare-img do-compare-before" width="960" height="540" loading="lazy" /><span class="do-compare-tag-before">Before</span><span class="do-compare-tag-after">After · Slide Craft</span><span class="do-compare-handle" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" class="do-compare-range" aria-label="Drag to compare before and after" /></figure><ul class="do-points"><li>Decks designed for clarity and engagement</li><li>Use of graphics, icons, illustrations and imagery</li><li>Custom animations for smoother flow and storytelling</li><li>Context-driven layouts and design systems</li><li>Basic content refinement and structuring</li></ul></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="presentation" id="presentation-panel-2" aria-labelledby="presentation-tab-2"><p class="do-after-line"><strong>After:</strong> Story-driven presentations built to create high impact.</p><div class="do-showcase-grid"><figure class="do-video-wrap"><video class="do-video" src="./assets/BiZcomm/do/video/goro-level3.mp4" poster="./assets/BiZcomm/do/img/goro-level3-poster.webp" autoplay muted loop playsinline preload="none" aria-label="Slide Impact: animated GORO presentation"></video><figcaption class="do-video-before"><img src="./assets/BiZcomm/do/img/goro-before.webp" alt="Before: original GORO slide" width="960" height="540" /><span>Before</span></figcaption></figure><ul class="do-points"><li>Reimagining structure and flow based on business context</li><li>Storyboarding and narrative development</li><li>Deep content editing and message sharpening</li><li>Motion graphics and advanced visual storytelling</li></ul></div></div></div></section><section id="documentation" class="do-svc-block do-theme-documentation" data-header-theme="light" aria-labelledby="documentation-title"><div class="do-inner"><div class="do-svc-intro"><div class="do-art-doc" data-do-reveal><img src="./assets/BiZcomm/do/img/documentation-hero.webp" alt="Sample documents: brochure and report spreads" width="900" height="841" loading="lazy" /></div><div class="do-svc-intro-copy"><h2 id="documentation-title" class="do-svc-promise" data-do-reveal>Turn information into structured, usable documents</h2><p class="do-svc-intro-body" data-do-reveal>We bring clarity, consistency and usability to your documents.</p></div></div><h3 class="do-svc-label">What we create</h3><ol class="do-rows"><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">01</span><span class="do-row-title">Business &amp; Strategic Documents</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Reports</li><li>Strategy Documents</li><li>Whitepapers</li><li>eBooks</li><li>Insight Reports</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">02</span><span class="do-row-title">Sales &amp; Client Documents</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Proposals (RFP / RFI)</li><li>SoWs</li><li>Case Studies</li><li>Brochures</li><li>One-pagers</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">03</span><span class="do-row-title">Process &amp; Operational Documents</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>SOPs</li><li>Playbooks</li><li>Training Manuals</li><li>Knowledge Base Content</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">04</span><span class="do-row-title">Technical &amp; Functional Documents</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Technical Docs</li><li>User Guides</li><li>Specifications</li><li>Help Content</li><li>FAQs</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">05</span><span class="do-row-title">Corporate &amp; Compliance Documents</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Policies</li><li>Legal Documents</li><li>Compliance Docs</li><li>Handbooks</li><li>Board Reports</li></ul></details></li></ol><h3 class="do-svc-label">Choose your level</h3><div class="do-tabs" role="tablist" data-do-tabs="documentation" aria-label="Documentation levels"><button type="button" role="tab" class="do-tab is-active" aria-selected="true" id="documentation-tab-0" aria-controls="documentation-panel-0"><span class="do-tab-level">Level 1</span><span class="do-tab-name">Doc Express</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="documentation-tab-1" aria-controls="documentation-panel-1"><span class="do-tab-level">Level 2</span><span class="do-tab-name">Doc Craft</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="documentation-tab-2" aria-controls="documentation-panel-2"><span class="do-tab-level">Level 3</span><span class="do-tab-name">Doc Impact</span></button></div><div class="do-panel is-active" role="tabpanel" data-do-panel-group="documentation" id="documentation-panel-0" aria-labelledby="documentation-tab-0"><div class="do-level-split"><p class="do-level-headline">Brand-compliant documents delivered with speed and consistency.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Consistent, well-structured documents</li><li><span class="do-level-point-num">02</span>Aligned to brand guidelines and defined styles</li><li><span class="do-level-point-num">03</span>Uniformity across colors, fonts, layouts and formatting</li><li><span class="do-level-point-num">04</span>Reskinning across old and new brand templates</li><li><span class="do-level-point-num">05</span>Proofreading and basic content checks</li></ol></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="documentation" id="documentation-panel-1" aria-labelledby="documentation-tab-1"><div class="do-level-split"><p class="do-level-headline">Well-designed documents with structured flow and enhanced readability.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Custom-designed documents with clear structure and flow</li><li><span class="do-level-point-num">02</span>Context-driven layouts and formatting</li><li><span class="do-level-point-num">03</span>Use of graphics, icons, illustrations and imagery</li><li><span class="do-level-point-num">04</span>Content refinement and basic structuring</li><li><span class="do-level-point-num">05</span>Improved readability and visual hierarchy</li></ol></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="documentation" id="documentation-panel-2" aria-labelledby="documentation-tab-2"><div class="do-level-split"><p class="do-level-headline">High-impact documents built for clarity, storytelling and usability.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Template creation for consistency at scale</li><li><span class="do-level-point-num">02</span>Advanced layouts and data visualization</li><li><span class="do-level-point-num">03</span>Deep content editing and message clarity</li><li><span class="do-level-point-num">04</span>Publication and distribution-ready documents</li></ol></div></div></div></section><section id="writing" class="do-svc-block do-theme-writing" data-header-theme="light" aria-labelledby="writing-title"><div class="do-inner"><div class="do-svc-intro"><div class="do-art-writing" data-do-reveal><img src="./assets/BiZcomm/do/img/writing-hero.webp" alt="" width="1300" height="899" loading="lazy" /></div><div class="do-svc-intro-copy"><h2 id="writing-title" class="do-svc-promise" data-do-reveal>Turn raw ideas into clear, well-defined narratives</h2><p class="do-svc-intro-body" data-do-reveal>We shape your ideas, notes and discussions into structured communication.</p></div></div><h3 class="do-svc-label">What we create</h3><ol class="do-rows"><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">01</span><span class="do-row-title">Sales &amp; Client Communication</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Proposals &amp; RFP Responses</li><li>Case Studies</li><li>Capability Narratives</li><li>Client Communication Content</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">02</span><span class="do-row-title">Business &amp; Strategic Writing</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Strategy Documents</li><li>Executive Summaries</li><li>Insight Reports</li><li>Whitepapers</li><li>eBooks</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">03</span><span class="do-row-title">Product &amp; Technical Communication</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Product Messaging</li><li>Technical Narratives</li><li>Help Content</li><li>FAQs</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">04</span><span class="do-row-title">Leadership &amp; Executive Communication</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Leadership Messages</li><li>Executive Communication</li><li>Strategic Narratives</li><li>Townhall Content</li><li>Personal Branding Narratives</li></ul></details></li><li data-do-reveal><details class="do-row"><summary><span class="do-row-num">05</span><span class="do-row-title">Internal &amp; Organizational Communication</span><span class="do-row-plus" aria-hidden="true"></span></summary><ul class="do-row-items"><li>Internal Announcements</li><li>Change Communication</li><li>Policy &amp; Process Communication</li><li>Training &amp; Knowledge Content</li></ul></details></li></ol><h3 class="do-svc-label">Choose your level</h3><div class="do-tabs" role="tablist" data-do-tabs="writing" aria-label="Business Writing levels"><button type="button" role="tab" class="do-tab is-active" aria-selected="true" id="writing-tab-0" aria-controls="writing-panel-0"><span class="do-tab-level">Level 1</span><span class="do-tab-name">Narrative Express</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="writing-tab-1" aria-controls="writing-panel-1"><span class="do-tab-level">Level 2</span><span class="do-tab-name">Narrative Craft</span></button><button type="button" role="tab" class="do-tab" aria-selected="false" id="writing-tab-2" aria-controls="writing-panel-2"><span class="do-tab-level">Level 3</span><span class="do-tab-name">Narrative Impact</span></button></div><div class="do-panel is-active" role="tabpanel" data-do-panel-group="writing" id="writing-panel-0" aria-labelledby="writing-tab-0"><div class="do-level-split"><p class="do-level-headline">Clear, structured content delivered with speed and consistency.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Well-structured, easy-to-understand content</li><li><span class="do-level-point-num">02</span>Alignment to business context and tone</li><li><span class="do-level-point-num">03</span>Basic language refinement and clarity improvements</li><li><span class="do-level-point-num">04</span>Proofreading and grammar checks</li><li><span class="do-level-point-num">05</span>Formatting content for readability</li></ol></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="writing" id="writing-panel-1" aria-labelledby="writing-tab-1"><div class="do-level-split"><p class="do-level-headline">Refined content with improved clarity, flow and messaging.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Rewriting content for clarity and coherence</li><li><span class="do-level-point-num">02</span>Structuring ideas into logical flow</li><li><span class="do-level-point-num">03</span>Improving tone, language and readability</li><li><span class="do-level-point-num">04</span>Strengthening key messages and articulation</li><li><span class="do-level-point-num">05</span>Content refinement and consistency across sections</li></ol></div></div><div class="do-panel" role="tabpanel" data-do-panel-group="writing" id="writing-panel-2" aria-labelledby="writing-tab-2"><div class="do-level-split"><p class="do-level-headline">Strategic, narrative-led content designed to drive clarity and influence.</p><ol class="do-level-points"><li><span class="do-level-point-num">01</span>Developing storylines and communication frameworks</li><li><span class="do-level-point-num">02</span>Transforming raw inputs into clear, compelling narratives</li><li><span class="do-level-point-num">03</span>Deep content editing and message sharpening</li><li><span class="do-level-point-num">04</span>Tailoring communication for audience and intent</li><li><span class="do-level-point-num">05</span>Creating high-stakes, decision-driven content</li></ol></div></div></div></section>
-      </div>
-
-      <!-- 6. Proof -->
-      <section class="do-proof" data-header-theme="light" aria-labelledby="doProofTitle">
-        <div id="doProofPin" class="do-proof-pin">
-          <div class="do-proof-stage">
-            <div class="do-proof-left">
-              <h2 id="doProofTitle" class="do-proof-title">Built for speed, scale, security and consistency.</h2>
-              <div class="do-proof-extras">
-                <p><span class="do-proof-extra-val">50+</span> Creative problem solvers</p>
-                <p class="do-proof-iso">
-                  <img src="./assets/BiZcomm/do/img/iso-27001.png" alt="" width="48" height="48" class="do-iso-dark" />
-                  ISO 27001:2022 certified
-                </p>
+        <div class="do-sys-stack" id="doSysStack">
+          <!-- ================= 01 · PRESENTATION SERVICES (Stage 1: What we create -> Stage 2: 3-Tab Levels Showcase) ================= -->
+          <article class="do-sys-band do-band-1" id="presentation" data-service-idx="0" data-view="create" style="--svc-accent: #0060bd;">
+            <div class="do-band-head" role="button" tabindex="0" aria-expanded="false" aria-controls="doBandBody0">
+              <span class="do-band-num" aria-hidden="true">01</span>
+              <div class="do-band-meta">
+                <h3 class="do-band-title">Presentation Services</h3>
+                <p class="do-band-lead">Turn ideas into presentations that drive understanding and decisions</p>
+                <p class="do-band-desc">We create presentations that engage your audience and support better decisions.</p>
               </div>
-              <svg viewBox="0 0 400 200" class="do-proof-geo" aria-hidden="true"><g fill="none" stroke="#bfe8f5" stroke-width="1"><path d="M0 0 L100 100 H0 Z" /><path d="M105 0 L205 100 H105 Z" /><circle cx="260" cy="50" r="50" /><path d="M0 105 L100 205 H0 Z" /><path d="M105 105 L205 205 H105 Z" /><circle cx="260" cy="155" r="50" /><circle cx="365" cy="155" r="50" /></g></svg>
+              <div class="do-band-actions">
+                <span class="do-band-cue-open">Explore <span aria-hidden="true">+</span></span>
+                <button type="button" class="do-band-close" data-sys-close aria-label="Return to all services">&larr; All Services</button>
+              </div>
             </div>
-            <div class="do-proof-right">
-              <span class="do-proof-rule" aria-hidden="true"></span>
-              <div class="do-proof-art is-on" aria-hidden="true">
-                <svg viewBox="0 0 100 200" class="do-proof-shape" preserveAspectRatio="none"><path d="M100 0 A100 100 0 0 0 100 200 Z" fill="var(--do-sky-shape)" /></svg>
-                <img src="./assets/BiZcomm/do/img/stat-globe-man.webp" alt="" width="800" height="1092" loading="lazy" />
+
+            <div class="do-band-body" id="doBandBody0" aria-hidden="true">
+              <div class="do-band-viewport">
+                <div class="do-band-slides">
+                  <!-- View A (FIRST): Pro 3x2 Tonal Cards — What we create -->
+                  <div class="do-band-slide do-slide-create">
+                    <div class="do-create-head">
+                      <div class="do-create-head-left">
+                        <h4 class="do-create-label">What we create</h4>
+                        <p class="do-create-sub">Six presentation formats built for high-stakes business moments.</p>
+                      </div>
+                      <div class="do-view-pills" role="group" aria-label="Presentation views">
+                        <button type="button" class="do-view-pill is-active" data-view-btn="create" aria-pressed="true">What we create</button>
+                        <button type="button" class="do-view-pill" data-view-btn="levels" aria-pressed="false">Levels 1&ndash;3</button>
+                      </div>
+                    </div>
+                    <ol class="do-create-grid">
+                      <li class="do-create-item">
+                        <span class="do-create-num">01</span>
+                        <h5>Business &amp; Strategic Presentations</h5>
+                        <p>Leadership Decks &middot; Strategy Presentations &middot; Investor Decks</p>
+                      </li>
+                      <li class="do-create-item">
+                        <span class="do-create-num">02</span>
+                        <h5>Sales &amp; Client Presentations</h5>
+                        <p>Pitch Decks &middot; Sales Presentations &middot; Proposals (RFP / RFI)</p>
+                      </li>
+                      <li class="do-create-item">
+                        <span class="do-create-num">03</span>
+                        <h5>Marketing &amp; Thought Leadership</h5>
+                        <p>Webinars &middot; Event Presentations &middot; Thought Leadership Decks &middot; Personal Branding</p>
+                      </li>
+                      <li class="do-create-item">
+                        <span class="do-create-num">04</span>
+                        <h5>Internal &amp; Training Presentations</h5>
+                        <p>Training Decks &middot; Onboarding Presentations &middot; Internal Communications</p>
+                      </li>
+                      <li class="do-create-item">
+                        <span class="do-create-num">05</span>
+                        <h5>Product &amp; Technical Presentations</h5>
+                        <p>Product Decks &middot; Demo Presentations &middot; Technical Walkthroughs</p>
+                      </li>
+                      <li class="do-create-item">
+                        <span class="do-create-num">06</span>
+                        <h5>Templates &amp; Motion Design</h5>
+                        <p>Brand Template Creation &middot; Demo Videos &middot; Explainer Videos &middot; Video Infographics</p>
+                      </li>
+                    </ol>
+                  </div>
+
+                  <!-- View B (SECOND): Source + Large 3-Tab Level 1/2/3 Showcase + Right-Rail What We Do -->
+                  <div class="do-band-slide do-slide-levels">
+                    <div class="do-pres-stage">
+                      <!-- Left Column: Constant Source Reference -->
+                      <div class="do-pres-source">
+                        <div class="do-pres-source-head">
+                          <h4 class="do-pres-col-head">Source</h4>
+                          <span class="do-pres-before-tag">Before</span>
+                        </div>
+                        <figure class="do-pres-source-frame">
+                          <img src="./assets/BiZcomm/do/img/goro-level1.webp" alt="Original unformatted source slide" width="960" height="540" loading="lazy" />
+                        </figure>
+                        <p class="do-pres-source-cap">Original raw slide with dense bullets and flat layout prior to transformation.</p>
+                      </div>
+
+                      <!-- Center Column: Level 1 / Level 2 / Level 3 Tabs + Big Showcase Media -->
+                      <div class="do-pres-main">
+                        <div class="do-pres-tabs" role="tablist" aria-label="Presentation design levels">
+                          <button type="button" role="tab" class="do-pres-tab is-selected" data-lvl="0" aria-selected="true">
+                            <span>Level 1</span>
+                            <span class="do-pres-tab-sub">Express</span>
+                          </button>
+                          <button type="button" role="tab" class="do-pres-tab" data-lvl="1" aria-selected="false">
+                            <span>Level 2</span>
+                            <span class="do-pres-tab-sub">Craft</span>
+                          </button>
+                          <button type="button" role="tab" class="do-pres-tab" data-lvl="2" aria-selected="false">
+                            <span>Level 3</span>
+                            <span class="do-pres-tab-sub">Impact</span>
+                          </button>
+                        </div>
+
+                        <div class="do-pres-viewer">
+                          <figure class="do-pres-media is-active" data-lvl-media="0">
+                            <img src="./assets/BiZcomm/do/img/goro-before.webp" alt="Level 1 Slide Express redesigned slide" width="960" height="540" loading="lazy" />
+                          </figure>
+                          <figure class="do-pres-media" data-lvl-media="1">
+                            <img src="./assets/BiZcomm/do/img/goro-level2.webp" alt="Level 2 Slide Craft visual storytelling slide" width="960" height="540" loading="lazy" />
+                          </figure>
+                          <figure class="do-pres-media" data-lvl-media="2">
+                            <video class="do-lvl-video" src="./assets/BiZcomm/do/video/goro-level3.mp4" poster="./assets/BiZcomm/do/img/goro-level3-poster.webp" muted loop playsinline preload="none" aria-label="Level 3 Slide Impact animated presentation"></video>
+                          </figure>
+                        </div>
+                      </div>
+
+                      <!-- Right Column: Dynamic WHAT WE DO Panel -->
+                      <aside class="do-pres-wwd" aria-live="polite">
+                        <h4 class="do-pres-wwd-title">WHAT WE DO</h4>
+
+                        <div class="do-pres-wwd-panel is-active" data-lvl-panel="0">
+                          <p class="do-pres-wwd-summary">Brand-compliant presentations delivered at speed and scale.</p>
+                          <ul class="do-pres-wwd-list">
+                            <li>Consistent, visually aligned presentations</li>
+                            <li>Slides formatted to brand guidelines</li>
+                            <li>Uniformity across colors, fonts, layouts and styles</li>
+                            <li>Reskinning of presentations across brand templates</li>
+                            <li>Proofreading and basic content check</li>
+                          </ul>
+                        </div>
+
+                        <div class="do-pres-wwd-panel" data-lvl-panel="1">
+                          <p class="do-pres-wwd-summary">Visually engaging presentations that enhance your ideas and brand story.</p>
+                          <ul class="do-pres-wwd-list">
+                            <li>Decks designed for clarity and engagement</li>
+                            <li>Use of graphics, icons, illustrations and imagery</li>
+                            <li>Custom animations for smoother flow and storytelling</li>
+                            <li>Context-driven layouts and design systems</li>
+                            <li>Basic content refinement and structuring</li>
+                          </ul>
+                        </div>
+
+                        <div class="do-pres-wwd-panel" data-lvl-panel="2">
+                          <p class="do-pres-wwd-summary">Story-driven presentations built to create high impact.</p>
+                          <ul class="do-pres-wwd-list">
+                            <li>Reimagining structure and flow based on business context</li>
+                            <li>Deep content editing and message sharpening</li>
+                            <li>Storyboarding and narrative development</li>
+                            <li>Motion graphics and advanced visual storytelling</li>
+                          </ul>
+                        </div>
+                      </aside>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="do-proof-art" aria-hidden="true">
-                <svg viewBox="0 0 100 100" class="do-proof-shape" preserveAspectRatio="none"><path d="M100 0 L100 100 L0 100 Z" fill="var(--do-mint)" /></svg>
-                <img src="./assets/BiZcomm/do/img/stat-megaphone-woman.webp" alt="" width="1100" height="1147" loading="lazy" />
+
+              <!-- Bottom-Right Play-Triangle Switcher: What we create <-> Levels 1-3 -->
+              <button type="button" class="do-slide-toggle" data-slide-toggle aria-label="Switch between What we create and Presentation Levels">
+                <span class="do-slide-toggle-text" data-toggle-label>Levels 1&ndash;3</span>
+                <span class="do-slide-tri" aria-hidden="true"></span>
+              </button>
+            </div>
+          </article>
+
+          <!-- ================= 02 · DOCUMENTATION SERVICES (Pro Single Stage: What We Create + All 3 Levels) ================= -->
+          <article class="do-sys-band do-band-2" id="documentation" data-service-idx="1" data-single-stage="true" style="--svc-accent: #00a66a;">
+            <div class="do-band-head" role="button" tabindex="0" aria-expanded="false" aria-controls="doBandBody1">
+              <span class="do-band-num" aria-hidden="true">02</span>
+              <div class="do-band-meta">
+                <h3 class="do-band-title">Documentation Services</h3>
+                <p class="do-band-lead">Turn information into structured, usable documents</p>
+                <p class="do-band-desc">We bring clarity, consistency and usability to your documents.</p>
               </div>
-              <div class="do-proof-art" aria-hidden="true">
-                <svg viewBox="0 0 100 100" class="do-proof-shape" preserveAspectRatio="none"><path d="M0 0 A100 100 0 0 1 100 100 L0 100 Z" fill="var(--do-lilac-shape)" /></svg>
-                <img src="./assets/BiZcomm/do/img/stat-clock-woman.webp" alt="" width="800" height="1202" loading="lazy" />
+              <div class="do-band-actions">
+                <span class="do-band-cue-open">Explore <span aria-hidden="true">+</span></span>
+                <button type="button" class="do-band-close" data-sys-close aria-label="Return to all services">&larr; All Services</button>
               </div>
-              <ul class="do-proof-stats">
-                <li class="do-proof-stat is-on"><span class="do-proof-val">150+</span><span class="do-proof-label">Clients served worldwide</span></li>
-                <li class="do-proof-stat"><span class="do-proof-val">14+</span><span class="do-proof-label">Years of communication expertise</span></li>
-                <li class="do-proof-stat"><span class="do-proof-val">24/7</span><span class="do-proof-label">Support across time zones</span></li>
-              </ul>
+            </div>
+
+            <div class="do-band-body" id="doBandBody1" aria-hidden="true">
+              <div class="do-single-stage">
+                <!-- Row 1: What We Create (5 Crisp Architectural Columns) -->
+                <div class="do-single-block">
+                  <div class="do-single-head">
+                    <h4 class="do-single-kicker">What we create</h4>
+                    <p class="do-single-sub">Structured document systems built for readability, compliance, and scale.</p>
+                  </div>
+                  <ol class="do-single-create-strip">
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">01</span>
+                      <h5>Business &amp; Strategic</h5>
+                      <p>Reports &middot; Strategy Docs &middot; Whitepapers &middot; eBooks &middot; Insight Reports</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">02</span>
+                      <h5>Sales &amp; Client</h5>
+                      <p>Proposals (RFP / RFI) &middot; SoWs &middot; Case Studies &middot; Brochures &middot; One-pagers</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">03</span>
+                      <h5>Process &amp; Operational</h5>
+                      <p>SOPs &middot; Playbooks &middot; Training Manuals &middot; Knowledge Base Content</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">04</span>
+                      <h5>Technical &amp; Functional</h5>
+                      <p>Technical Docs &middot; User Guides &middot; Specifications &middot; Help Content &middot; FAQs</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">05</span>
+                      <h5>Corporate &amp; Compliance</h5>
+                      <p>Policies &middot; Legal Docs &middot; Compliance &middot; Handbooks &middot; Board Reports</p>
+                    </li>
+                  </ol>
+                </div>
+
+                <!-- Row 2: All 3 Service Levels (Level 1 / Level 2 / Level 3) -->
+                <div class="do-single-block">
+                  <div class="do-single-head">
+                    <h4 class="do-single-kicker">Service Levels &middot; What we do</h4>
+                    <p class="do-single-sub">Choose the exact level of visual structure and editorial depth you need.</p>
+                  </div>
+                  <div class="do-tier-grid">
+                    <div class="do-tier-card">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Doc Express</h5>
+                        <span class="do-tier-lvl">Level 1</span>
+                      </div>
+                      <p class="do-tier-summary">Brand-compliant documents delivered with speed and consistency.</p>
+                      <ul class="do-tier-list">
+                        <li>Consistent, well-structured documents</li>
+                        <li>Aligned to brand guidelines and defined styles</li>
+                        <li>Uniformity across colors, fonts, layouts and formatting</li>
+                        <li>Reskinning across old and new brand templates</li>
+                        <li>Proofreading and basic content checks</li>
+                      </ul>
+                    </div>
+
+                    <div class="do-tier-card">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Doc Craft</h5>
+                        <span class="do-tier-lvl">Level 2</span>
+                      </div>
+                      <p class="do-tier-summary">Well-designed documents with structured flow and enhanced readability.</p>
+                      <ul class="do-tier-list">
+                        <li>Custom-designed documents with clear structure and flow</li>
+                        <li>Context-driven layouts and formatting</li>
+                        <li>Use of graphics, icons, illustrations and imagery</li>
+                        <li>Content refinement and basic structuring</li>
+                        <li>Improved readability and visual hierarchy</li>
+                      </ul>
+                    </div>
+
+                    <div class="do-tier-card is-featured">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Doc Impact</h5>
+                        <span class="do-tier-lvl">Level 3</span>
+                      </div>
+                      <p class="do-tier-summary">High-impact documents built for clarity, storytelling and usability.</p>
+                      <ul class="do-tier-list">
+                        <li>Template creation for consistency at scale</li>
+                        <li>Advanced layouts and data visualization</li>
+                        <li>Deep content editing and message clarity</li>
+                        <li>Publication and distribution-ready documents</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ================= 03 · BUSINESS WRITING SERVICES (Pro Single Stage: What We Create + All 3 Levels) ================= -->
+          <article class="do-sys-band do-band-3" id="writing" data-service-idx="2" data-single-stage="true" style="--svc-accent: #7c3e96;">
+            <div class="do-band-head" role="button" tabindex="0" aria-expanded="false" aria-controls="doBandBody2">
+              <span class="do-band-num" aria-hidden="true">03</span>
+              <div class="do-band-meta">
+                <h3 class="do-band-title">Business Writing Services</h3>
+                <p class="do-band-lead">Turn raw ideas into clear, well-defined narratives</p>
+                <p class="do-band-desc">We shape your ideas, notes and discussions into structured communication.</p>
+              </div>
+              <div class="do-band-actions">
+                <span class="do-band-cue-open">Explore <span aria-hidden="true">+</span></span>
+                <button type="button" class="do-band-close" data-sys-close aria-label="Return to all services">&larr; All Services</button>
+              </div>
+            </div>
+
+            <div class="do-band-body" id="doBandBody2" aria-hidden="true">
+              <div class="do-single-stage">
+                <!-- Row 1: What We Create (5 Crisp Architectural Columns) -->
+                <div class="do-single-block">
+                  <div class="do-single-head">
+                    <h4 class="do-single-kicker">What we create</h4>
+                    <p class="do-single-sub">Decision-driven writing crafted for clients, executives, and teams.</p>
+                  </div>
+                  <ol class="do-single-create-strip">
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">01</span>
+                      <h5>Sales &amp; Client</h5>
+                      <p>Proposals &amp; RFP Responses &middot; Case Studies &middot; Capability Narratives</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">02</span>
+                      <h5>Business &amp; Strategic</h5>
+                      <p>Strategy Docs &middot; Executive Summaries &middot; Insight Reports &middot; Whitepapers &middot; eBooks</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">03</span>
+                      <h5>Product &amp; Technical</h5>
+                      <p>Product Messaging &middot; Technical Narratives &middot; Help Content &middot; FAQs</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">04</span>
+                      <h5>Leadership &amp; Executive</h5>
+                      <p>Leadership Messages &middot; Strategic Narratives &middot; Townhall &middot; Personal Branding</p>
+                    </li>
+                    <li class="do-strip-item">
+                      <span class="do-strip-num">05</span>
+                      <h5>Internal &amp; Organizational</h5>
+                      <p>Internal Announcements &middot; Change Comm &middot; Policy &amp; Training Content</p>
+                    </li>
+                  </ol>
+                </div>
+
+                <!-- Row 2: All 3 Service Levels (Level 1 / Level 2 / Level 3) -->
+                <div class="do-single-block">
+                  <div class="do-single-head">
+                    <h4 class="do-single-kicker">Service Levels &middot; What we do</h4>
+                    <p class="do-single-sub">From swift structural alignment to high-stakes strategic storytelling.</p>
+                  </div>
+                  <div class="do-tier-grid">
+                    <div class="do-tier-card">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Narrative Express</h5>
+                        <span class="do-tier-lvl">Level 1</span>
+                      </div>
+                      <p class="do-tier-summary">Clear, structured content delivered with speed and consistency.</p>
+                      <ul class="do-tier-list">
+                        <li>Well-structured, easy-to-understand content</li>
+                        <li>Alignment to business context and tone</li>
+                        <li>Basic language refinement and clarity improvements</li>
+                        <li>Proofreading and grammar checks</li>
+                        <li>Formatting content for readability</li>
+                      </ul>
+                    </div>
+
+                    <div class="do-tier-card">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Narrative Craft</h5>
+                        <span class="do-tier-lvl">Level 2</span>
+                      </div>
+                      <p class="do-tier-summary">Refined content with improved clarity, flow and messaging.</p>
+                      <ul class="do-tier-list">
+                        <li>Rewriting content for clarity and coherence</li>
+                        <li>Structuring ideas into logical flow</li>
+                        <li>Improving tone, language and readability</li>
+                        <li>Strengthening key messages and articulation</li>
+                        <li>Content refinement and consistency across sections</li>
+                      </ul>
+                    </div>
+
+                    <div class="do-tier-card is-featured">
+                      <div class="do-tier-top">
+                        <h5 class="do-tier-name">Narrative Impact</h5>
+                        <span class="do-tier-lvl">Level 3</span>
+                      </div>
+                      <p class="do-tier-summary">Strategic, narrative-led content built to drive clarity and influence.</p>
+                      <ul class="do-tier-list">
+                        <li>Developing storylines and communication frameworks</li>
+                        <li>Transforming raw inputs into clear, compelling narratives</li>
+                        <li>Deep content editing and message sharpening</li>
+                        <li>Tailoring communication for audience and intent</li>
+                        <li>Creating high-stakes, decision-driven content</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Proof — By the Numbers (About Us Layout + Light 100B2B Background) -->
+      <section class="do-proof" id="doProofSection" data-header-theme="light" aria-labelledby="doProofTitle">
+        <div class="do-proof-bg" aria-hidden="true"></div>
+        <div class="do-proof-scrim" aria-hidden="true"></div>
+
+        <div class="do-inner do-proof-inner">
+          <div class="do-proof-head" data-do-reveal>
+            <p class="do-proof-kicker">By the Numbers</p>
+            <h2 id="doProofTitle" class="do-proof-title">
+              Built for speed, scale,<br />security and consistency.
+            </h2>
+          </div>
+
+          <div class="do-proof-stats-grid" data-do-reveal>
+            <div class="do-proof-stat-item">
+              <span class="do-proof-val">150+</span>
+              <span class="do-proof-label">Clients served<br />worldwide</span>
+            </div>
+            <div class="do-proof-stat-item">
+              <span class="do-proof-val">14+</span>
+              <span class="do-proof-label">Years of communication<br />expertise</span>
+            </div>
+            <div class="do-proof-stat-item">
+              <span class="do-proof-val">24/7</span>
+              <span class="do-proof-label">Support across<br />time zones</span>
+            </div>
+          </div>
+
+          <div class="do-proof-credentials" data-do-reveal>
+            <div class="do-proof-cred-item">
+              <div class="do-proof-cred-circle">
+                <img src="./assets/team/bse.svg" class="do-proof-cred-bse" alt="BSE Listed — The Power of Vibrance" loading="lazy" />
+              </div>
+              <div>
+                <strong>BSE Listed Company</strong>
+                <span>Public-market accountability, scale &amp; transparency</span>
+              </div>
+            </div>
+            <div class="do-proof-cred-item">
+              <div class="do-proof-cred-circle">
+                <img src="./assets/team/iso.svg" alt="ISO 27001:2022 Certified" loading="lazy" />
+              </div>
+              <div>
+                <strong>ISO 27001:2022 Certified</strong>
+                <span>Enterprise-grade information security &amp; governance</span>
+              </div>
             </div>
           </div>
         </div>
@@ -656,7 +982,7 @@
         <svg viewBox="0 0 210 210" class="do-logo-wall-arrows" aria-hidden="true"><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(0 0)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(110 0)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(0 110)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /><path d="M14 4 H86 a10 10 0 0 1 10 10 V86 a10 10 0 0 1 -20 0 V38 L21 93 a10 10 0 0 1 -14 -14 L62 24 H14 a10 10 0 0 1 0 -20 Z" transform="translate(110 110)" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" /></svg>
         <div class="do-inner">
           <p class="do-logo-wall-label" data-do-reveal>150+ clients, including</p>
-          <ul class="do-logo-grid"><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="NTT Data" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="Pitney Bowes" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="Citrix" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-04.png" alt="L&amp;T Valves" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-05.png" alt="FLSmidth" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-06.png" alt="Wavicle" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-07.png" alt="Anko" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-08.png" alt="iBUS" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="Aspire Systems" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-10.png" alt="Brakes India" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-11.png" alt="TSF" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="Cognizant" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="Murugappa" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-14.png" alt="PDI" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-15.png" alt="Zuci" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="Cloud Software Group" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="Philips" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="Temenos" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-19.png" alt="Avya" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-20.png" alt="Cloudrho" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="Freshworks" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-22.png" alt="ReFrame Solutions" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-23.png" alt="Jeavio" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-24.png" alt="Stralto" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-25.png" alt="Ewolv" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-26.png" alt="Promantus" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-27.png" alt="Education Elements" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-28.png" alt="Doyensys" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-29.png" alt="Symali" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-30.png" alt="SchaeferCity.ai" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-31.png" alt="Lockstep" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-32.png" alt="Assembly" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-33.png" alt="WHC" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-34.png" alt="ThoughtFocus" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-35.png" alt="Definian" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-36.png" alt="Endeavor4" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-37.png" alt="Digitech Services" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-38.png" alt="eCare Vault" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-39.png" alt="Client logo" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-40.png" alt="Karkhana" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-41.png" alt="HyperBlox" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-42.png" alt="Hillsboro Aero Academy" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-43.png" alt="Quiktrak" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-44.png" alt="TEL Turbo Energy" loading="lazy" /></li></ul>
+          <ul class="do-logo-grid"><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-01.png" alt="NTT Data" style="--wopt: 0.94" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-02.png" alt="Pitney Bowes" style="--wopt: 1.32" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-03.png" alt="Citrix" style="--wopt: 0.90" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-04.png" alt="L&amp;T Valves" style="--wopt: 0.92" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-05.png" alt="FLSmidth" style="--wopt: 0.88" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-06.png" alt="Wavicle" style="--wopt: 0.88" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-07.png" alt="Anko" style="--wopt: 0.78" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-08.png" alt="iBUS" style="--wopt: 0.78" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-09.png" alt="Aspire Systems" style="--wopt: 0.88" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-10.png" alt="Brakes India" style="--wopt: 1.24" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-11.png" alt="TSF" style="--wopt: 1.22" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-12.png" alt="Cognizant" style="--wopt: 0.96" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-13.png" alt="Murugappa" style="--wopt: 1.26" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-14.png" alt="PDI" style="--wopt: 0.74" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-15.png" alt="Zuci" style="--wopt: 0.78" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-16.png" alt="Cloud Software Group" style="--wopt: 0.90" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-17.png" alt="Philips" style="--wopt: 0.78" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-18.png" alt="Temenos" style="--wopt: 0.82" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-19.png" alt="Avya" style="--wopt: 0.84" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-20.png" alt="Cloudrho" style="--wopt: 0.98" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-21.png" alt="Freshworks" style="--wopt: 0.96" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-22.png" alt="ReFrame Solutions" style="--wopt: 1.00" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-23.png" alt="Jeavio" style="--wopt: 0.86" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-24.png" alt="Stralto" style="--wopt: 0.80" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-25.png" alt="Ewolv" style="--wopt: 0.84" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-26.png" alt="Promantus" style="--wopt: 0.94" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-27.png" alt="Education Elements" style="--wopt: 0.90" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-28.png" alt="Doyensys" style="--wopt: 1.04" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-29.png" alt="Symali" style="--wopt: 0.88" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-30.png" alt="SchaeferCity.ai" style="--wopt: 0.96" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-31.png" alt="Lockstep" style="--wopt: 0.92" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-32.png" alt="Assembly" style="--wopt: 0.86" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-33.png" alt="WHC" style="--wopt: 0.78" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-34.png" alt="ThoughtFocus" style="--wopt: 1.00" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-35.png" alt="Definian" style="--wopt: 0.86" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-36.png" alt="Endeavor4" style="--wopt: 0.94" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-37.png" alt="Digitech Services" style="--wopt: 1.00" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-38.png" alt="eCare Vault" style="--wopt: 0.90" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-39.png" alt="Client logo" style="--wopt: 0.92" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-40.png" alt="Karkhana" style="--wopt: 0.92" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-41.png" alt="HyperBlox" style="--wopt: 0.94" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-42.png" alt="Hillsboro Aero Academy" style="--wopt: 0.84" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-43.png" alt="Quiktrak" style="--wopt: 1.12" loading="lazy" /></li><li data-do-reveal><img src="./assets/BiZcomm/do/img/logos/logo-44.png" alt="TEL Turbo Energy" style="--wopt: 1.24" loading="lazy" /></li></ul>
         </div>
       </section>
     </div>
@@ -714,7 +1040,7 @@
       }
     </script>
 
-    <script type="module" src="./js/bizcom-hero.js?v=20261223opt2"></script>
-    <script type="module" src="./js/bizcom-design-outcomes.js?v=20261223opt2"></script>
+    <script type="module" src="./js/bizcom-hero.js?v=20261227hero7"></script>
+    <script type="module" src="./js/bizcom-design-outcomes.js?v=20261227s8"></script>
   </body>
 </html>

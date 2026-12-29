@@ -4,21 +4,51 @@
    Stage 2 ("hero"):  "TURN YOUR COMMUNICATION..." + High-Res Portrait + Live Cards
    ========================================================================== */
 
+@media (min-width: 961px) {
+  html.bz-html {
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+  }
+}
+
 body.bz-page {
   overflow-x: clip;
   overflow-y: auto;
-  background-color: #03225c;
-  color: #ffffff;
+  background-color: #d6e9fc;
+  color: #11131a;
 }
 
-.bz-hero {
+/* Native Sticky Hero Track (Matches Solutions & About Us — Smooth Scroll, Zero Hijack!) */
+.bz-hero-track {
   position: relative;
-  width: 100vw;
+  width: 100%;
+  height: 320svh;
+  background: #d6e9fc;
+}
+
+.bz-snap-stop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+
+.bz-snap-hero-1 { top: 0; }
+.bz-snap-hero-2 { top: 110svh; }
+.bz-snap-hero-3 { top: 220svh; }
+
+.bz-hero {
+  position: sticky;
+  top: 0;
+  width: 100%;
   height: 100vh;
+  height: 100svh;
   height: 100dvh;
   min-height: 640px;
   overflow: hidden;
-  background-color: #03225c;
+  background: linear-gradient(150deg, #eef6ff 0%, #d4e8fd 52%, #bddbfc 100%);
   isolation: isolate;
 }
 
@@ -36,7 +66,7 @@ body.bz-page {
 }
 
 /* ==========================================================================
-   STAGE 1: INTRO — 7-Point Editorial Constellation + ModelBack.webp
+   STAGE 1: INTRO — "DOES THIS SOUND FAMILIAR?" + 7-Point Constellation
    ========================================================================== */
 .bz-intro-stage {
   position: absolute;
@@ -53,6 +83,48 @@ body.bz-page {
   pointer-events: none;
 }
 
+.bz-intro-title-wrap {
+  position: absolute;
+  top: clamp(216px, 34.5vh, 326px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88vw, 760px);
+  z-index: 7;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bz-intro-title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(24px, 3.15vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #0d111a;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.96);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.bz-intro-title.is-shown {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.bz-intro-title.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.96);
+  transition:
+    opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .bz-intro-constellation {
   position: absolute;
   inset: 0;
@@ -66,42 +138,42 @@ body.bz-page {
   user-select: none;
 }
 
-/* Exact Constellation Coordinates Matching Reference Composition */
+/* 7-Point Surrounding Constellation Framing the Center Peeking Portrait & Title */
 .bz-c-top-center {
-  top: clamp(118px, 19.8vh, 192px);
+  top: clamp(92px, 14.2vh, 142px);
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
 }
 
 .bz-c-upper-left {
-  top: clamp(190px, 29.8vh, 278px);
-  left: clamp(56px, 11.4vw, 178px);
+  top: clamp(162px, 24.5vh, 232px);
+  left: clamp(44px, 7.6vw, 136px);
 }
 
 .bz-c-upper-right {
-  top: clamp(190px, 29.8vh, 278px);
-  right: clamp(48px, 8.8vw, 146px);
+  top: clamp(162px, 24.5vh, 232px);
+  right: clamp(44px, 7.6vw, 136px);
 }
 
 .bz-c-mid-left {
-  top: clamp(325px, 50.8vh, 456px);
-  left: clamp(28px, 5.2vw, 88px);
+  top: clamp(304px, 47.5vh, 428px);
+  left: clamp(28px, 4.8vw, 84px);
 }
 
 .bz-c-mid-right {
-  top: clamp(325px, 50.8vh, 456px);
-  right: clamp(34px, 6.4vw, 108px);
+  top: clamp(304px, 47.5vh, 428px);
+  right: clamp(30px, 5.2vw, 94px);
 }
 
 .bz-c-lower-left {
-  top: clamp(468px, 72.2vh, 634px);
-  left: clamp(46px, 9.2vw, 152px);
+  top: clamp(456px, 71.5vh, 626px);
+  left: clamp(28px, 4.4vw, 76px);
 }
 
 .bz-c-lower-right {
-  top: clamp(468px, 72.2vh, 634px);
-  right: clamp(56px, 9.6vw, 158px);
+  top: clamp(456px, 71.5vh, 626px);
+  right: clamp(44px, 6.8vw, 128px);
 }
 
 /* Interactive Text Block with Mild Hover Zoom */
@@ -132,7 +204,7 @@ body.bz-page {
 }
 
 .bz-const-item.is-shown:hover {
-  transform: translate3d(0, 0, 0) scale(1.068);
+  transform: translate3d(0, 0, 0) scale(1.08);
 }
 
 .bz-const-item.is-exiting {
@@ -185,21 +257,21 @@ body.bz-page {
   font-size: clamp(13.5px, 1.2vw, 17.5px);
 }
 
-/* Exact Reference Colors */
+/* High-Contrast TTC Palette Adapted for Light-Blue Studio Backdrop */
 .bz-c-white {
-  color: #ffffff;
+  color: #0d111a;
 }
 
 .bz-c-cyan {
-  color: #16d9ff;
+  color: #0060bd;
 }
 
 .bz-c-sky {
-  color: #7cc6ff;
+  color: #153c78;
 }
 
 .bz-c-ice {
-  color: #93bfff;
+  color: #7c3e96;
 }
 
 /* Foreground Center-Bottom Anchor (z-index 5 > Marquee z-index 3): ModelBack.webp */
@@ -281,12 +353,12 @@ body.bz-page {
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(226, 240, 255, 0.72);
+  color: rgba(17, 19, 26, 0.62);
   transition: color 0.25s ease;
 }
 
 .bz-scroll-cue:hover .bz-scroll-cue-label {
-  color: #ffffff;
+  color: #0060bd;
 }
 
 .bz-scroll-cue-line {
@@ -294,7 +366,7 @@ body.bz-page {
   display: block;
   width: 1px;
   height: 26px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(17, 19, 26, 0.18);
   overflow: hidden;
 }
 
@@ -305,7 +377,7 @@ body.bz-page {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, transparent, #a8dcff, #ffffff);
+  background: linear-gradient(180deg, transparent, #0060bd, #0d111a);
   animation: bzScrollPulse 2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
 }
 
@@ -357,7 +429,7 @@ body.bz-page {
   line-height: 0.98;
   letter-spacing: -0.014em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #0d111a;
   opacity: 0;
   transform: translate3d(0, 22px, 0) scale(0.975);
   transition:
@@ -417,7 +489,7 @@ body.bz-page {
   font-weight: 500;
   line-height: 1.20;
   letter-spacing: -0.016em;
-  color: #ffffff;
+  color: #0d111a;
   transform: translate3d(0, 18px, 0);
   transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -435,15 +507,15 @@ body.bz-page {
   box-shadow: none;
   font-family: var(--font-editorial);
   font-size: clamp(12px, 1.02vw, 14.5px);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.06em;
-  color: #6ee7b7;
+  color: #0060bd;
   transform: translate3d(0, 14px, 0);
   transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bz-pillar-sep {
-  color: rgba(110, 231, 183, 0.48);
+  color: rgba(0, 96, 189, 0.42);
   font-weight: 300;
 }
 
@@ -458,77 +530,25 @@ body.bz-page {
   transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Untouched Original High-Quality Portrait (Foreground Anchor: z-index 6 > Raw & Design Layers z-index 4!) */
+/* Continuous Three.js WebGL Portrait Layer (Foreground Anchor: z-index 6 > Raw & Design Layers z-index 4!) */
 .bz-portrait-layer {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 6;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
   pointer-events: none;
   user-select: none;
 }
 
-.bz-portrait-img {
+.bz-portrait-webgl {
   display: block;
-  width: auto;
-  height: clamp(410px, 66.5vh, 690px);
-  max-width: none;
-  object-fit: contain;
-  object-position: bottom center;
-  transform-origin: bottom center;
-  opacity: 0;
-  transform: translate3d(0, 48px, 0) scale(0.955);
-  transition:
-    opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity, transform;
-}
-
-.bz-hero[data-stage="hero"] .bz-portrait-img,
-.bz-hero[data-stage="pull-mid"] .bz-portrait-img,
-.bz-hero[data-stage="pull-in"] .bz-portrait-img,
-.bz-hero[data-stage="designs"] .bz-portrait-img {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
-    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
-}
-
-/* Laptop-Focused Generative Digital Effect Overlay (Allows Slight Organic Spill Outside Laptop) */
-.bz-laptop-fx-canvas {
-  position: absolute;
-  left: -26%;
-  top: -4%;
-  width: 142%;
-  height: 108%;
-  z-index: 2;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0;
-  transform: translate3d(0, 48px, 0) scale(0.955);
-  transform-origin: bottom center;
-  transition:
-    opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity, transform;
 }
 
-.bz-hero[data-stage="hero"] .bz-laptop-fx-canvas,
-.bz-hero[data-stage="pull-mid"] .bz-laptop-fx-canvas,
-.bz-hero[data-stage="pull-in"] .bz-laptop-fx-canvas,
-.bz-hero[data-stage="designs"] .bz-laptop-fx-canvas {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.38s,
-    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
-}
-
-/* Stage 2 Floating Raw Inputs Layer (z-index 4 -> Physically Passes BEHIND DO_Hero.webp!) */
+/* Stage 2 Floating Raw Inputs Layer (z-index 4 -> Physically Passes BEHIND Woman!) */
 .bz-stage-layer {
   position: absolute;
   inset: 0;
@@ -778,34 +798,31 @@ body.bz-page {
 }
 
 /* --------------------------------------------------------------------------
-   Shared Translucent Frosted Glassmorphic Card System
-   (Used Across Both Stage 1 Question Cards & Stage 2 Live Data Cards)
+   Shared Translucent Frosted Glassmorphic Card System (Light-Blue Studio Theme)
    -------------------------------------------------------------------------- */
 .bz-glass-card {
   position: relative;
   border-radius: 14px;
   background: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(8, 26, 68, 0.32) 45%,
-    rgba(5, 18, 52, 0.42) 100%
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(240, 248, 255, 0.72) 55%,
+    rgba(224, 240, 255, 0.76) 100%
   );
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(176, 218, 255, 0.30);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(0, 96, 189, 0.18);
   box-shadow:
-    0 11px 22px rgba(1, 10, 34, 0.20),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(88, 170, 255, 0.26);
-  color: #ffffff;
+    0 14px 32px rgba(12, 42, 92, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  color: #0d111a;
 }
 
 .bz-glass-card:hover {
-  border-color: rgba(196, 230, 255, 0.46);
+  border-color: rgba(0, 96, 189, 0.34);
   box-shadow:
-    0 12px 24px rgba(1, 12, 40, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -1px 0 rgba(108, 186, 255, 0.38);
+    0 16px 36px rgba(12, 42, 92, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 /* Subtle dot-matrix grid texture inside glass cards */
@@ -813,7 +830,7 @@ body.bz-page {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: radial-gradient(rgba(128, 184, 255, 0.14) 0.75px, transparent 0.75px);
+  background-image: radial-gradient(rgba(0, 96, 189, 0.10) 0.75px, transparent 0.75px);
   background-size: 9px 9px;
   mask-image: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, 0.9) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 15%, rgba(0, 0, 0, 0.9) 100%);
@@ -821,7 +838,7 @@ body.bz-page {
   z-index: 1;
 }
 
-/* Signature electric-blue radiant bottom inner glow (gently breathing) */
+/* Soft sky-blue inner bottom glow */
 .bz-glass-glow {
   position: absolute;
   inset: 0;
@@ -841,8 +858,8 @@ body.bz-page {
   transform: translateX(-50%);
   background: radial-gradient(
     ellipse 58% 58% at 50% 85%,
-    rgba(22, 114, 255, 0.88) 0%,
-    rgba(10, 74, 232, 0.42) 44%,
+    rgba(0, 96, 189, 0.14) 0%,
+    rgba(43, 184, 246, 0.08) 48%,
     transparent 76%
   );
   filter: blur(8px);
@@ -892,9 +909,9 @@ body.bz-page {
 
 .bz-bal-label {
   font-size: 9.5px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.02em;
-  color: rgba(196, 214, 240, 0.68);
+  color: rgba(17, 19, 26, 0.58);
   margin-bottom: 4px;
 }
 
@@ -911,16 +928,16 @@ body.bz-page {
   align-items: baseline;
   gap: 3px;
   font-size: clamp(17px, 1.52vw, 22px);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1;
-  color: #ffffff;
+  color: #0d111a;
   font-variant-numeric: tabular-nums;
 }
 
 .bz-bal-curr {
   font-size: 0.86em;
-  color: rgba(214, 228, 255, 0.85);
+  color: #0060bd;
 }
 
 .bz-bal-pill {
@@ -929,14 +946,14 @@ body.bz-page {
   gap: 5px;
   font-size: 8.5px;
   font-weight: 500;
-  color: rgba(226, 238, 255, 0.86);
+  color: rgba(17, 19, 26, 0.78);
   white-space: nowrap;
 }
 
 .bz-us-flag {
   display: block;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 1px rgba(17, 19, 26, 0.14);
 }
 
 /* Animated 34-Bar Waveform Histogram */
@@ -959,9 +976,9 @@ body.bz-page {
   border-radius: 999px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(176, 212, 255, 0.72) 55%,
-    rgba(88, 154, 255, 0.34) 100%
+    #0060bd 0%,
+    rgba(0, 96, 189, 0.62) 55%,
+    rgba(43, 184, 246, 0.28) 100%
   );
   transform-origin: bottom center;
   transform: scaleY(var(--bar-h, 0.4));
@@ -972,11 +989,11 @@ body.bz-page {
 .bz-bar.is-lit {
   background: linear-gradient(
     180deg,
-    #ffffff 0%,
-    #a8dcff 52%,
-    rgba(74, 152, 255, 0.56) 100%
+    #004a94 0%,
+    #0060bd 52%,
+    rgba(43, 184, 246, 0.55) 100%
   );
-  box-shadow: 0 0 8px rgba(124, 198, 255, 0.55);
+  box-shadow: 0 0 8px rgba(0, 96, 189, 0.32);
 }
 
 .bz-bal-dates {
@@ -985,7 +1002,7 @@ body.bz-page {
   justify-content: space-between;
   font-size: 8.5px;
   font-weight: 400;
-  color: rgba(196, 214, 240, 0.7);
+  color: rgba(17, 19, 26, 0.58);
   padding-top: 2px;
 }
 
@@ -1000,9 +1017,9 @@ body.bz-page {
 
 .bz-tbl-title {
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
-  color: rgba(235, 243, 255, 0.92);
+  color: #0d111a;
   margin-bottom: 10px;
 }
 
@@ -1015,10 +1032,10 @@ body.bz-page {
 .bz-data-table thead th {
   font-size: 8px;
   font-weight: 500;
-  color: rgba(178, 200, 232, 0.66);
+  color: rgba(17, 19, 26, 0.52);
   text-align: right;
   padding: 0 3px 7px;
-  border-bottom: 1px solid rgba(145, 194, 255, 0.14);
+  border-bottom: 1px solid rgba(17, 19, 26, 0.10);
 }
 
 .bz-data-table thead th:first-child {
@@ -1031,16 +1048,16 @@ body.bz-page {
 }
 
 .bz-data-table tbody tr.is-highlighted {
-  background-color: rgba(58, 146, 255, 0.18);
+  background-color: rgba(0, 96, 189, 0.10);
 }
 
 .bz-data-table tbody td {
   font-size: 8.4px;
   font-weight: 400;
-  color: rgba(232, 242, 255, 0.88);
+  color: rgba(17, 19, 26, 0.82);
   text-align: right;
   padding: 6px 3px;
-  border-bottom: 1px solid rgba(145, 194, 255, 0.08);
+  border-bottom: 1px solid rgba(17, 19, 26, 0.06);
   white-space: nowrap;
   transition: color 0.35s ease;
 }
@@ -1053,16 +1070,16 @@ body.bz-page {
 .bz-data-table tbody td:first-child {
   text-align: left;
   padding-left: 4px;
-  color: rgba(206, 222, 245, 0.78);
+  color: rgba(17, 19, 26, 0.72);
 }
 
 .bz-data-table tbody tr.is-highlighted td {
-  color: #ffffff;
+  color: #0d111a;
 }
 
 .bz-data-table tbody tr.is-highlighted td:last-child {
-  color: #93d6ff;
-  font-weight: 500;
+  color: #0060bd;
+  font-weight: 600;
 }
 
 /* --------------------------------------------------------------------------
@@ -1086,7 +1103,7 @@ body.bz-page {
   bottom: -16px;
   z-index: 1;
   pointer-events: none;
-  filter: drop-shadow(0 8px 14px rgba(1, 10, 34, 0.38));
+  filter: drop-shadow(0 8px 14px rgba(12, 42, 92, 0.14));
 }
 
 .bz-feed-list {
@@ -1101,7 +1118,7 @@ body.bz-page {
   font-size: 7.7px;
   line-height: 1.42;
   font-weight: 400;
-  color: rgba(204, 222, 248, 0.72);
+  color: rgba(17, 19, 26, 0.68);
   padding: 1.5px 5px;
   margin: 0 -5px;
   border-radius: 5px;
@@ -1109,23 +1126,23 @@ body.bz-page {
 }
 
 .bz-feed-list li strong {
-  font-weight: 500;
-  color: rgba(242, 248, 255, 0.92);
+  font-weight: 600;
+  color: #0d111a;
 }
 
 .bz-feed-list li.is-active {
-  color: #ffffff;
-  background-color: rgba(66, 152, 255, 0.16);
+  color: #0d111a;
+  background-color: rgba(0, 96, 189, 0.10);
 }
 
 .bz-feed-list li.is-active strong {
-  color: #a8dcff;
+  color: #0060bd;
 }
 
 .bz-feed-list li.bz-feed-note {
   margin-top: 1px;
   font-size: 7.2px;
-  color: rgba(186, 208, 238, 0.58);
+  color: rgba(17, 19, 26, 0.50);
 }
 
 /* --------------------------------------------------------------------------

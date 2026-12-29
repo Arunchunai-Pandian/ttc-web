@@ -624,6 +624,24 @@ function initScrollEngine(stages) {
   let lastWheelDir = 0;
   let lastWheelAbsDelta = 0;
   let v1Sections = null;
+  let autoBeatTimer = null;
+
+  function cancelAutoBeat() {
+    if (autoBeatTimer !== null) {
+      clearTimeout(autoBeatTimer);
+      autoBeatTimer = null;
+    }
+  }
+
+  function scheduleAutoBeatToOne() {
+    cancelAutoBeat();
+    autoBeatTimer = setTimeout(() => {
+      autoBeatTimer = null;
+      if (currentStopIdx === 0 && activeBeat === 0 && (window.scrollY || 0) < 40) {
+        goToStop(1);
+      }
+    }, 2000);
+  }
 
   const isStage1ForwardHeld = (stepDir) => {
     if (stepDir <= 0 || currentStopIdx !== 1 || REDUCED_MOTION) return false;
@@ -802,6 +820,7 @@ function initScrollEngine(stages) {
   }
 
   function goToStop(stopIdx, duration = null) {
+    cancelAutoBeat();
     const prevIdx = currentStopIdx;
     const targetIdx = Math.max(0, Math.min(PAGE_STOPS.length - 1, stopIdx));
     const prevStop = PAGE_STOPS[prevIdx];
@@ -870,6 +889,7 @@ function initScrollEngine(stages) {
     v1Sections?.sync();
 
     const nearest = findNearestStopForY(y);
+    if (nearest !== 0) cancelAutoBeat();
     currentStopIdx = nearest;
     if (nearest < HERO_STOP_COUNT) {
       showHeroStop(nearest);
@@ -1063,7 +1083,8 @@ function initScrollEngine(stages) {
       smoothScrollTo(getStopY(hashStopIdx), 760);
     });
   } else {
-    const forceOpening = () => {
+    const forceOpening = (allowAuto = false) => {
+      if (!allowAuto && currentStopIdx !== 0) return;
       isProgrammaticScroll = true;
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       currentStopIdx = 0;
@@ -1073,12 +1094,13 @@ function initScrollEngine(stages) {
       setTimeout(() => {
         isProgrammaticScroll = false;
       }, 100);
+      if (allowAuto) scheduleAutoBeatToOne();
     };
-    forceOpening();
-    requestAnimationFrame(forceOpening);
-    window.addEventListener("load", forceOpening, { once: true });
+    forceOpening(true);
+    requestAnimationFrame(() => forceOpening(false));
+    window.addEventListener("load", () => forceOpening(false), { once: true });
     window.addEventListener("pageshow", (e) => {
-      if (e.persisted) forceOpening();
+      if (e.persisted) forceOpening(true);
     });
   }
 }

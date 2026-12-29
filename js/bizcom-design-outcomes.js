@@ -1,23 +1,24 @@
 /**
  * Bizcom Studio — Design Outcomes Interactive Module
- * Vanilla JS port of DesignOutcomes-v1-deck-faithful (below the hero):
  * - Header theme sync (.is-on-light over light sections, dark over hero/charcoal/slate)
- * - Scroll-linked reveals for Problem pains & Proof rotating stats
- * - Sticky Services morph bar active-section sync
- * - Service level tabs (Express / Craft / Impact)
- * - Before / After drag comparison slider
- * - Testimonial prev / next carousel
+ * - Section 2: Apple-style monolinear cursive "hello." stroke-draw intro -> copy reveal
+ * - Section 3: Full-bleed 3-stage interactive "ONE SYSTEM. THREE SERVICES." accordion
+ *   (Overview stack -> Expanded Levels/What-we-do -> Slide toggle to What-we-create)
+ * - Scroll-linked reveals & Testimonial prev/next carousel
  */
 
 function initHeaderThemeSync() {
   const header = document.getElementById("siteHeader");
   if (!header) return;
   const themed = Array.from(document.querySelectorAll("[data-header-theme]"));
+  const heroTrack = document.getElementById("bzHeroTrack");
   if (!themed.length) return;
 
   function sync() {
     const probeY = 36;
-    const pastHero = window.scrollY > window.innerHeight - 80;
+    const pastHero = heroTrack
+      ? heroTrack.getBoundingClientRect().bottom <= 80
+      : window.scrollY > window.innerHeight - 80;
     header.classList.toggle("is-past-hero", pastHero);
     let onLight = false;
     for (let i = 0; i < themed.length; i++) {
@@ -59,80 +60,199 @@ function initReveals() {
   items.forEach((el) => io.observe(el));
 }
 
-function initProofScroll() {
-  const pin = document.getElementById("doProofPin");
-  if (!pin) return;
-  const arts = Array.from(pin.querySelectorAll(".do-proof-art"));
-  const stats = Array.from(pin.querySelectorAll(".do-proof-stat"));
+function initAnswerHello() {
+  const section = document.getElementById("doAnswerSection");
+  const stroke = document.getElementById("doHelloStroke");
+  if (!section || !stroke) return;
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function setStep(step) {
-    arts.forEach((el, i) => el.classList.toggle("is-on", i === step));
-    stats.forEach((el, i) => el.classList.toggle("is-on", i === step));
+  if (reduced) {
+    section.classList.add("is-hello-done");
+    return;
   }
 
-  function update() {
-    if (reduced || window.innerWidth < 900) {
-      setStep(0);
-      return;
-    }
-    const r = pin.getBoundingClientRect();
-    const scrollable = Math.max(1, r.height - window.innerHeight);
-    const progress = Math.max(0, Math.min(1, -r.top / scrollable));
-    const step = Math.min(2, Math.floor(progress * 3));
-    setStep(step);
+  // Exact SVG path length for silky Apple stroke-dashoffset pen writing
+  const len = Math.ceil(stroke.getTotalLength ? stroke.getTotalLength() : 2400);
+  stroke.style.strokeDasharray = `${len}`;
+  stroke.style.strokeDashoffset = `${len}`;
+
+  let played = false;
+  function playSequence() {
+    if (played) return;
+    played = true;
+    // Trigger write-on next frame so browser picks up initial dashoffset cleanly
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        section.classList.add("is-hello-drawing");
+      });
+    });
+    // Keep big Apple "hello." permanently visible; cascade editorial copy cleanly below it
+    window.setTimeout(() => {
+      section.classList.add("is-hello-done");
+    }, 1450);
   }
 
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update, { passive: true });
-  update();
+  if (!("IntersectionObserver" in window)) {
+    playSequence();
+    return;
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          playSequence();
+          io.unobserve(section);
+        }
+      });
+    },
+    { threshold: 0.34 }
+  );
+  io.observe(section);
 }
 
-function initServicesBarAndTabs() {
-  const barLinks = Array.from(document.querySelectorAll("[data-do-bar-link]"));
-  const blocks = Array.from(document.querySelectorAll(".do-svc-block[id]"));
+function initSystemAccordion() {
+  const sec = document.getElementById("doSystemSection");
+  if (!sec) return;
+  const bands = Array.from(sec.querySelectorAll(".do-sys-band"));
+  if (!bands.length) return;
 
-  if (barLinks.length && blocks.length && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = entry.target.id;
-          barLinks.forEach((link) => {
-            const active = link.getAttribute("data-do-bar-link") === id;
-            link.classList.toggle("is-active", active);
-            if (active) link.setAttribute("aria-current", "true");
-            else link.removeAttribute("aria-current");
-          });
-        });
-      },
-      { rootMargin: "-42% 0px -50% 0px" }
-    );
-    blocks.forEach((b) => io.observe(b));
+  let activeIdx = -1;
+
+  function syncLevelVideos() {
+    bands.forEach((band, idx) => {
+      const vid = band.querySelector(".do-lvl-video");
+      if (!vid) return;
+      const isOpen = idx === activeIdx;
+      const inLevels = band.getAttribute("data-view") === "levels";
+      const activeMedia = band.querySelector(".do-pres-media.is-active .do-lvl-video");
+      if (isOpen && inLevels && activeMedia === vid) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
   }
 
-  document.querySelectorAll("[data-do-tabs]").forEach((group) => {
-    const svcId = group.getAttribute("data-do-tabs");
-    const tabs = Array.from(group.querySelectorAll("[role='tab']"));
-    const panels = Array.from(document.querySelectorAll(`[data-do-panel-group='${svcId}']`));
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener("click", () => {
-        tabs.forEach((t, i) => {
-          const on = i === idx;
-          t.classList.toggle("is-active", on);
-          t.setAttribute("aria-selected", String(on));
-        });
-        panels.forEach((p, i) => p.classList.toggle("is-active", i === idx));
+  function setBandView(band, view) {
+    if (band.hasAttribute("data-single-stage")) return;
+    band.setAttribute("data-view", view);
+    const label = band.querySelector("[data-toggle-label]");
+    if (label) {
+      label.textContent = view === "levels" ? "What we create" : "Levels 1–3";
+    }
+    band.querySelectorAll("[data-view-btn]").forEach((btn) => {
+      const isCur = btn.getAttribute("data-view-btn") === view;
+      btn.classList.toggle("is-active", isCur);
+      btn.setAttribute("aria-pressed", String(isCur));
+    });
+    syncLevelVideos();
+  }
+
+  function setBandLevel(band, lvlKey) {
+    const tabs = Array.from(band.querySelectorAll(".do-pres-tab[data-lvl]"));
+    const medias = Array.from(band.querySelectorAll("[data-lvl-media]"));
+    const panels = Array.from(band.querySelectorAll("[data-lvl-panel]"));
+
+    tabs.forEach((t) => {
+      const selected = t.getAttribute("data-lvl") === lvlKey;
+      t.classList.toggle("is-selected", selected);
+      t.setAttribute("aria-selected", String(selected));
+    });
+
+    medias.forEach((m) => {
+      m.classList.toggle("is-active", m.getAttribute("data-lvl-media") === lvlKey);
+    });
+
+    panels.forEach((p) => {
+      p.classList.toggle("is-active", p.getAttribute("data-lvl-panel") === lvlKey);
+    });
+
+    syncLevelVideos();
+  }
+
+  function setActiveService(nextIdx) {
+    activeIdx = nextIdx;
+    sec.setAttribute("data-active", activeIdx < 0 ? "none" : String(activeIdx));
+
+    bands.forEach((band, idx) => {
+      const isOpen = idx === activeIdx;
+      const isDocked = activeIdx >= 0 && !isOpen;
+      band.classList.toggle("is-open", isOpen);
+      band.classList.toggle("is-docked", isDocked);
+
+      const head = band.querySelector(".do-band-head");
+      const body = band.querySelector(".do-band-body");
+      if (head) head.setAttribute("aria-expanded", String(isOpen));
+      if (body) body.setAttribute("aria-hidden", String(!isOpen));
+
+      // Presentation always opens to "What we create" first (Level 1 preselected on Stage 2)
+      if (isOpen && !band.hasAttribute("data-single-stage")) {
+        setBandView(band, "create");
+        setBandLevel(band, "0");
+      }
+    });
+
+    if (activeIdx >= 0) {
+      const rect = sec.getBoundingClientRect();
+      if (Math.abs(rect.top) > 40) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    syncLevelVideos();
+  }
+
+  bands.forEach((band, idx) => {
+    const head = band.querySelector(".do-band-head");
+    const closeBtn = band.querySelector("[data-sys-close]");
+    const slideToggle = band.querySelector("[data-slide-toggle]");
+    const tabBtns = Array.from(band.querySelectorAll(".do-pres-tab[data-lvl]"));
+
+    if (head) {
+      head.addEventListener("click", (e) => {
+        if (e.target.closest("[data-sys-close]")) return;
+        if (activeIdx !== idx) setActiveService(idx);
+      });
+      head.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (activeIdx !== idx) setActiveService(idx);
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setActiveService(-1);
+      });
+    }
+
+    if (slideToggle) {
+      slideToggle.addEventListener("click", () => {
+        const cur = band.getAttribute("data-view") || "create";
+        setBandView(band, cur === "levels" ? "create" : "levels");
+      });
+    }
+
+    band.querySelectorAll("[data-view-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setBandView(band, btn.getAttribute("data-view-btn"));
+      });
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setBandLevel(band, btn.getAttribute("data-lvl"));
       });
     });
   });
 
-  document.querySelectorAll(".do-compare").forEach((fig) => {
-    const range = fig.querySelector(".do-compare-range");
-    if (!range) return;
-    range.addEventListener("input", () => {
-      fig.style.setProperty("--pos", `${range.value}%`);
-    });
+  // Escape key returns smoothly to Stage 1 Overview
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeIdx >= 0) {
+      setActiveService(-1);
+    }
   });
 }
 
@@ -154,9 +274,10 @@ function initTestimonials() {
   nextBtn?.addEventListener("click", () => show(idx + 1));
 }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    initHeaderThemeSync();
-    initReveals();
-    initServicesBarAndTabs();
-    initTestimonials();
-  });
+document.addEventListener("DOMContentLoaded", () => {
+  initHeaderThemeSync();
+  initReveals();
+  initAnswerHello();
+  initSystemAccordion();
+  initTestimonials();
+});

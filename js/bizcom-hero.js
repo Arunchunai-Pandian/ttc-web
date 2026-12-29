@@ -234,16 +234,20 @@ function initLiveDataCards() {
 }
 
 /* ==========================================================================
-   3. 3-Stage Scroll-Choreographed Sequencer (Intro Constellation -> Hero -> Designs)
-      - Stage 1 ("intro"): 7-point editorial constellation around ModelBack.webp
-        with mild hover zoom and crisp scroll handoff to Stage 2
-      - Stage 2 ("hero") <-> Stage 3 ("designs"): 3-scroll pull-in & fan-out
+   3. Native Scroll-Driven 3-Stage Sticky Hero Choreography
+      - Zero wheel hijack or cooldown locks: scrolls seamlessly like Solutions & About Us
+      - Continuous sticky scroll track (#bzHeroTrack, 320svh):
+        0.00..0.24 -> Stage 1 ("intro"): "DOES THIS SOUND FAMILIAR?" + 7 pain points
+        0.24..0.60 -> Stage 2 ("hero"): Confident morph + live frosted data cards
+        0.60..0.76 -> Pull-in ("pull-in"): Cards glide behind torso mid-scroll
+        0.76..1.00 -> Stage 3 ("designs"): 5 finished design slides fan out cleanly
    ========================================================================== */
-function initStageChoreography({ onStageChange }) {
+function initStageChoreography({ onStageChange, onScrollMorph }) {
+  const heroTrack = document.getElementById("bzHeroTrack");
   const heroRoot = document.getElementById("bizcom-hero");
   const introStage = document.getElementById("bzIntroStage");
   const mainStage = document.getElementById("bzMainStage");
-  const introModelImg = document.getElementById("bzIntroModelImg");
+  const introTitle = document.getElementById("bzIntroTitle");
   const scrollCue = document.getElementById("bzScrollCue");
   const designsHeader = document.getElementById("bzDesignsHeader");
   const designsLayer = document.getElementById("bzDesignsLayer");
@@ -253,10 +257,9 @@ function initStageChoreography({ onStageChange }) {
   );
   const pullSlots = Array.from(document.querySelectorAll(".bz-hero-slot, .bz-design-slot"));
 
-  let currentStage = "intro"; // "intro" | "hero" | "pull-mid" | "pull-in" | "designs"
-  let isTransitioning = false;
+  let currentStage = "";
   let pendingTimers = [];
-  let gestureCooldownUntil = 0;
+  let hasIntroPlayed = false;
 
   function clearPendingTimers() {
     pendingTimers.forEach((id) => window.clearTimeout(id));
@@ -269,7 +272,7 @@ function initStageChoreography({ onStageChange }) {
     return id;
   }
 
-  /* Compute exact pixel vector from each Stage 2 / Stage 3 card to behind DO_Hero.webp's torso */
+  /* Compute exact pixel vector from each Stage 2 / Stage 3 card to behind portrait torso */
   function computeBehindWomanVectors() {
     const targetX = window.innerWidth * 0.5;
     const targetY = window.innerHeight * 0.66;
@@ -287,110 +290,62 @@ function initStageChoreography({ onStageChange }) {
   computeBehindWomanVectors();
   window.addEventListener("resize", computeBehindWomanVectors, { passive: true });
 
-  /* --- Play Stage 1 Intro Entrance (ModelBack.webp rises + 7 constellation items appear) --- */
-  function playIntroEntrance(initialDelay = 60, onSettled = null) {
-    clearPendingTimers();
-    heroRoot.dataset.stage = "intro";
-    introStage?.setAttribute("aria-hidden", "false");
-    mainStage?.setAttribute("aria-hidden", "true");
-    designsHeader?.setAttribute("aria-hidden", "true");
-    designsLayer?.setAttribute("aria-hidden", "true");
-    designsHeader?.classList.remove("is-revealed");
-    designsLayer?.classList.remove("is-fanned");
-
-    introModelImg?.classList.remove("is-exiting", "is-visible");
-    scrollCue?.classList.remove("is-hidden");
-    constItems.forEach((item) => item.classList.remove("is-exiting", "is-shown"));
-
-    if (REDUCED_MOTION) {
-      introModelImg?.classList.add("is-visible");
-      constItems.forEach((item) => item.classList.add("is-shown"));
-      scrollCue?.classList.add("is-visible");
-      onStageChange("intro");
-      if (onSettled) onSettled();
-      return;
-    }
-
-    schedule(() => {
-      introModelImg?.classList.add("is-visible");
-    }, initialDelay);
-
-    const itemStagger = 85;
-    constItems.forEach((item, idx) => {
-      schedule(() => {
-        item.classList.add("is-shown");
-      }, initialDelay + 120 + idx * itemStagger);
-    });
-
-    const totalIntroMs = initialDelay + 120 + constItems.length * itemStagger;
-    schedule(() => {
-      scrollCue?.classList.add("is-visible");
-    }, totalIntroMs - 140);
-
-    if (onSettled) {
-      schedule(onSettled, Math.min(720, totalIntroMs - 100));
-    }
-
-    onStageChange("intro");
+  function getTrackMetrics() {
+    if (!heroTrack) return { top: 0, span: window.innerHeight * 2.2 };
+    const rect = heroTrack.getBoundingClientRect();
+    const span = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+    return { top: rect.top, span };
   }
 
-  /* --- Stage 1 -> Stage 2: Constellation exits -> ModelBack turns into DO_Hero.webp --- */
-  function goIntroToHero() {
-    if (currentStage !== "intro" || isTransitioning) return;
-    currentStage = "hero";
-    isTransitioning = true;
-    gestureCooldownUntil = performance.now() + 1250;
-    clearPendingTimers();
-    computeBehindWomanVectors();
-
-    scrollCue?.classList.remove("is-visible");
-    scrollCue?.classList.add("is-hidden");
-    introModelImg?.classList.remove("is-visible");
-    introModelImg?.classList.add("is-exiting");
-
-    if (REDUCED_MOTION) {
-      constItems.forEach((item) => {
-        item.classList.remove("is-shown");
-        item.classList.add("is-exiting");
-      });
-      heroRoot.dataset.stage = "hero";
-      introStage?.setAttribute("aria-hidden", "true");
-      mainStage?.setAttribute("aria-hidden", "false");
-      onStageChange("hero");
-      isTransitioning = false;
-      return;
-    }
-
-    const exitStagger = 45;
-    constItems.forEach((item, idx) => {
-      schedule(() => {
-        item.classList.remove("is-shown");
-        item.classList.add("is-exiting");
-      }, idx * exitStagger);
-    });
-
-    const heroRevealAt = constItems.length * exitStagger + 80;
-    schedule(() => {
-      heroRoot.dataset.stage = "hero";
-      introStage?.setAttribute("aria-hidden", "true");
-      mainStage?.setAttribute("aria-hidden", "false");
-      onStageChange("hero");
-    }, heroRevealAt);
-
-    schedule(() => {
-      isTransitioning = false;
-    }, heroRevealAt + 860);
-  }
-
-  /* --- 3-Scroll Smooth In & Out Choreography (hero <-> pull-mid <-> pull-in <-> designs) --- */
-  function setPullStep(nextStage, cooldownMs = 760) {
+  function applyStage(nextStage, immediate = false) {
+    if (nextStage === currentStage) return;
     currentStage = nextStage;
-    isTransitioning = true;
-    gestureCooldownUntil = performance.now() + cooldownMs;
     clearPendingTimers();
     computeBehindWomanVectors();
 
     heroRoot.dataset.stage = nextStage;
+
+    if (nextStage === "intro") {
+      introStage?.setAttribute("aria-hidden", "false");
+      mainStage?.setAttribute("aria-hidden", "true");
+      designsHeader?.setAttribute("aria-hidden", "true");
+      designsLayer?.setAttribute("aria-hidden", "true");
+      designsHeader?.classList.remove("is-revealed");
+      designsLayer?.classList.remove("is-fanned");
+      scrollCue?.classList.remove("is-hidden");
+
+      if (REDUCED_MOTION || immediate || hasIntroPlayed) {
+        introTitle?.classList.remove("is-exiting");
+        introTitle?.classList.add("is-shown");
+        constItems.forEach((item) => {
+          item.classList.remove("is-exiting");
+          item.classList.add("is-shown");
+        });
+        scrollCue?.classList.add("is-visible");
+      } else {
+        hasIntroPlayed = true;
+        schedule(() => introTitle?.classList.add("is-shown"), 80);
+        constItems.forEach((item, idx) => {
+          schedule(() => item.classList.add("is-shown"), 140 + idx * 75);
+        });
+        schedule(() => scrollCue?.classList.add("is-visible"), 140 + constItems.length * 75 - 100);
+      }
+      onStageChange("intro");
+      return;
+    }
+
+    // Leaving Stage 1 -> hide constellation & scroll cue cleanly
+    hasIntroPlayed = true;
+    scrollCue?.classList.remove("is-visible");
+    scrollCue?.classList.add("is-hidden");
+    introTitle?.classList.remove("is-shown");
+    introTitle?.classList.add("is-exiting");
+    constItems.forEach((item) => {
+      item.classList.remove("is-shown");
+      item.classList.add("is-exiting");
+    });
+    introStage?.setAttribute("aria-hidden", "true");
+    mainStage?.setAttribute("aria-hidden", "false");
 
     if (nextStage === "designs") {
       designsHeader?.setAttribute("aria-hidden", "false");
@@ -398,7 +353,7 @@ function initStageChoreography({ onStageChange }) {
       schedule(() => {
         designsHeader?.classList.add("is-revealed");
         designsLayer?.classList.add("is-fanned");
-      }, REDUCED_MOTION ? 0 : 40);
+      }, REDUCED_MOTION ? 0 : 24);
       onStageChange("designs");
     } else {
       designsHeader?.classList.remove("is-revealed");
@@ -407,192 +362,46 @@ function initStageChoreography({ onStageChange }) {
       designsLayer?.setAttribute("aria-hidden", "true");
       onStageChange(nextStage === "hero" ? "hero" : "designs");
     }
-
-    schedule(() => {
-      isTransitioning = false;
-    }, REDUCED_MOTION ? 0 : cooldownMs);
   }
 
-  /* --- Stage 2 -> Stage 1: Reversible handoff back to Intro Constellation + ModelBack.webp --- */
-  function goHeroToIntro() {
-    if (currentStage !== "hero" || isTransitioning) return;
-    currentStage = "intro";
-    isTransitioning = true;
-    gestureCooldownUntil = performance.now() + 1150;
-    clearPendingTimers();
+  function syncFromScroll(immediate = false) {
+    const { top, span } = getTrackMetrics();
+    const p = Math.max(0, Math.min(1, -top / span));
 
-    heroRoot.dataset.stage = "intro";
-    mainStage?.setAttribute("aria-hidden", "true");
-    onStageChange("intro");
+    // Smooth continuous portrait morph across Stage 1 -> Stage 2 scroll band
+    const morphT = Math.max(0, Math.min(1, (p - 0.08) / 0.26));
+    const morphSmooth = morphT * morphT * (3 - 2 * morphT);
+    if (onScrollMorph) onScrollMorph(morphSmooth);
 
-    const waitBeforeIntro = REDUCED_MOTION ? 0 : 320;
-    schedule(() => {
-      playIntroEntrance(20, () => {
-        isTransitioning = false;
-      });
-    }, waitBeforeIntro);
+    let targetStage = "intro";
+    if (p >= 0.76) targetStage = "designs";
+    else if (p >= 0.58) targetStage = "pull-in";
+    else if (p >= 0.22) targetStage = "hero";
+
+    applyStage(targetStage, immediate);
   }
 
-  let pageIdx = 0; // 0 = hero stages, 1 = footer CTA
-  let pageScrollRaf = null;
-
-  function glideToPage(nextPageIdx, durationMs = 820) {
-    const targetPage = nextPageIdx === 1 ? 1 : 0;
-    if (targetPage === pageIdx && Math.abs(window.scrollY - targetPage * window.innerHeight) < 8) return;
-    pageIdx = targetPage;
-    isTransitioning = true;
-    gestureCooldownUntil = performance.now() + 920;
-
-    const targetY = pageIdx * window.innerHeight;
-    if (pageScrollRaf !== null) cancelAnimationFrame(pageScrollRaf);
-
-    const startY = window.scrollY;
-    const dist = targetY - startY;
-    if (Math.abs(dist) < 2 || REDUCED_MOTION) {
-      window.scrollTo({ top: targetY, behavior: "instant" });
-      pageScrollRaf = null;
-      isTransitioning = false;
-      return;
-    }
-
-    const t0 = performance.now();
-    function step(now) {
-      const t = Math.min(1, (now - t0) / durationMs);
-      const eased = 1 - Math.pow(1 - t, 4);
-      window.scrollTo({ top: startY + dist * eased, behavior: "instant" });
-      if (t < 1) {
-        pageScrollRaf = requestAnimationFrame(step);
-      } else {
-        pageScrollRaf = null;
-        isTransitioning = false;
-      }
-    }
-    pageScrollRaf = requestAnimationFrame(step);
-  }
-
-  function stepForwardDiscrete() {
-    if (pageIdx === 1) return;
-    if (currentStage === "intro") goIntroToHero();
-    else if (currentStage === "hero") setPullStep("pull-mid", 740);
-    else if (currentStage === "pull-mid") setPullStep("pull-in", 740);
-    else if (currentStage === "pull-in") setPullStep("designs", 960);
-    else if (currentStage === "designs") glideToPage(1);
-  }
-
-  function stepBackwardDiscrete() {
-    if (pageIdx === 1) {
-      glideToPage(0);
-      return;
-    }
-    if (currentStage === "designs") setPullStep("pull-in", 820);
-    else if (currentStage === "pull-in") setPullStep("pull-mid", 740);
-    else if (currentStage === "pull-mid") setPullStep("hero", 820);
-    else if (currentStage === "hero") goHeroToIntro();
-  }
-
-  /* --- Unified Gesture Listeners (Wheel, Touch Swipe, Keyboard, Scroll Cue) --- */
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (pageScrollRaf !== null) return;
-      pageIdx = window.scrollY > 16 ? 1 : 0;
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      if (e.target.closest(".nav-dropdown")) return;
-      // Allow free native scrolling inside Design Outcomes & footer below the hero
-      if (pageIdx === 1) {
-        if (window.scrollY <= 8 && e.deltaY < -6 && !isTransitioning && performance.now() >= gestureCooldownUntil) {
-          e.preventDefault();
-          glideToPage(0);
-        }
-        return;
-      }
-      e.preventDefault();
-      if (isTransitioning || performance.now() < gestureCooldownUntil) return;
-      if (Math.abs(e.deltaY) < 6) return;
-
-      if (e.deltaY > 0) stepForwardDiscrete();
-      else if (e.deltaY < 0) stepBackwardDiscrete();
-    },
-    { passive: false }
-  );
-
-  let touchStartY = 0;
-  window.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches.length) touchStartY = e.touches[0].clientY;
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    "touchend",
-    (e) => {
-      if (!e.changedTouches.length) return;
-      if (pageIdx === 1) return;
-      if (isTransitioning || performance.now() < gestureCooldownUntil) return;
-      const dy = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) < 28) return;
-      if (dy > 0) stepForwardDiscrete();
-      else if (dy < 0) stepBackwardDiscrete();
-    },
-    { passive: true }
-  );
-
-  window.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select")) return;
-    if (pageIdx === 1) return;
-    if (isTransitioning || performance.now() < gestureCooldownUntil) return;
-
-    if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
-      e.preventDefault();
-      stepForwardDiscrete();
-    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-      e.preventDefault();
-      stepBackwardDiscrete();
-    }
-  });
+  window.addEventListener("scroll", () => syncFromScroll(false), { passive: true });
+  window.addEventListener("resize", () => syncFromScroll(true), { passive: true });
 
   scrollCue?.addEventListener("click", () => {
-    stepForwardDiscrete();
+    const { span } = getTrackMetrics();
+    window.scrollTo({ top: Math.round(span * 0.45), behavior: "smooth" });
   });
 
   document.querySelectorAll("[data-bz-jump]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.getAttribute("data-bz-jump");
-      glideToPage(0, 760);
-      if (target === "intro" && currentStage !== "intro") {
-        setTimeout(() => {
-          currentStage = "hero";
-          goHeroToIntro();
-        }, 420);
-      }
+      const { span } = getTrackMetrics();
+      const destY = target === "designs" ? Math.round(span * 0.96) : 0;
+      window.scrollTo({ top: destY, behavior: "smooth" });
     });
   });
 
-  window.addEventListener(
-    "resize",
-    () => {
-      if (pageIdx > 0 && window.scrollY < window.innerHeight * 0.9) {
-        window.scrollTo({ top: pageIdx * window.innerHeight, behavior: "instant" });
-      }
-    },
-    { passive: true }
-  );
+  // Initialize cleanly from current scroll position (handles refresh/anchor mid-page!)
+  syncFromScroll(false);
 
-  // Kick off Stage 1 immediately on load
-  playIntroEntrance(90);
-
-  return {
-    stepForward: stepForwardDiscrete,
-    stepBackward: stepBackwardDiscrete,
-  };
+  return { syncFromScroll };
 }
 
 /* ==========================================================================
@@ -1007,12 +816,322 @@ function initLaptopGenerativeFx() {
 }
 
 /* ==========================================================================
+   3C. Continuous Three.js WebGL Portrait Layer (Stages 1, 2 & 3)
+       - Stage 1 ("intro"): Close-up bottom-peeking confused woman with live
+         anatomical Three.js GLSL eye-tracking following the mouse cursor
+       - Stage 1 -> Stage 2: Smooth continuous WebGL scale/glide + radial GLSL
+         expression morph from BizConfused -> Biz (confident warm smile)
+       - Stage 3 ("designs"): Keeps the confident smiling woman foregrounded
+         at z-index 6 while raw inputs tuck behind and 5 designs emerge
+   ========================================================================== */
+function initThreePortrait() {
+  const canvas = document.getElementById("bzPortraitWebgl");
+  if (!canvas) return { update: () => {}, resize: () => {} };
+
+  const heroRoot = document.getElementById("bizcom-hero");
+  const getBox = () => ({
+    w: Math.max(1, heroRoot?.clientWidth || window.innerWidth),
+    h: Math.max(1, heroRoot?.clientHeight || window.innerHeight),
+  });
+  const initBox = getBox();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pRenderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    premultipliedAlpha: true,
+    powerPreference: "high-performance",
+  });
+  pRenderer.setPixelRatio(dpr);
+  pRenderer.setSize(initBox.w, initBox.h, false);
+  pRenderer.outputColorSpace = THREE.SRGBColorSpace;
+  pRenderer.setClearColor(0x000000, 0);
+
+  const pScene = new THREE.Scene();
+  const fov = 34;
+  const camZ = 10.0;
+  const pCam = new THREE.PerspectiveCamera(fov, initBox.w / initBox.h, 0.1, 40);
+  pCam.position.set(0, 0, camZ);
+
+  const loader = new THREE.TextureLoader();
+  const maxAniso = Math.min(8, pRenderer.capabilities.getMaxAnisotropy());
+  let loadedCount = 0;
+
+  function configureTex(tex) {
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    loadedCount += 1;
+    if (loadedCount >= 1) uniforms.uReady.value = 1.0;
+  }
+
+  const texConfused = loader.load("./assets/BiZcomm/biz-confused.webp", configureTex);
+  const texConfident = loader.load("./assets/BiZcomm/biz-confident.webp", configureTex);
+
+  const uniforms = {
+    uTexConfused: { value: texConfused },
+    uTexConfident: { value: texConfident },
+    uMorph: { value: 0.0 },
+    uEye: { value: new THREE.Vector2(0, 0) },
+    uBlink: { value: 0.0 },
+    uReveal: { value: 0.0 },
+    uReady: { value: 0.0 },
+  };
+
+  const portraitMat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uTexConfused;
+      uniform sampler2D uTexConfident;
+      uniform float uMorph;
+      uniform vec2 uEye;
+      uniform float uBlink;
+      uniform float uReveal;
+      uniform float uReady;
+      varying vec2 vUv;
+
+      // Zero-seam real-sclera-preserving + fuller real-iris eye tracking
+      // Keeps 100% of her untouched real left & right eyeball corners, brow shadows & tear ducts,
+      // bridges sclera ONLY over the vacated central iris disc, and tracks her real iris 8% fuller!
+      vec3 trackOneEye(
+        sampler2D tex,
+        vec2 uv,
+        vec3 orig,
+        vec2 center,
+        vec3 openR,
+        float tilt,
+        vec2 irisOrig,
+        vec2 gaze,
+        float blink,
+        float strength
+      ) {
+        if (strength < 0.005) return orig;
+
+        float dx = (uv.x - center.x) / openR.x;
+        if (abs(dx) > 1.04) return orig;
+
+        // Exact almond eyelid curves with natural medial/lateral corner tilt
+        float arch = max(0.0, 1.0 - dx * dx);
+        float midY = center.y + tilt * dx;
+        float yTop = midY + openR.y * pow(arch, 0.62);
+        float yBot = midY - openR.z * pow(arch, 0.70);
+
+        float insideEye = smoothstep(1.00, 0.80, abs(dx))
+                        * smoothstep(yTop + 0.0010, yTop - 0.0011, uv.y)
+                        * smoothstep(yBot - 0.0010, yBot + 0.0012, uv.y);
+        if (insideEye < 0.004) return orig;
+
+        // 1) Preserve 100% of real left & right eyeball corners; bridge sclera ONLY over original iris disc
+        vec2 dOrig = (uv - irisOrig) / vec2(0.0076, 0.0110);
+        float rOrig = length(dOrig);
+        float inpaintMask = smoothstep(1.22, 0.88, rOrig) * insideEye;
+
+        vec3 cleanEye = orig;
+        if (inpaintMask > 0.002) {
+          float sY = clamp(uv.y, midY - openR.z * 0.56, midY + openR.y * 0.52);
+          float uL = irisOrig.x - 0.0084;
+          float uR = irisOrig.x + 0.0084;
+          vec3 sclL = texture2D(tex, vec2(uL, sY)).rgb;
+          vec3 sclR = texture2D(tex, vec2(uR, sY)).rgb;
+          float tHoriz = clamp((uv.x - uL) / (uR - uL), 0.0, 1.0);
+          vec3 sclBridge = mix(sclL, sclR, tHoriz);
+
+          // Gentle natural shading only where uv.y extends past the clamped sclera row near lashlines
+          float extraTop = clamp((uv.y - (midY + openR.y * 0.52)) / 0.0045, 0.0, 1.0);
+          float extraBot = clamp(((midY - openR.z * 0.56) - uv.y) / 0.0038, 0.0, 1.0);
+          float edgeAO = (1.0 - extraTop * 0.24) * (1.0 - extraBot * 0.10);
+          cleanEye = mix(orig, sclBridge * edgeAO, inpaintMask);
+        }
+
+        // 2) Her REAL photographed iris scaled 8% fuller for warm, expressive eye proportions
+        float irisScale = 1.08;
+        vec2 shift = vec2(gaze.x * 0.0034, gaze.y * 0.0012) * strength;
+        vec2 irisCenter = irisOrig + shift;
+        vec2 dI = (uv - irisCenter) / (vec2(0.00695, 0.01025) * irisScale);
+        float r = length(dI);
+
+        float irisMask = smoothstep(1.03, 0.86, r) * insideEye;
+        vec3 eyeball = cleanEye;
+        if (irisMask > 0.002) {
+          vec2 srcUv = vec2(
+            irisOrig.x + (uv.x - irisCenter.x) / irisScale,
+            clamp(irisOrig.y + (uv.y - irisCenter.y) / irisScale, irisOrig.y - 0.0082, irisOrig.y + 0.0082)
+          );
+          vec3 irisPhoto = texture2D(tex, srcUv).rgb;
+          float topDist = clamp((yTop - uv.y) / max(0.002, yTop - yBot), 0.0, 1.0);
+          float irisAO = mix(0.84, 1.0, smoothstep(0.0, 0.20, topDist));
+          eyeball = mix(cleanEye, irisPhoto * irisAO, irisMask);
+        }
+
+        // Organic micro-blink lid sweep
+        if (blink > 0.005) {
+          float lidEdge = mix(yTop + 0.001, yBot - 0.001, blink);
+          float lidMask = smoothstep(lidEdge - 0.0016, lidEdge + 0.0016, uv.y) * insideEye;
+          vec3 lidSkin = texture2D(tex, center + vec2(0.0, openR.y * 1.65)).rgb;
+          eyeball = mix(eyeball, lidSkin * 0.92, lidMask * blink);
+        }
+
+        return mix(orig, eyeball, strength);
+      }
+
+      vec4 sampleTrackedPortrait(sampler2D tex, vec2 uv, vec2 gaze, float blink, float strength) {
+        vec4 base = texture2D(tex, uv);
+        if (base.a < 0.004) return base;
+        vec3 col = base.rgb;
+        // Exact sub-pixel calibrated almond eye geometry for 1800x1200 (3:2) BizConfused
+        // Base portrait is sampled uniformly above so zero branch-boundary mipmap seam occurs!
+        col = trackOneEye(
+          tex, uv, col,
+          vec2(0.4735, 0.4912), vec3(0.0146, 0.0103, 0.0086), -0.0016,
+          vec2(0.4738, 0.4922),
+          gaze, blink, strength
+        );
+        col = trackOneEye(
+          tex, uv, col,
+          vec2(0.5415, 0.4926), vec3(0.0148, 0.0102, 0.0089), 0.0018,
+          vec2(0.5410, 0.4933),
+          gaze, blink, strength
+        );
+        return vec4(col, base.a);
+      }
+
+      void main() {
+        if (uReady < 0.5 || uReveal < 0.005) discard;
+
+        // Subtle radial morph wave expanding organically from eyes & smile across her face
+        float m = clamp(uMorph, 0.0, 1.0);
+        float faceDist = length((vUv - vec2(0.507, 0.455)) * vec2(1.45, 1.0));
+        float localMorph = smoothstep(0.0, 1.0, clamp(m * 1.44 - faceDist * 0.44, 0.0, 1.0));
+
+        // Subtle micro-ripple during mid-transition so the Confused -> Confident shift feels silky & alive
+        float transPulse = sin(m * 3.14159265);
+        float waveBand = exp(-pow((faceDist - m * 0.92) / 0.14, 2.0)) * transPulse;
+        vec2 morphWarp = normalize(vUv - vec2(0.507, 0.455) + 0.0001) * waveBand * 0.0028;
+
+        // Strong expressive eye-tracking on Stage 1, natural original smiling eyes on Stage 2 & 3
+        float eyeStrength1 = 1.0;
+        float eyeStrength2 = 0.0;
+
+        vec4 cConf = sampleTrackedPortrait(uTexConfused, vUv + morphWarp * (1.0 - localMorph), uEye, uBlink, eyeStrength1);
+        vec4 cSmile = sampleTrackedPortrait(uTexConfident, vUv - morphWarp * localMorph, uEye, uBlink * 0.65, eyeStrength2);
+
+        vec4 outCol = mix(cConf, cSmile, localMorph);
+        if (outCol.a < 0.008) discard;
+
+        // Delicate luminous studio sheen tracing the morph frontier
+        outCol.rgb += vec3(0.45, 0.78, 1.0) * waveBand * 0.12 * outCol.a;
+
+        // Slight crisp studio contrast & smooth entrance alpha
+        gl_FragColor = vec4(outCol.rgb, outCol.a * uReveal);
+      }
+    `,
+  });
+
+  const portraitMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0, 1, 1), portraitMat);
+  pScene.add(portraitMesh);
+
+  let morphVal = 0;
+  let eyeSmoothX = 0;
+  let eyeSmoothY = 0;
+  let nextBlinkAt = 3.2;
+  let blinkElapsed = -1;
+
+  function resize() {
+    const { w, h } = getBox();
+    pCam.aspect = w / h;
+    pCam.updateProjectionMatrix();
+    pRenderer.setSize(w, h, false);
+  }
+
+  function update(dt, elapsed, revealEase, heroMix, mouseX, mouseY) {
+    // Smooth eased morph curve (0 = Confused on Stage 1, 1 = Confident Smile on Stages 2 & 3)
+    const targetMorph = heroMix;
+    morphVal += (targetMorph - morphVal) * Math.min(1, dt * 6.5);
+    const smoothMorph = morphVal * morphVal * (3 - 2 * morphVal);
+
+    // Responsive eye gaze tracking toward cursor (slightly snappier than head tilt for lifelike realism!)
+    const targetEyeX = REDUCED_MOTION ? 0 : THREE.MathUtils.clamp(mouseX * 1.15, -1, 1);
+    const targetEyeY = REDUCED_MOTION ? 0 : THREE.MathUtils.clamp(mouseY * 1.15, -1, 1);
+    eyeSmoothX += (targetEyeX - eyeSmoothX) * Math.min(1, dt * 11.0);
+    eyeSmoothY += (targetEyeY - eyeSmoothY) * Math.min(1, dt * 11.0);
+
+    // Natural occasional micro-blink (~every 4.6–6.2s)
+    let blinkVal = 0;
+    if (!REDUCED_MOTION) {
+      if (blinkElapsed < 0 && elapsed >= nextBlinkAt) {
+        blinkElapsed = 0;
+        nextBlinkAt = elapsed + 4.4 + (Math.sin(elapsed * 3.7) * 0.5 + 0.5) * 2.2;
+      }
+      if (blinkElapsed >= 0) {
+        blinkElapsed += dt;
+        const dur = 0.16;
+        if (blinkElapsed >= dur) {
+          blinkElapsed = -1;
+          blinkVal = 0;
+        } else {
+          blinkVal = Math.sin((blinkElapsed / dur) * Math.PI);
+        }
+      }
+    }
+
+    // Compute exact visible height at z = 0 for pixel-accurate Stage 1 peek <-> Stage 2/3 full bleed
+    const visH = 2 * Math.tan(THREE.MathUtils.degToRad(fov) * 0.5) * camZ;
+    const visW = visH * pCam.aspect;
+    const isNarrow = pCam.aspect < 1.05;
+
+    // Stage 1: Larger bottom-peeking close-up cropped cleanly at nose level (zero mouth visible!)
+    const stage1H = isNarrow ? Math.min(visH * 1.28, visW * 1.18) : visH * 1.62;
+    const stage1Y = isNarrow ? -visH * 0.305 : -visH * 0.398;
+
+    // Stage 2 & Stage 3: Full upper-body confident smile with 3.8% bottom overscan so torso
+    // ALWAYS bleeds 100% flush to the bottom edge (never floats at any cursor tilt or breath!)
+    const stage2H = isNarrow ? Math.min(visH * 0.80, visW * 0.96) : visH * 0.935;
+    const stage2Y = -visH * 0.5 + stage2H * 0.5 - visH * 0.038;
+
+    const curH = THREE.MathUtils.lerp(stage1H, stage2H, smoothMorph);
+    const curY = THREE.MathUtils.lerp(stage1Y, stage2Y, smoothMorph);
+    const introLift = (1 - revealEase) * visH * 0.08;
+
+    portraitMesh.scale.set(curH, curH, 1);
+
+    const parX = REDUCED_MOTION ? 0 : mouseX * visH * (0.014 - 0.004 * smoothMorph);
+    const parY = REDUCED_MOTION ? 0 : mouseY * visH * (0.005 * (1 - smoothMorph) + 0.0018 * smoothMorph);
+    const breath = REDUCED_MOTION ? 0 : Math.sin(elapsed * 0.95) * visH * 0.0016;
+    portraitMesh.position.set(parX, curY - introLift + parY + breath, 0);
+
+    if (!REDUCED_MOTION) {
+      portraitMesh.rotation.set(-mouseY * 0.010, mouseX * 0.034, 0);
+    }
+
+    uniforms.uMorph.value = smoothMorph;
+    uniforms.uEye.value.set(eyeSmoothX, eyeSmoothY);
+    uniforms.uBlink.value = blinkVal;
+    uniforms.uReveal.value = revealEase;
+
+    pRenderer.render(pScene, pCam);
+  }
+
+  return { update, resize };
+}
+
+/* ==========================================================================
    4. Continuous WebGL Layer 0: TTC Dark Blue Backdrop + Particles + TTC Glyphs
    ========================================================================== */
 function initBizcomHero() {
   initDropdownNav();
   const { updateLiveCards, triggerHeroDataEntrance, pauseHeroData } = initLiveDataCards();
-  const laptopFx = initLaptopGenerativeFx();
+  const threePortrait = initThreePortrait();
 
   const container = document.getElementById("bzCanvasWrap");
   if (!container) return;
@@ -1073,36 +1192,31 @@ function initBizcomHero() {
       void main() {
         vec2 uv = vUv;
 
-        // Same vibrant TTC royal-blue studio palette seamlessly shared across Stage 1 & Stage 2
-        vec3 deepNavy   = vec3(0.012, 0.145, 0.365);
-        vec3 midRoyal   = vec3(0.022, 0.285, 0.635);
-        vec3 ttcBlue    = vec3(0.032, 0.390, 0.785);
-        vec3 studioGlow = vec3(0.118, 0.505, 0.890);
+        // Luminous airy Light-Blue Studio Gradient (curls blend seamlessly, crisp editorial contrast!)
+        vec3 softSky    = vec3(0.735, 0.865, 0.985);
+        vec3 midAiry    = vec3(0.845, 0.922, 0.992);
+        vec3 iceCenter  = vec3(0.935, 0.972, 1.000);
+        vec3 cornerTint = vec3(0.655, 0.818, 0.975);
 
-        float diag = smoothstep(0.0, 1.0, uv.x * 0.74 + uv.y * 0.26);
-        vec3 col = mix(deepNavy, midRoyal, diag);
+        float diag = smoothstep(0.0, 1.0, uv.x * 0.68 + uv.y * 0.32);
+        vec3 col = mix(softSky, midAiry, diag);
 
-        vec2 lightPos = mix(vec2(0.50, 0.50), vec2(0.58, 0.47), uHeroMix);
-        lightPos += vec2(uMouse.x * 0.028, uMouse.y * 0.020);
+        vec2 lightPos = mix(vec2(0.50, 0.52), vec2(0.54, 0.48), uHeroMix);
+        lightPos += vec2(uMouse.x * 0.026, uMouse.y * 0.018);
         float aspect = uResolution.x / max(uResolution.y, 1.0);
         vec2 d = (uv - lightPos) * vec2(min(aspect, 1.8), 1.0);
         float dist = length(d);
 
-        float breath = 1.0 + sin(uTime * 0.45) * 0.018;
-        float glowWide = exp(-dist * dist * 1.18) * breath;
-        float glowCore = exp(-dist * dist * 3.40) * breath;
-        float centerAura = exp(-length((uv - vec2(0.50, 0.44)) * vec2(1.45, 1.05)) * 1.65) * breath;
+        float breath = 1.0 + sin(uTime * 0.45) * 0.015;
+        float glowWide = exp(-dist * dist * 1.15) * breath;
+        float glowCore = exp(-dist * dist * 3.10) * breath;
 
-        col = mix(col, ttcBlue, clamp(glowWide * 0.86 + centerAura * 0.32, 0.0, 1.0));
-        col = mix(col, studioGlow, clamp(glowCore * mix(0.42, 0.54, uHeroMix), 0.0, 1.0));
+        col = mix(col, iceCenter, clamp(glowWide * 0.65 + glowCore * 0.42, 0.0, 1.0));
 
-        float leftShadow = smoothstep(0.42, 0.0, uv.x);
-        col = mix(col, deepNavy * 0.82, leftShadow * 0.46);
+        float edgeTint = smoothstep(0.45, 1.28, length((uv - 0.5) * vec2(1.16, 1.04)));
+        col = mix(col, cornerTint, edgeTint * 0.45);
 
-        float vig = smoothstep(1.30, 0.36, length((uv - 0.5) * vec2(1.16, 1.02)));
-        col *= mix(0.84, 1.0, vig);
-
-        float grain = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.009;
+        float grain = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.006;
         col += grain;
 
         gl_FragColor = vec4(col, 1.0);
@@ -1201,11 +1315,11 @@ function initBizcomHero() {
         float core = smoothstep(0.24, 0.0, d);
         float shape = halo * 0.48 + core * 0.54;
 
-        vec3 iceMote = vec3(0.66, 0.88, 1.0);
-        vec3 whiteMote = vec3(0.96, 0.99, 1.0);
+        vec3 iceMote = vec3(0.08, 0.42, 0.82);
+        vec3 whiteMote = vec3(1.0, 1.0, 1.0);
         vec3 col = mix(iceMote, whiteMote, smoothstep(0.2, 0.78, vTint));
 
-        gl_FragColor = vec4(col, shape * vAlpha * 0.42);
+        gl_FragColor = vec4(col, shape * vAlpha * 0.32);
       }
     `,
   });
@@ -1279,7 +1393,7 @@ function initBizcomHero() {
         void main() {
           vec4 s = texture2D(uTex, vUv);
           if (s.a < 0.01 || uReveal < 0.005) discard;
-          gl_FragColor = vec4(vec3(0.86, 0.95, 1.0), s.a * uOpacity * uReveal);
+          gl_FragColor = vec4(vec3(0.04, 0.28, 0.62), s.a * uOpacity * uReveal);
         }
       `,
     });
@@ -1331,15 +1445,13 @@ function initBizcomHero() {
   let currentHeroMix = 0;
 
   initStageChoreography({
+    onScrollMorph: (m) => {
+      targetHeroMix = m;
+    },
     onStageChange: (stage) => {
       if (stage === "hero") {
-        targetHeroMix = 1;
         triggerHeroDataEntrance();
-      } else if (stage === "designs") {
-        targetHeroMix = 1;
-        pauseHeroData();
       } else {
-        targetHeroMix = 0;
         pauseHeroData();
       }
     },
@@ -1375,6 +1487,7 @@ function initBizcomHero() {
     bgUniforms.uResolution.value.set(w, h);
     updateBackdropScale();
     updateGlyphLayout();
+    threePortrait.resize();
   });
 
   /* ---------------- Main 60fps Animation Loop ---------------- */
@@ -1446,7 +1559,7 @@ function initBizcomHero() {
     }
 
     updateLiveCards(nowMs, elapsed);
-    laptopFx.update(dt, elapsed);
+    threePortrait.update(dt, elapsed, revealEase, currentHeroMix, smoothMouse.x, smoothMouse.y);
     renderer.render(scene, camera);
   }
 
